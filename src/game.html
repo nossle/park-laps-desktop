@@ -99,6 +99,9 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
 .hint{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);pointer-events:auto;background:var(--ticket);color:var(--ticket-ink);border:0;border-radius:3px;padding:9px 16px;font-family:var(--display);font-weight:900;font-size:20px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .liftcap{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .liftcap b{display:block;font-family:var(--display);font-weight:900;font-size:clamp(28px,5vw,48px);text-transform:uppercase;line-height:.95}
+.liftcap{display:grid;gap:8px;justify-items:center;pointer-events:auto}
+.lift-prog{width:220px;height:4px;background:rgba(255,255,255,.25);border-radius:2px;overflow:hidden}
+.lift-prog i{display:block;height:100%;width:0;background:var(--dye)}
 .liftcap span{font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 #map{background:rgba(7,14,25,.86);display:grid;place-items:start center}
 .map-inner{width:min(760px,100%);display:grid;gap:14px;margin-top:2vh}
@@ -194,6 +197,99 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
 .code{font-family:var(--display);font-weight:900;font-size:clamp(26px,6vw,40px);letter-spacing:.06em;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
 #pause{background:rgba(7,14,25,.7);display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){.trick.show{animation:none}}
+
+/* ── menu polish ─────────────────────────────────────────── */
+:root{--panel:rgba(12,22,38,.6);--panel-hi:rgba(28,46,72,.78);--line:rgba(214,230,250,.13);--glass:blur(16px) saturate(1.25);--r:12px}
+.panel,.card,.mtn,.mapwrap,.dest,.hud-btns button,#replayBar,#achToast{backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
+.panel{border-radius:var(--r);box-shadow:0 12px 32px rgba(0,0,0,.22);padding:18px 20px}
+#menu{background:linear-gradient(100deg,rgba(6,12,24,.92) 0%,rgba(6,12,24,.72) 42%,rgba(6,12,24,.08) 78%),radial-gradient(120% 70% at 0% 0%,rgba(255,107,44,.12),transparent 60%);padding-left:max(32px,env(safe-area-inset-left,0px))}
+@media (max-width:600px){#menu{padding-left:max(16px,env(safe-area-inset-left,0px))}}
+.menu-inner{max-width:760px;gap:18px;animation:rise .45s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.eyebrow{display:flex;align-items:center;gap:8px}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--ticket);box-shadow:0 0 0 4px rgba(255,107,44,.2)}
+.hero h1{text-shadow:0 6px 30px rgba(0,0,0,.35)}
+.hero h1 em{background:linear-gradient(90deg,#ff8a3d,#ff5a2c 60%,#ff3d6e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{all:unset;cursor:pointer;padding:10px 14px 11px;font-family:var(--display);font-weight:900;font-size:19px;letter-spacing:.04em;text-transform:uppercase;color:var(--mist);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .15s,border-color .15s}
+.tabs button:hover{color:var(--snow)}
+.tabs button[aria-selected="true"]{color:var(--snow);border-bottom-color:var(--ticket)}
+.tabs button:focus-visible{outline:2px solid var(--dye);outline-offset:-2px;border-radius:4px}
+.pane{animation:fadein .25s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pane-h{font-family:var(--display);font-weight:900;font-size:28px;text-transform:uppercase;margin:0;line-height:1}
+.pane-p{margin:6px 0 0;color:var(--mist);line-height:1.45;max-width:60ch}
+.card,.mtn{position:relative;overflow:hidden;border-radius:var(--r);padding:0 16px 14px;transition:transform .18s ease,background .18s,border-color .18s,box-shadow .18s}
+.card:hover,.mtn:hover{transform:translateY(-2px);background:var(--panel-hi);box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.card[aria-pressed="true"]{background:var(--panel-hi);color:var(--snow);border-color:var(--ticket);box-shadow:0 0 0 1px var(--ticket),0 12px 30px rgba(255,107,44,.18)}
+.card[aria-pressed="true"] .c-region,.card[aria-pressed="true"] .c-stats{color:var(--mist)}
+.card[aria-pressed="true"]::after{content:"✓";position:absolute;top:10px;right:12px;width:24px;height:24px;border-radius:50%;background:var(--ticket);color:var(--ticket-ink);font-weight:700;font-size:14px;display:grid;place-items:center}
+.c-sky{display:block;height:58px;margin:0 -16px 10px;background:linear-gradient(180deg,var(--a,#2a78d2),var(--b,#fff1d0));position:relative}
+.c-sky::after{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:rgba(10,18,32,.9);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V28l18-10 14 8 22-20 16 12 12-6 26 22 18-14 20 10 16-16 22 18 16-8v36z'/%3E%3C/svg%3E") 0 0/100% 100%;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V28l18-10 14 8 22-20 16 12 12-6 26 22 18-14 20 10 16-16 22 18 16-8v36z'/%3E%3C/svg%3E") 0 0/100% 100%}
+.card .c-sky::before,.mtn .c-sky::before{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:rgba(242,246,250,.5);transform:translateY(-6px) scaleY(.8);transform-origin:bottom;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22l30-16 20 12 30-14 24 18 20-10 34 16 22-12 20 8v16z'/%3E%3C/svg%3E") 0 0/100% 100%;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22l30-16 20 12 30-14 24 18 20-10 34 16 22-12 20 8v16z'/%3E%3C/svg%3E") 0 0/100% 100%}
+.c-best{color:var(--ticket)}
+.mtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+@media (max-width:640px){.mtns{grid-template-columns:1fr}}
+.mtn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;align-content:start;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:0 16px 14px;position:relative;overflow:hidden;transition:transform .18s ease,background .18s,box-shadow .18s}
+.mtn b{font-family:var(--display);font-weight:900;font-size:26px;text-transform:uppercase;line-height:1}
+.mtn .m-sub{font-size:14px;color:var(--mist);line-height:1.3}
+.mtn:focus-visible{outline:2px solid var(--dye);outline-offset:2px}
+.mtn::after{content:"Ride →";font-family:var(--display);font-weight:900;font-size:15px;text-transform:uppercase;color:var(--ticket);margin-top:6px;letter-spacing:.04em}
+.fr{display:grid;gap:14px}
+.btn{border-radius:8px;transition:transform .15s ease,filter .15s,box-shadow .15s;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#ff8240,#ff5f22);box-shadow:0 8px 22px rgba(255,95,34,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn kbd{font-size:11px;vertical-align:4px;margin-left:6px;opacity:.7}
+.btn.primary kbd{color:var(--ticket-ink);border-color:rgba(27,12,4,.35);background:rgba(255,255,255,.18)}
+.pill{display:inline-block;font:700 12px var(--body);letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:rgba(255,107,44,.18);color:var(--ticket);vertical-align:4px;margin-left:4px}
+.seg{border-radius:8px;background:rgba(255,255,255,.03)}
+.seg button{transition:background .15s,color .15s}
+.seg button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.07)}
+.seg button[aria-pressed="true"]{background:var(--snow);color:#0d1826;border-radius:6px}
+.kit{border-radius:8px;transition:border-color .15s,background .15s}
+.kit i{border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.field input{border-radius:8px;transition:border-color .15s,background .15s}
+.field input:focus{border-color:var(--dye);background:rgba(58,166,255,.08);outline:none}
+.keys{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);gap:10px 18px}
+.actionbar{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom,0px));z-index:2;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:14px 0 calc(16px + env(safe-area-inset-bottom,0px));margin-bottom:-12px;background:linear-gradient(180deg,rgba(6,12,24,0),rgba(6,12,24,.96) 26%);margin-inline:-32px;padding-inline:32px}
+@media (max-width:600px){.actionbar{margin-inline:-16px;padding-inline:16px}}
+.tagfield{width:170px;margin-left:auto}
+@media (max-width:600px){.tagfield{margin-left:0}}
+/* loading */
+.load-inner{display:grid;gap:10px;justify-items:center}
+.load-bar{width:min(280px,70vw);height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.load-bar i{display:block;height:100%;width:40%;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ticket),transparent);animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+#loading{background:radial-gradient(80% 60% at 50% 50%,rgba(20,34,56,.92),rgba(5,10,20,.97))}
+/* pause */
+#pause{background:rgba(5,10,20,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pause-card{width:min(340px,100%);gap:6px;padding:24px;text-align:left;animation:rise .25s ease-out both}
+.pause-card h2{font-size:48px;margin-bottom:12px}
+.stack{display:grid;gap:8px}
+.stack .btn{text-align:left;display:flex;justify-content:space-between;align-items:center;font-size:22px}
+/* results */
+#results{background:linear-gradient(180deg,rgba(5,10,20,.55),rgba(5,10,20,.88));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.res-inner{animation:rise .4s ease-out both}
+.big{background:linear-gradient(180deg,#fff,#c9d8ea);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(255,107,44,.25))}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
+.tlist li{padding:7px 2px}
+/* achievements */
+#achList{background:linear-gradient(180deg,rgba(5,10,20,.88),rgba(5,10,20,.96))}
+.achbar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.achbar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#ff8240,#ff3d6e);transition:width .6s ease}
+.ach{position:relative;border-radius:10px;padding:12px 14px 12px 50px;background:rgba(255,255,255,.02);opacity:.6;transition:opacity .15s}
+.ach::before{content:"🔒";position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.07);filter:grayscale(1)}
+.ach.done{opacity:1;background:linear-gradient(135deg,rgba(255,107,44,.14),rgba(255,107,44,.03))}
+.ach.done::before{content:"✓";background:var(--ticket);color:var(--ticket-ink);font-weight:700;filter:none}
+#achToast{border-radius:12px;animation:rise .3s ease-out both}
+.hud-btns button{border-radius:8px}
+#replayBar{border-radius:12px}
+@media (prefers-reduced-motion:reduce){.menu-inner,.pane,.res-inner,.pause-card,#achToast,.load-bar i{animation:none}.card,.mtn,.btn{transition:none}}
 </style>
 
 <canvas id="c" tabindex="-1" aria-label="Snowboard game view"></canvas>
@@ -220,7 +316,7 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
   <div class="airmeter num" id="air" hidden></div>
   <canvas id="minimap" width="200" height="196" hidden aria-label="Mountain map"></canvas>
   <button type="button" class="hint" id="liftBtn" hidden>Load the lift</button>
-  <div class="liftcap" id="liftCap" hidden><b id="liftName">Whitestar Express</b><span>Space to skip the ride</span></div>
+  <div class="liftcap" id="liftCap" hidden><b id="liftName">Whitestar Express</b><span>A/D look around · Esc pause</span><div class="lift-prog"><i id="liftProg"></i></div><button type="button" class="btn small" id="liftSkip">Skip ride (Space)</button></div>
   <div class="balance" id="balance" hidden><i id="balNeedle"></i></div>
   <div class="hud-btns">
     <button type="button" id="muteBtn">Sound: on</button>
@@ -243,13 +339,37 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
 
 <div id="menu" class="overlay">
   <div class="menu-inner">
-    <header>
-      <div class="eyebrow">Desktop edition · Queenstown · Wānaka · Aotearoa</div>
+    <header class="hero">
+      <div class="eyebrow"><span class="dot"></span>Desktop edition · Queenstown · Wānaka · Aotearoa</div>
       <h1>Southern Lakes <em>Park Laps</em></h1>
-      <p class="lede">Four Southern Lakes ski fields, one park lap each. Hit the kickers, slide the rails and land clean to build your combo. Then send a mate a challenge code and see who scores more.</p>
+      <p class="lede">Four Southern Lakes ski fields, one park lap each, and three real mountains to freeroam. Hit the kickers, slide the rails and land clean to build your combo.</p>
     </header>
-    <div class="cards" id="cards" role="group" aria-label="Choose a ski field"></div>
-    <section class="panel picker" aria-labelledby="riderTitle">
+    <nav class="tabs" role="tablist" aria-label="Menu sections">
+      <button type="button" role="tab" data-tab="park" aria-selected="true">Park laps</button>
+      <button type="button" role="tab" data-tab="free" aria-selected="false">Freeroam</button>
+      <button type="button" role="tab" data-tab="rider" aria-selected="false">Rider</button>
+      <button type="button" role="tab" data-tab="mp" aria-selected="false">Online</button>
+      <button type="button" role="tab" data-tab="keys" aria-selected="false">Controls</button>
+    </nav>
+    <div class="pane" data-pane="park" role="tabpanel">
+      <div class="cards" id="cards" role="group" aria-label="Choose a ski field"></div>
+    </div>
+    <div class="pane" data-pane="free" role="tabpanel" hidden>
+      <section class="fr" aria-labelledby="frTitle">
+        <div>
+          <h2 id="frTitle" class="pane-h">Freeroam the real mountains</h2>
+          <p class="pane-p">About 4 × 4 km of true terrain per mountain, with every lift, run and park where it really is. Start on the summit and roll onto a lift's blue loading mat to ride back up.</p>
+          <div class="err" id="frErr" role="alert"></div>
+        </div>
+        <div class="mtns">
+          <button type="button" class="mtn" data-free="cardrona" style="--a:#2a78d2;--b:#fff1d0"><span class="c-sky"></span><span class="c-region">Wānaka</span><b>Cardrona</b><span class="m-sub">Wide groomers, four parks and the Big Air</span></button>
+          <button type="button" class="mtn" data-free="treble" style="--a:#3d6fb3;--b:#ffc27a"><span class="c-sky"></span><span class="c-region">Above Lake Wānaka</span><b>Treble Cone</b><span class="m-sub">Steep faces, chutes and the Saddle Basin pipe</span></button>
+          <button type="button" class="mtn" data-free="remarks" style="--a:#6b84b8;--b:#ffd2c2"><span class="c-sky"></span><span class="c-region">Queenstown</span><b>The Remarkables</b><span class="m-sub">Schist bowls and Homeward Bound</span></button>
+        </div>
+      </section>
+    </div>
+    <div class="pane" data-pane="rider" role="tabpanel" hidden>
+      <section class="panel picker" aria-labelledby="riderTitle">
       <h2 id="riderTitle">Your rider</h2>
       <div class="pick-row"><span class="pick-lbl">Ride on</span>
         <div class="seg" role="group" aria-label="Snowboard or skis">
@@ -287,27 +407,9 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
       </div>
       <div class="pick-row"><span class="pick-lbl">Kit</span><div class="kits" id="kits" role="group" aria-label="Outfit"></div></div>
     </section>
-    <div class="row">
-      <button type="button" class="btn primary" id="dropIn">Drop in</button>
-      <button type="button" class="btn" id="achBtn">Achievements</button>
-      <div class="field" style="width:170px">
-        <label for="tagInput">Rider tag</label>
-        <input id="tagInput" maxlength="12" autocomplete="off" placeholder="YOUR TAG">
-      </div>
     </div>
-    <section class="panel fr" aria-labelledby="frTitle">
-      <div>
-        <h2 id="frTitle">Freeroam the real mountains</h2>
-        <p>About 4 × 4 km of true terrain per mountain, with every lift, run and park where it really is. Start on the summit and roll onto a lift's blue loading mat to ride back up.</p>
-        <div class="err" id="frErr" role="alert"></div>
-      </div>
-      <div class="row">
-        <button type="button" class="btn primary small" data-free="cardrona">Cardrona</button>
-        <button type="button" class="btn primary small" data-free="treble">Treble Cone</button>
-        <button type="button" class="btn primary small" data-free="remarks">The Remarkables</button>
-      </div>
-    </section>
-    <section class="panel" aria-labelledby="vsTitle">
+    <div class="pane" data-pane="mp" role="tabpanel" hidden>
+      <section class="panel" aria-labelledby="vsTitle">
       <h2 id="vsTitle">1v1 challenges and live multiplayer</h2>
       <div class="field">
         <label for="mpUrl">Multiplayer server</label>
@@ -333,7 +435,9 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
         </div>
       </div>
     </section>
-    <section class="keys" aria-label="Controls">
+    </div>
+    <div class="pane" data-pane="keys" role="tabpanel" hidden>
+      <section class="keys" aria-label="Controls">
       <div><kbd>A</kbd><kbd>D</kbd> carve · spin</div>
       <div><kbd>W</kbd><kbd>S</kbd> tuck · brake · front/back flip</div>
       <div><kbd>←</kbd><kbd>→</kbd> air roll · flatspin</div>
@@ -343,11 +447,20 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
       <div><kbd>Shift</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>I</kbd> <span id="grabLegend">Indy · Melon · Mute · Tail</span></div>
       <div>Controller works · <kbd>R</kbd> restart · <kbd>Esc</kbd> pause</div>
     </section>
+    </div>
+    <div class="actionbar">
+      <button type="button" class="btn primary" id="dropIn">Drop in</button>
+      <button type="button" class="btn" id="achBtn">Achievements <span class="pill" id="achPill"></span></button>
+      <div class="field tagfield">
+        <label for="tagInput">Rider tag</label>
+        <input id="tagInput" maxlength="12" autocomplete="off" placeholder="YOUR TAG">
+      </div>
+    </div>
     <p class="fine">A fan-made game. Not affiliated with or endorsed by Cardrona, Treble Cone, The Remarkables or Coronet Peak. Park-lap layouts are made up. Freeroam lifts, runs and ski areas © OpenStreetMap contributors (ODbL); some park lines placed from each resort's trail map; terrain from AWS Terrain Tiles.</p>
   </div>
 </div>
 
-<div id="loading" class="overlay" hidden><div><div class="eyebrow" id="loadingLabel">Building the mountain</div><b id="loadingName">Cardrona</b></div></div>
+<div id="loading" class="overlay" hidden><div class="load-inner"><div class="eyebrow" id="loadingLabel">Building the mountain</div><b id="loadingName">Cardrona</b><div class="load-bar"><i></i></div></div></div>
 
 <div id="replayBar" hidden>
   <button type="button" class="btn small" id="rpPlay">Pause</button>
@@ -363,17 +476,19 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
       <div><div class="eyebrow" id="achCount">0 unlocked</div><h2 class="maph">Achievements</h2></div>
       <button type="button" class="btn small" id="achClose">Back</button>
     </div>
+    <div class="achbar" aria-hidden="true"><i id="achBar"></i></div>
     <div class="ach-grid" id="achGrid"></div>
   </div>
 </div>
 
 <div id="pause" class="overlay" hidden>
-  <div class="panel" style="width:min(360px,100%)">
+  <div class="panel pause-card">
+    <div class="eyebrow">Take a breather</div>
     <h2>Paused</h2>
-    <div class="row">
-      <button type="button" class="btn primary small" id="resumeBtn">Resume</button>
-      <button type="button" class="btn small" id="restartBtn">Restart</button>
-      <button type="button" class="btn small" id="quitBtn">Menu</button>
+    <div class="stack">
+      <button type="button" class="btn primary" id="resumeBtn">Resume <kbd>Esc</kbd></button>
+      <button type="button" class="btn" id="restartBtn">Restart</button>
+      <button type="button" class="btn" id="quitBtn">Menu</button>
     </div>
   </div>
 </div>
@@ -1425,7 +1540,9 @@ function addClouds() {
   for (let i = 0; i < 16; i++) {
     const a = r() * TAU, d = 2600 + r() * 2400, wdt = 900 + r() * 1400;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: timeOfDay === 'sunset' ? 0xffb48a : 0xffffff, transparent: true, opacity: .45 + r() * .35, fog: false, depthWrite: false }));
-    s.position.set(Math.cos(a) * d, valleyY + 1500 + r() * 1000, (R.big ? 0 : -L / 2) + Math.sin(a) * d); s.scale.set(wdt, wdt * .4, 1);
+    const cx = Math.cos(a) * d, cz = (R.big ? 0 : -L / 2) + Math.sin(a) * d;
+    const ground = Math.max(R.big ? bigRaw(cx, cz) : surroundH(cx, cz), R.big ? TOPO.maxH : 0, valleyY + 900);
+    s.position.set(cx, ground + 500 + wdt * .2 + r() * 800, cz); s.scale.set(wdt, wdt * .4, 1);
     worldGroup.add(s);
   }
 }
@@ -1758,6 +1875,24 @@ let kitKey = KITS[store.get('slpl-kit')] ? store.get('slpl-kit') : 'tussock';
 
 /* Rider: built facing -z; a snowboarder's figure is turned side-on over the board.
    Legs and arms are two-bone chains so knees and elbows actually bend. */
+let _skiGeo = null;
+function skiGeo() {
+  // shaped ski: sidecut (wide tip/tail, narrow waist), upturned tip and tail
+  if (_skiGeo) return _skiGeo;
+  const L = 1.72, N = 28, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, z = (u - .5) * L, a = Math.abs(u - .5) * 2;
+    const hw = (.034 + .012 * a * a) * (a > .9 ? 1 - (a - .9) * 3.5 : 1);
+    const y = a > .78 ? Math.pow((a - .78) / .22, 2) * (u < .5 ? .11 : .07) : 0, t = .013 + .008 * (1 - a);
+    pos.push(-hw, y, z, hw, y, z, hw, y + t, z, -hw, y + t, z);
+  }
+  for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) {
+    const a = i * 4 + k, b = i * 4 + (k + 1) % 4, c = a + 4, d = b + 4; idx.push(a, c, b, b, c, d);
+  }
+  idx.push(0, 1, 2, 0, 2, 3); const e = N * 4; idx.push(e, e + 2, e + 1, e, e + 3, e + 2);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return _skiGeo = g;
+}
 function makeRider(gearType, kit) {
   const ski = gearType === 'ski';
   const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .88, ...o });
@@ -1779,10 +1914,12 @@ function makeRider(gearType, kit) {
   } else {
     for (const s of [-1, 1]) {
       const g = new THREE.Group(); g.position.x = s * .13; deck.add(g); skis.push(g);
-      add(g, new THREE.BoxGeometry(.085, .028, 1.62), gearM, 0, .03, 0);
-      const tip = add(g, new THREE.BoxGeometry(.085, .028, .2), gearM, 0, .07, -.88); tip.rotation.x = -.5;
-      const tail = add(g, new THREE.BoxGeometry(.085, .028, .16), gearM, 0, .055, .86); tail.rotation.x = .4;
-      add(g, new THREE.BoxGeometry(.1, .06, .3), dark, 0, .07, .02);
+      add(g, skiGeo(), gearM, 0, .018, 0);
+      add(g, new THREE.BoxGeometry(.066, .004, 1.3), dark, 0, .039, .02);                       // topsheet stripe
+      add(g, new THREE.BoxGeometry(.074, .03, .12), dark, 0, .05, -.15);                        // toe piece
+      add(g, new THREE.BoxGeometry(.074, .04, .14), dark, 0, .055, .2);                         // heel piece
+      add(g, new THREE.BoxGeometry(.06, .012, .38), poleM, 0, .038, .02);                       // binding plate
+      for (const b of [-1, 1]) { const br = add(g, new THREE.BoxGeometry(.008, .05, .012), poleM, b * .042, .02, .24); br.rotation.x = .5; } // brakes
     }
   }
 
@@ -1796,6 +1933,11 @@ function makeRider(gearType, kit) {
     const knee = new THREE.Group(); knee.position.y = -SEG; hip.add(knee);
     add(knee, limb(.115, .13, SEG), pantsM); add(knee, new THREE.SphereGeometry(.118, 12, 10), pantsM);
     const boot = add(knee, new THREE.BoxGeometry(.15, .13, .27), dark, 0, -SEG + .02, -.03);
+    if (ski) { // hard-shell ski boot: tall cuff, buckles, sole lugs
+      add(knee, limb(.085, .09, .2), gearM, 0, -SEG + .16, 0);
+      for (let b = 0; b < 3; b++) add(knee, new THREE.BoxGeometry(.03, .016, .05), poleM, s * .08, -SEG + .07 + b * .07, -.02);
+      add(knee, new THREE.BoxGeometry(.13, .02, .31), dark, 0, -SEG - .055, -.03);
+    }
     legs.push({ hip, knee, boot, s });
   }
   const upper = new THREE.Group(); upper.position.y = .9; fig.add(upper);
@@ -1818,7 +1960,7 @@ function makeRider(gearType, kit) {
     const el = new THREE.Group(); el.position.y = -.3; sh.add(el);
     add(el, limb(.08, .095, .28), hoodieM); add(el, new THREE.SphereGeometry(.084, 10, 8), hoodieM);
     add(el, new THREE.SphereGeometry(.07, 10, 8), mittM, 0, -.32, 0);
-    if (ski) { const pole = add(el, limb(.012, .012, 1.15), poleM, 0, -.32, 0); pole.rotation.x = -.35; add(pole, new THREE.CylinderGeometry(.05, .05, .01, 10), dark, 0, -1.05, 0); }
+    if (ski) { const pole = add(el, limb(.011, .007, 1.15), poleM, 0, -.32, 0); pole.rotation.x = -.35; add(pole, limb(.022, .019, .17), dark, 0, .05, 0); add(pole, new THREE.TorusGeometry(.035, .006, 4, 10), dark, 0, .02, .02); add(pole, new THREE.CylinderGeometry(.045, .03, .014, 8), dark, 0, -1.02, 0); add(pole, new THREE.ConeGeometry(.008, .05, 6), poleM, 0, -1.17, 0).rotation.x = Math.PI; }
     arms.push({ sh, el, s, q: new THREE.Quaternion() });
   }
 
@@ -1865,6 +2007,12 @@ function makeRider(gearType, kit) {
           A.q.setFromUnitVectors(DOWN, v2); bend = 0; stretch = clamp(len / .6, .7, 1.6);
         } else if (ctx.lift) {
           e.set(.9, 0, A.s * .25); A.q.setFromEuler(e); bend = .9;
+        } else if (ctx.bail) {
+          const bt = ctx.spin || 0;
+          if (bt < .7) { e.set(Math.sin(bt * 15 + i * 2) * 1.3, Math.cos(bt * 11 + i) * .5, A.s * (1.3 + Math.sin(bt * 13 + i) * .6)); bend = .4 + Math.abs(Math.sin(bt * 9 + i)) * .8; } // flailing
+          else if (bt < 1.7) { e.set(-.2, 0, A.s * (1.25 + Math.sin(bt * 2) * .1)); bend = .2; } // sprawled out
+          else { e.set(1.2, 0, A.s * .45); bend = 1.1; } // hands down to push up
+          A.q.setFromEuler(e);
         } else if (ctx.tuck) {
           // pulled in tight to rotate fast
           e.set(.95, 0, A.s * .18); A.q.setFromEuler(e); bend = 1.35;
@@ -2074,7 +2222,12 @@ window.addEventListener('keydown', e => {
     else if (e.code === 'ArrowRight') { e.preventDefault(); seekReplay(replay.t + 3); }
     else if (e.code === 'KeyC') $('rpCam').click();
     else if (e.code === 'Escape') endReplay();
-  } else if (mode === 'lift' && (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter' || e.code === 'KeyF')) { e.preventDefault(); lift.skip = true; }
+  } else if (mode === 'lift') {
+    if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter' || e.code === 'KeyF') { e.preventDefault(); lift.skip = true; }
+    else if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
+    else if (e.code === 'KeyM') toggleMute();
+    else if (GAME_KEYS.has(e.code)) { keys.add(e.code); e.preventDefault(); }
+  }
   else if (mode === 'menu' && e.code === 'Enter' && document.activeElement === document.body) startRun();
 });
 window.addEventListener('keyup', e => { if (keys.delete(e.code) && mode === 'play') e.preventDefault(); });
@@ -2110,7 +2263,7 @@ function resetPlayer() {
     x: 0, z: -2, y: 0, vx: 0, vy: 0, vz: 0, s: 6, th: 0, hv: 0, edge: 0, lean: 0, state: 'ground', sw: false,
     q: new THREE.Quaternion(), w: new THREE.Vector3(), crouch: 0, charge: 0, windup: 0, air: null, rail: null, butter: null,
     bailT: 0, pitch: 0, finished: false, finishT: 0, sq: 0, sqv: 0, vyPrev: 0, skid: 0, skidSide: 1,
-    railCool: null, railCoolT: 0, shake: 0, pipe: null, pu: 0, pv: 0, oob: null
+    railCool: null, railCoolT: 0, shake: 0, pipe: null, pu: 0, pv: 0, oob: null, bounce: 0, bounceV: 0
   });
   if (R.big && R.spawn) { P.x = R.spawn.x; P.z = R.spawn.z; P.th = fallHeading(P.x, P.z, 20); P.s = 2; }
   P.y = H(P.x, P.z);
@@ -2292,6 +2445,7 @@ function airStep(dt, released) {
   if (P.y <= h) land(h);
 }
 function land(h) {
+  if (freeroam && P.air && P.air.t >= 3) unlock('cliff');
   const a = P.air; P.y = h;
   const e = landErr(P.q), hs = Math.hypot(P.vx, P.vz);
   P.th = R.big ? Math.atan2(P.vx, -P.vz) : clamp(Math.atan2(P.vx, -P.vz), -1.25, 1.25); P.hv = 0;
@@ -2312,9 +2466,10 @@ function land(h) {
   if (a.t > .8 || a.grab || a.rot > 1.2) scoreTrick(airTrick(a), q);
 }
 function doBail() {
-  P.state = 'bail'; P.bailT = 1.6; P.air = null; P.rail = null; P.butter = null;
+  P.state = 'bail'; P.bailT = BAIL_T; P.air = null; P.rail = null; P.butter = null; P.bounce = 0; P.bounceV = Math.min(5, 1.5 + Math.abs(P.vy) * .35);
   P.s = Math.min(Math.hypot(P.vx, P.vz) || P.s, 11);
-  P.w.set((Math.random() - .5) * 12, (Math.random() - .5) * 9, (Math.random() - .5) * 12);
+  // tumble mostly head over heels in the direction of travel, with some twist
+  P.w.set(5 + Math.random() * 5, (Math.random() - .5) * 6, (Math.random() - .5) * 6);
   run.bails++; P.shake = .5;
   emit(P.x, P.y, P.z, 0, 3, -P.s * .4, 50, 5, .5);
   Sfx.burst(1, 180); Sfx.chime(false);
@@ -2323,16 +2478,29 @@ function doBail() {
   run.combo = { pts: 0, mult: 0, timer: 0, list: [] };
   showTrick('Bail!', lost > 0 ? `Combo lost · −${fmt(lost)}` : 'Shake it off', 'bad');
 }
+// a fall in three beats: tumble and bounce, slide to a stop on your back, then get up
+const BAIL_T = 2.4;
 function bailStep(dt) {
   P.bailT -= dt;
-  P.s = Math.max(0, P.s - 7 * dt);
+  const t = BAIL_T - P.bailT;
+  P.s = Math.max(0, P.s - (t < .6 ? 5 : 9) * dt);
   const dx = Math.sin(P.th), dz = -Math.cos(P.th);
   P.x += dx * P.s * dt; P.z += dz * P.s * dt; P.y = H(P.x, P.z);
-  P.w.multiplyScalar(1 - 2.4 * dt);
+  // bounces: the body is thrown up off the snow and lands again, a little lower each time
+  P.bounceV -= G * dt; P.bounce += P.bounceV * dt;
+  if (P.bounce <= 0) {
+    P.bounce = 0;
+    if (P.bounceV < -1.5 && t < 1.1) {
+      P.bounceV = -P.bounceV * .42; P.w.multiplyScalar(.7);
+      emit(P.x, P.y, P.z, dx * P.s * .3, 2.2, dz * P.s * .3, 22, 3.5, .5); Sfx.burst(.55, 200); P.shake = Math.max(P.shake, .25);
+    } else P.bounceV = 0;
+  }
+  P.w.multiplyScalar(1 - (t < .7 ? 1.2 : 4) * dt);
   const wm = P.w.length();
   if (wm > 1e-3) { _q.setFromAxisAngle(_v.copy(P.w).divideScalar(wm), wm * dt); P.q.premultiply(_q).normalize(); }
-  if (P.bailT < .55) P.q.rotateTowards(yawQ(0, _q2), 6 * dt); // get back up
-  if (P.s > 2 && Math.random() < .5) emit(P.x, P.y, P.z, 0, 1.5, 0, 2, 3, .4);
+  if (t > .7 && t < 1.7) P.q.rotateTowards(_q2.setFromAxisAngle(XA, 1.45), 3.5 * dt); // settle flat on your back
+  if (t >= 1.7) P.q.rotateTowards(yawQ(0, _q2), 3.2 * dt); // push back up onto your feet
+  if (P.s > 2 && Math.random() < .7) emit(P.x, P.y, P.z, 0, 1.2, 0, 3, 2.5, .45);
   if (P.bailT <= 0) { P.state = 'ground'; P.q.identity(); P.w.set(0, 0, 0); P.sw = false; P.s = Math.max(P.s, 4); if (!R.big) P.th *= .3; P.hv = 0; }
 }
 function railCheck() {
@@ -2511,14 +2679,15 @@ function updateRiderVisual(dt) {
     if (b) _q.multiply(_q2.setFromAxisAngle(XA, b.press === 'nose' ? -.24 : .24));
     rider.trick.quaternion.slerp(_q, damp(16, dt));
   }
-  if (P.state === 'bail') rider.root.position.y += (1 - _v.set(0, 1, 0).applyQuaternion(P.q).y) * .4;
+  if (P.state === 'bail') { const upY = _v.set(0, 1, 0).applyQuaternion(P.q).y; rider.root.position.y += P.bounce - (1 - Math.abs(upY)) * .72 + (upY < 0 ? .5 : 0); }
   // leg spring: landings and transitions compress, then rebound
   P.sqv += (-70 * P.sq - 10 * P.sqv) * dt; P.sq += P.sqv * dt;
   const wm = air ? P.w.length() : 0;
   const tuck = air && wm > 2.5, open = air && !tuck && P.air.t > .3;
-  let c = air ? (tuck ? .85 : open ? .15 : .35) : P.state === 'rail' ? .45 : P.crouch;
+  const bt = BAIL_T - P.bailT;
+  let c = air ? (tuck ? .85 : open ? .15 : .35) : P.state === 'rail' ? .45 : P.state === 'bail' ? (bt < .7 ? .6 : bt < 1.7 ? .1 : .95 - (bt - 1.7) * 1.2) : P.crouch;
   c = clamp(c + Math.max(0, P.sq), 0, 1);
-  const poseGrab = air && P.air.grab && input.grab ? input.grab : null, poseCtx = { air, carve: ground ? P.lean / .95 : 0, spin: air ? P.w.y : 0, windup: ground ? P.windup : 0, tuck, open, press: P.butter ? P.butter.press : null };
+  const poseGrab = air && P.air.grab && input.grab ? input.grab : null, poseCtx = { air, bail: P.state === 'bail', carve: ground ? P.lean / .95 : 0, spin: air ? P.w.y : P.state === 'bail' ? BAIL_T - P.bailT : 0, windup: ground ? P.windup : 0, tuck, open, press: P.butter ? P.butter.press : null };
   rider.pose(c, poseGrab, dt, poseCtx);
   recCapture(c, poseGrab, poseCtx);
   // snow FX from the gear
@@ -2538,11 +2707,13 @@ function updateRiderVisual(dt) {
   if (P.state === 'rail' && Math.random() < .6) emit(P.x, P.y, P.z, (Math.random() - .5) * 2, 1, 1.2, 1, 1, .18);
 }
 function updateCamera(dt) {
-  if (mode === 'lift' || mode === 'map' || mode === 'loading') {
+  if (mode === 'lift' || (mode === 'paused' && pausedFrom === 'lift') || mode === 'map' || mode === 'loading') {
     if (!lift) return;
     const lf = lift.L;
-    cam.pos.copy(lift.pos).addScaledVector(lf.dir, -6.5).addScaledVector(lf.perp, -2.2); cam.pos.y -= .6; camera.position.copy(cam.pos);
-    cam.look.copy(lift.pos).addScaledVector(lf.dir, 6); cam.look.y -= 2.6; camera.lookAt(cam.look);
+    const lk = lift.look || 0, ca = Math.cos(lk), sa = Math.sin(lk);
+    const bx = -lf.dir.x * 6.5 - lf.perp.x * 2.2, bz = -lf.dir.z * 6.5 - lf.perp.z * 2.2; // behind the chair, swung round by the look angle
+    cam.pos.set(lift.pos.x + bx * ca - bz * sa, lift.pos.y - .6, lift.pos.z + bx * sa + bz * ca); camera.position.copy(cam.pos);
+    cam.look.set(lift.pos.x - bx * ca + bz * sa, lift.pos.y - 2.6, lift.pos.z - bx * sa - bz * ca); camera.lookAt(cam.look);
     return;
   }
   if (mode === 'menu') {
@@ -2604,7 +2775,7 @@ function updateHUD(dt) {
   setText('spd', String(Math.round((P.state === 'air' ? Math.hypot(P.vx, P.vz) : P.state === 'rail' ? P.rail.sp : P.s) * 3.6)));
   if (freeroam) {
     hud.areaT = (hud.areaT || 0) - dt;
-    if (hud.areaT <= 0) { hud.areaT = .4; const an = bigAreaName(P.x, P.z); achArea(freeMtn, an); setText('hudResort', `${an} · Lap ${run.laps + 1}`); }
+    if (hud.areaT <= 0) { hud.areaT = .4; const an = bigAreaName(P.x, P.z); achArea(freeMtn, an); achFree(); setText('hudResort', `${an} · Lap ${run.laps + 1}`); }
     drawMinimap();
   } else $('prog').style.width = clamp(-P.z / -finishZ, 0, 1) * 100 + '%';
   const c = run.combo;
@@ -2725,7 +2896,8 @@ function renderCards() {
     const r = RESORTS[k], st = resortStats(r), best = parseInt(store.get(bestKey(k)) || '0', 10);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.setAttribute('aria-pressed', k === selected ? 'true' : 'false');
     const feats = [st.k && `${st.k} kickers`, st.rl && `${st.rl} rails`, st.d && `${st.d} cliff drops`, st.n && `${st.n} natural hits`].filter(Boolean).join(' · ');
-    b.innerHTML = `<span class="c-region"></span><span class="c-name"></span><span class="c-tag"></span><span class="c-stats"><span class="f"></span><span class="v"></span><span class="c-best"></span></span>`;
+    b.innerHTML = `<span class="c-sky"></span><span class="c-region"></span><span class="c-name"></span><span class="c-tag"></span><span class="c-stats"><span class="f"></span><span class="v"></span><span class="c-best"></span></span>`;
+    const hx = c => '#' + c.toString(16).padStart(6, '0'); b.style.setProperty('--a', hx(r.sky[0])); b.style.setProperty('--b', hx(r.sky[2]));
     b.querySelector('.c-region').textContent = r.region + ' · ' + r.time;
     b.querySelector('.c-name').textContent = r.name;
     b.querySelector('.c-tag').textContent = r.tag;
@@ -2738,6 +2910,7 @@ function renderCards() {
     el.append(b);
   }
   $('dropIn').textContent = 'Drop in at ' + RESORTS[selected].name;
+  $('achPill').textContent = `${ACH_LIST.filter(a => achDone[a[0]]).length}/${ACH_LIST.length}`;
 }
 function selectResort(k) {
   if (k !== R.key || !worldGroup.children.length) { buildWorld(k); resetPlayer(); updateRiderVisual(1); }
@@ -2761,19 +2934,21 @@ function startRun() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   canvas.focus({ preventScroll: true });
 }
+let pausedFrom = 'play';
 function togglePause() {
-  if (mode === 'play') { mode = 'paused'; $('pause').hidden = false; $('resumeBtn').focus(); }
-  else if (mode === 'paused') { mode = 'play'; $('pause').hidden = true; document.activeElement && document.activeElement.blur(); }
+  if (mode === 'play' || mode === 'lift') { pausedFrom = mode; mode = 'paused'; $('pause').hidden = false; $('resumeBtn').focus(); }
+  else if (mode === 'paused') { mode = pausedFrom || 'play'; $('pause').hidden = true; document.activeElement && document.activeElement.blur(); }
 }
 function toggleMute() { Sfx.on = !Sfx.on; $('muteBtn').textContent = 'Sound: ' + (Sfx.on ? 'on' : 'off'); store.set('slpl-mute', Sfx.on ? '0' : '1'); }
 function goMenu() {
-  mode = 'menu'; challenge = null; freeroam = false; lift = null; dropGhost(); mpLeave(); $('replayBar').hidden = true; replay = null;
+  mode = 'menu'; challenge = null; freeroam = false; lift = null; pausedFrom = 'play'; $('liftCap').hidden = true; dropGhost(); mpLeave(); $('replayBar').hidden = true; replay = null;
   $('loading').hidden = true;
   if (R.big || R.key !== selected) buildWorld(selected);
   $('hud').hidden = true; $('touch').hidden = true; $('results').hidden = true; $('pause').hidden = true; $('menu').hidden = false;
   resetPlayer(); renderCards(); renderPicker();
 }
 async function endRun() {
+  if (lift) { worldGroup.remove(lift.chair); lift = null; } $('liftCap').hidden = true; pausedFrom = 'play';
   if (run.done) return; run.done = true; if (!run.outOfBounds) bankCombo();
   setTimeout(() => { $('fade').style.opacity = '0'; }, 350);
   mode = 'results';
@@ -2860,6 +3035,8 @@ async function startFreeroam(mk = freeMtn) {
   canvas.focus({ preventScroll: true });
 }
 function respawnTop() {
+  if (lift) { worldGroup.remove(lift.chair); lift = null; $('liftCap').hidden = true; $('touch').hidden = !isTouch; }
+  pausedFrom = 'play'; if (mode !== 'paused') mode = 'play';
   run.combo = { pts: 0, mult: 0, timer: 0, list: [] };
   resetPlayer(); cam.pos.set(0, 0, 0); cam.yaw = P.th;
   showTrick('Summit', `${fmt(Math.round(P.y))} m`, 'combo');
@@ -2888,6 +3065,11 @@ function startLift(L) {
 function liftStep(dt) {
   const L0 = lift.L.up.total;
   lift.u += (lift.skip ? L0 * .9 : L0 / lift.dur) * dt;
+  // look around from the chair with A/D or the arrows
+  const look = clamp(input.steer + input.arrows, -1, 1);
+  lift.look = clamp((lift.look || 0) + look * 1.6 * dt, -2.4, 2.4);
+  if (!look) lift.look *= 1 - Math.min(1, .8 * dt);
+  $('liftProg').style.width = clamp(lift.u / L0, 0, 1) * 100 + '%';
   polyAt(lift.L.up, lift.u, lift.pos); polyAt(lift.L.up, Math.min(L0, lift.u + 2), lift.ahead);
   const hd = Math.atan2(lift.ahead.x - lift.pos.x, -(lift.ahead.z - lift.pos.z)) || lift.L.heading;
   lift.chair.position.copy(lift.pos); lift.chair.rotation.y = -hd;
@@ -2976,10 +3158,19 @@ $('menuBtn').addEventListener('click', goMenu);
 $('resumeBtn').addEventListener('click', togglePause);
 $('restartBtn').addEventListener('click', () => { if (freeroam) { togglePause(); respawnTop(); } else startRun(); });
 $('quitBtn').addEventListener('click', () => freeroam ? endRun() : goMenu());
+function showTab(t) {
+  if (!document.querySelector(`[data-pane="${t}"]`)) t = 'park';
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
+  document.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== t; });
+  store.set('slpl-tab', t);
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+showTab(store.get('slpl-tab') || 'park');
 document.querySelectorAll('[data-free]').forEach(b => b.addEventListener('click', () => startFreeroam(b.dataset.free)));
 canvas.addEventListener('pointerdown', () => { if (mode === 'lift' && lift) lift.skip = true; });
 $('liftBtn').addEventListener('click', e => { e.currentTarget.blur(); if (P.nearLift) startLift(P.nearLift); });
 $('pauseBtn').addEventListener('click', togglePause);
+$('liftSkip').addEventListener('click', e => { e.currentTarget.blur(); if (lift) lift.skip = true; });
 $('muteBtn').addEventListener('click', e => { toggleMute(); e.currentTarget.blur(); });
 $('copyBtn').addEventListener('click', () => {
   const code = $('chCode').textContent;
@@ -3007,6 +3198,10 @@ const ACH_LIST = [
   ['lifts_cardrona', 'Cardrona Lift Pass', 'Ride every lift at Cardrona'], ['lifts_treble', 'Treble Cone Lift Pass', 'Ride every lift at Treble Cone'], ['lifts_remarks', 'Remarkables Lift Pass', 'Ride every lift at The Remarkables'],
   ['parks_cardrona', 'Cardrona Park Rat', 'Ride through every park at Cardrona'], ['parks_treble', 'Saddle Basin Local', 'Ride Jazz Park and the Super Pipe at Treble Cone'], ['parks_remarks', 'Remarks Park Rat', 'Ride through every park at The Remarkables'],
   ['bigair', 'Big Air', "Land a 720 or bigger in Cardrona's Big Air"], ['superpipe', 'Natural Pipe', "Air out of Treble Cone's Super Pipe"],
+  ['runs_cardrona', 'Cardrona Explorer', 'Ride 10 different runs at Cardrona'], ['runs_treble', 'Treble Cone Explorer', 'Ride 10 different runs at Treble Cone'], ['runs_remarks', 'Remarks Explorer', 'Ride 10 different runs at The Remarkables'],
+  ['black', 'Black Diamond', 'Ride an advanced run in freeroam'], ['expert', 'Double Black', 'Ride an expert or extreme run'], ['freeride', 'Off the Groomers', 'Ride a freeride line'],
+  ['speed100', 'Ton Up', 'Hit 100 km/h in freeroam'], ['vert1k', 'Vert Collector', 'Ride 1,000 m of vertical in one freeroam session'], ['nonstop', 'Top to Bottom', 'Ride 500 m of vertical without bailing'],
+  ['laps5', 'Lift Rat', 'Ride 5 lift laps in one freeroam session'], ['cliff', 'Cliff Hucker', 'Stay in the air for 3 seconds in freeroam'],
   ['skier', 'Two Planks', 'Land 10 tricks on skis'], ['boarder', 'Sideways', 'Land 10 tricks on a snowboard'], ['replay', "Director's Cut", 'Watch a replay'],
 ];
 const loadJSON = (k, d) => { try { return JSON.parse(store.get(k) || 'null') || d; } catch (e) { return d; } };
@@ -3069,16 +3264,31 @@ function achLap(score, md) {
   if (timeOfDay === 'sunset') unlock('sunset');
 }
 function achFreeStart(mk) { if (statSet('mtns', mk).length >= 3) unlock('summits'); }
-function achLift(mk, name) { if (bigLifts.every(l => statSet('lifts-' + mk, name) && (achStats['lifts-' + mk] || []).includes(l.name))) unlock('lifts_' + mk); }
+function achLift(mk, name) { if (run.laps >= 5) unlock('laps5'); if (bigLifts.every(l => statSet('lifts-' + mk, name) && (achStats['lifts-' + mk] || []).includes(l.name))) unlock('lifts_' + mk); }
 function achArea(mk, name) {
   if (!R.parks || !R.parks.some(p => p.name === name)) return;
   statSet('parks-' + mk, name);
   if (R.parks.every(p => achStats['parks-' + mk].includes(p.name))) unlock('parks_' + mk);
 }
+function achFree() {
+  const sp = Math.hypot(P.vx, P.vz) * 3.6;
+  if (sp >= 100) unlock('speed100');
+  if (P.state === 'ground') {
+    if (run.lastY != null && P.y < run.lastY) { const d = run.lastY - P.y; run.vert = (run.vert || 0) + d; run.vertClean = (run.vertClean || 0) + d; }
+    run.lastY = P.y;
+    if (run.vert >= 1000) unlock('vert1k');
+    if (run.vertClean >= 500) unlock('nonstop');
+  } else if (P.state === 'bail') run.vertClean = 0;
+  const r = runAt(P.x, P.z); if (!r || P.state !== 'ground') return;
+  if (r.diff === 'advanced' || r.diff === 'expert' || r.diff === 'extreme') unlock('black');
+  if (r.diff === 'expert' || r.diff === 'extreme') unlock('expert');
+  if (r.diff === 'freeride') unlock('freeride');
+  if (r.name && statSet('runs-' + freeMtn, r.name).length >= 10) unlock('runs_' + freeMtn);
+}
 function renderAchievements() {
   const el = $('achGrid'); el.innerHTML = '';
   const n = ACH_LIST.filter(a => achDone[a[0]]).length;
-  $('achCount').textContent = `${n} of ${ACH_LIST.length} unlocked`;
+  $('achCount').textContent = `${n} of ${ACH_LIST.length} unlocked`; $('achBar').style.width = (n / ACH_LIST.length * 100) + '%';
   for (const [id, name, desc] of ACH_LIST) {
     const d = document.createElement('div'); d.className = 'ach' + (achDone[id] ? ' done' : '');
     const b = document.createElement('b'); b.textContent = name;
@@ -3175,7 +3385,7 @@ function recCapture(c, grab, ctx) {
   if (!rec || mode !== 'play') return;
   const t = run.time; if (t < rec.next) return; rec.next = t + 1 / REC_HZ;
   const r = rider.root, q = rider.trick.quaternion, f = v => Math.round(v * 1000) / 1000;
-  const frame = [f(t), f(r.position.x), f(r.position.y), f(r.position.z), f(r.rotation.x), f(r.rotation.y), f(rider.lean.rotation.z), f(q.x), f(q.y), f(q.z), f(q.w), f(c), grab ? GRABS[gear].indexOf(grab) : -1, (ctx.air ? 1 : 0) | (ctx.tuck ? 2 : 0) | (ctx.open ? 4 : 0), f(ctx.carve || 0), f(ctx.spin || 0)];
+  const frame = [f(t), f(r.position.x), f(r.position.y), f(r.position.z), f(r.rotation.x), f(r.rotation.y), f(rider.lean.rotation.z), f(q.x), f(q.y), f(q.z), f(q.w), f(c), grab ? GRABS[gear].indexOf(grab) : -1, (ctx.air ? 1 : 0) | (ctx.tuck ? 2 : 0) | (ctx.open ? 4 : 0) | (ctx.bail ? 8 : 0), f(ctx.carve || 0), f(ctx.spin || 0)];
   rec.frames.push(frame); mpSendFrame(frame);
   if (rec.frames.length > REC_MAX) rec.frames.splice(0, rec.frames.length - REC_MAX); // freeroam keeps the last four minutes
 }
@@ -3192,7 +3402,7 @@ function applyFrame(rd, frames, t, dt, gearType) {
   rd.root.position.set(L(1), L(2), L(3)); rd.root.rotation.set(L(4), a[5] + dy * u, 0);
   rd.lean.rotation.z = L(6);
   _ra.set(a[7], a[8], a[9], a[10]); _rb.set(b[7], b[8], b[9], b[10]); rd.trick.quaternion.copy(_ra).slerp(_rb, u);
-  rd.pose(L(11), a[12] >= 0 ? GRABS[gearType][a[12]] : null, dt, { air: !!(a[13] & 1), tuck: !!(a[13] & 2), open: !!(a[13] & 4), carve: L(14), spin: L(15) });
+  rd.pose(L(11), a[12] >= 0 ? GRABS[gearType][a[12]] : null, dt, { air: !!(a[13] & 1), tuck: !!(a[13] & 2), open: !!(a[13] & 4), bail: !!(a[13] & 8), carve: L(14), spin: L(15) });
 }
 function ghostKey(k) { return 'slpl-ghostrun-' + k; }
 function loadGhost() {
@@ -3271,6 +3481,7 @@ function frame(now) {
   const dt = Math.min(.05, rawDt); lastT = now;
   if (fpsOn) { fpsAcc += rawDt; fpsN++; fpsWorst = Math.max(fpsWorst, rawDt); if (fpsAcc > .5) { $('fps').textContent = `${Math.round(fpsN / fpsAcc)} fps · worst ${Math.round(fpsWorst * 1000)} ms · ${renderer.info.render.triangles.toLocaleString()} tris · ${qualityKey}`; fpsAcc = 0; fpsN = 0; fpsWorst = 0; } }
   if (mode === 'play') { readInput(); step(dt); updateGhost(dt); }
+  else if (mode === 'lift') readInput();
   else if (mode === 'replay') replayStep(dt);
   updatePeers(dt);
   if (R.big && liftSets.length) updateBigChairs(dt);
@@ -3287,7 +3498,7 @@ function frame(now) {
     for (let i = 0; i < p.length; i += 3) { p[i + 1] -= 1.3 * dt; p[i] += Math.sin(now * .0005 + i) * .2 * dt; if (p[i + 1] < -20) p[i + 1] += 40; }
     flakes.geometry.attributes.position.needsUpdate = true;
   }
-  if (mode !== 'lift' && mode !== 'map' && mode !== 'loading' && mode !== 'replay') updateRiderVisual(dt);
+  if (mode !== 'lift' && !(mode === 'paused' && pausedFrom === 'lift') && mode !== 'map' && mode !== 'loading' && mode !== 'replay') updateRiderVisual(dt);
   if (mode !== 'replay') updateCamera(dt);
   updateSpray(dt);
   if (mode === 'play') {
