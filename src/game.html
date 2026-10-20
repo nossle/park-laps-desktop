@@ -165,7 +165,9 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
 .big{font-family:var(--display);font-weight:900;font-size:clamp(64px,13vw,120px);line-height:.85}
 .verdict{font-family:var(--display);font-weight:900;font-size:clamp(36px,7vw,64px);text-transform:uppercase;line-height:.9}
 .verdict.win{color:var(--good)}.verdict.lose{color:var(--bad)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.medal{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.2em;vertical-align:-.05em}
 .stat{border-top:1px solid var(--line);padding-top:8px;min-width:0}
 .stat b{display:block;font-family:var(--display);font-size:26px;overflow-wrap:anywhere}
 .stat span{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
@@ -184,6 +186,7 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
   <div class="hud-top">
     <div class="hud-resort" id="hudResort">Cardrona</div>
     <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+    <div class="speed"><b id="lapT" class="num">0:00</b></div>
     <div class="speed"><b id="spd" class="num">0</b><span>km/h</span></div>
   </div>
   <div class="scorebox">
@@ -234,6 +237,12 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
           <button type="button" data-gear="ski" aria-pressed="false">Skis</button>
         </div>
       </div>
+      <div class="pick-row"><span class="pick-lbl">Light</span>
+        <div class="seg" role="group" aria-label="Time of day">
+          <button type="button" data-tod="day" aria-pressed="true">Day</button>
+          <button type="button" data-tod="sunset" aria-pressed="false">Sunset</button>
+        </div>
+      </div>
       <div class="pick-row"><span class="pick-lbl">Kit</span><div class="kits" id="kits" role="group" aria-label="Outfit"></div></div>
     </section>
     <div class="row">
@@ -245,11 +254,15 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
     </div>
     <section class="panel fr" aria-labelledby="frTitle">
       <div>
-        <h2 id="frTitle">Freeroam Cardrona</h2>
-        <p>The real Cardrona: about 4 × 4 km of true terrain, starting on the 1,931 m summit of Mt Cardrona. Every lift, run and park sits where it really is, from Soho Basin to Valley View, with Big Bucks, Antlers Alley, Stag Lane and the Olympic Pipe. Roll onto a lift's blue loading mat to ride back up.</p>
+        <h2 id="frTitle">Freeroam the real mountains</h2>
+        <p>About 4 × 4 km of true terrain per mountain, with every lift, run and park where it really is. Start on the summit and roll onto a lift's blue loading mat to ride back up.</p>
         <div class="err" id="frErr" role="alert"></div>
       </div>
-      <button type="button" class="btn primary" id="freeBtn">Freeroam</button>
+      <div class="row">
+        <button type="button" class="btn primary small" data-free="cardrona">Cardrona</button>
+        <button type="button" class="btn primary small" data-free="treble">Treble Cone</button>
+        <button type="button" class="btn primary small" data-free="remarks">The Remarkables</button>
+      </div>
     </section>
     <section class="panel" aria-labelledby="vsTitle">
       <h2 id="vsTitle">1v1 challenges</h2>
@@ -279,7 +292,7 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
       <div><kbd>Shift</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>I</kbd> <span id="grabLegend">Indy · Melon · Mute · Tail</span></div>
       <div>Controller works · <kbd>R</kbd> restart · <kbd>Esc</kbd> pause</div>
     </section>
-    <p class="fine">A fan-made game. Not affiliated with or endorsed by Cardrona, Treble Cone, The Remarkables or Coronet Peak. Park-lap layouts are made up. Freeroam lifts, runs and parks © OpenStreetMap contributors (ODbL); terrain from AWS Terrain Tiles.</p>
+    <p class="fine">A fan-made game. Not affiliated with or endorsed by Cardrona, Treble Cone, The Remarkables or Coronet Peak. Park-lap layouts are made up. Freeroam lifts, runs and ski areas © OpenStreetMap contributors (ODbL); some park lines placed from each resort's trail map; terrain from AWS Terrain Tiles.</p>
   </div>
 </div>
 
@@ -308,6 +321,7 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
       <div class="stat"><span>Tricks landed</span><b id="stTricks" class="num">0</b></div>
       <div class="stat"><span>Biggest air</span><b id="stAir" class="num">0.0s</b></div>
       <div class="stat"><span>Bails</span><b id="stBails" class="num">0</b></div>
+      <div class="stat"><span>Lap time</span><b id="stTime" class="num">0:00</b></div>
     </div>
     <ol class="tlist" id="resTricks"></ol>
     <section class="panel" id="challengePanel">
@@ -370,12 +384,14 @@ const Nk = (z, x) => ({ t: 'kick', z, x, size: 'N', H: 1.6, Lr: 6, T: 0, Ll: 13,
 const Dr = (z, x, h, w) => ({ t: 'kick', z, x, size: 'D', H: h, Lr: 22, T: 5, Ll: .6, w, lipDrop: 0, ramp: 'smooth', taper: 1.6, style: 'cliff' });
 const Rl = (z, x, kind, len) => ({ t: 'rail', z, x, kind, len });
 const Ro = (z, len, amp, wave) => ({ t: 'roll', z, len, amp, wave });
+const Hip = (z, x, s, a) => ({ ...Kk(z, x, s), a, hip: true }); // a kicker angled off the fall line
+const Pipe = (z, len, flatW, r) => ({ t: 'kick', style: 'pipe', name: 'Halfpipe', sx: 0, sz: z, a: 0, flatW, r, w: flatW + 2 * r, taper: 1.2, H: r, len });
 
 const RESORTS = {
   cardrona: {
     key: 'cardrona', code: 'C', name: 'Cardrona', region: 'Cardrona Valley · Wānaka',
     tag: 'Big air line with jib lanes either side', time: 'Bluebird midday',
-    L: 930, slope: .2, W: 64, noise: .12, natural: 0,
+    L: 1110, slope: .2, W: 64, noise: .12, natural: 0, medals: [8000, 18000, 32000],
     sky: [0x2a78d2, 0xcfe5f5, 0xfff1d0], sunDir: [.4, .8, .3], sunInt: 1.05, sunCol: 0xfff4e0,
     hemi: [0xdbeaff, 0x9c8f73, .55], fog: [0xd3e5f2, 700, 8000],
     bd: { style: 'rounded', relief: 220, sideRise: .2, valleyDrop: 480, lake: null, land: 0xa08a5c, rock: 0x6e6658, snowDrop: 320 },
@@ -393,12 +409,14 @@ const RESORTS = {
       Ro(-680, 50, .8, 15),
       Kk(-760, -11, 'M'), Kk(-760, 11, 'L'),
       Rl(-840, 0, 'kink', 14),
+      Hip(-300, -24, 'M', .35), Hip(-300, 24, 'M', -.35), Hip(-640, 24, 'M', -.35),
+      Pipe(-875, 195, 7, 6),
     ]
   },
   treble: {
     key: 'treble', code: 'T', name: 'Treble Cone', region: 'Above Lake Wānaka',
     tag: 'Steep fall line, cliff drops and natural hits', time: 'Golden hour',
-    L: 1000, slope: .27, W: 74, noise: .12, natural: .6,
+    L: 1000, slope: .27, W: 74, noise: .12, natural: .6, medals: [2500, 7000, 13000],
     sky: [0x3d6fb3, 0xf4d5a6, 0xffc27a], sunDir: [-.45, .3, -.75], sunInt: 1.15, sunCol: 0xffe9cf,
     hemi: [0xe4ecff, 0x6c6a74, .55], fog: [0xe9d3b5, 900, 9000],
     bd: { style: 'alps', relief: 260, sideRise: .3, valleyDrop: 950, lake: 0x2a6b97, land: 0x7a6d4e, rock: 0x5d5550, snowDrop: 260 },
@@ -415,12 +433,13 @@ const RESORTS = {
       Nk(-760, -15), Nk(-760, 15),
       Kk(-840, 0, 'XL'),
       Dr(-920, 0, 3.5, 30),
+      Hip(-540, 24, 'M', -.35), Hip(-640, -24, 'M', .35),
     ]
   },
   remarks: {
     key: 'remarks', code: 'R', name: 'The Remarkables', region: 'Queenstown · Lake Wakatipu',
     tag: 'Rail garden under the jagged schist peaks', time: 'Alpenglow morning',
-    L: 880, slope: .22, W: 62, noise: .12, natural: 0,
+    L: 880, slope: .22, W: 62, noise: .12, natural: 0, medals: [4000, 10000, 19000],
     sky: [0x6b84b8, 0xf1d3d0, 0xffd2c2], sunDir: [.65, .38, -.25], sunInt: .95, sunCol: 0xffe2d6,
     hemi: [0xf0e0ef, 0x4a4a58, .6], fog: [0xe6d2d6, 700, 8000],
     bd: { style: 'jagged', relief: 320, sideRise: .35, valleyDrop: 1100, lake: 0x1f5f80, land: 0x5f5a48, rock: 0x3c3a40, snowDrop: 200 },
@@ -438,12 +457,13 @@ const RESORTS = {
       Rl(-665, -10, 'down', 14), Rl(-665, 10, 'kink', 14),
       Kk(-725, 0, 'L'),
       Rl(-800, 0, 'rainbow', 12),
+      Hip(-240, -24, 'M', .35), Hip(-240, 24, 'M', -.35),
     ]
   },
   coronet: {
     key: 'coronet', code: 'N', name: 'Coronet Peak', region: 'Queenstown',
     tag: 'Night session under the floodlights', time: 'Night',
-    L: 860, slope: .21, W: 60, noise: .12, natural: 0, night: true,
+    L: 860, slope: .21, W: 60, noise: .12, natural: 0, night: true, medals: [12000, 30000, 54000],
     sky: [0x02060f, 0x14223d, 0x9fb4ff], sunDir: [-.3, .75, .4], sunInt: .32, sunCol: 0x8ea6ff,
     hemi: [0x40507a, 0x0a0d16, .55], fog: [0x0c1628, 250, 3600],
     bd: { style: 'night', relief: 200, sideRise: .25, valleyDrop: 900, lake: 0x0a1b2c, land: 0x1b1d22, rock: 0x24262c, snowDrop: 160 },
@@ -461,6 +481,7 @@ const RESORTS = {
       Rl(-670, -12, 'rainbow', 12), Rl(-670, 12, 'box', 14),
       Kk(-725, 0, 'L'),
       Rl(-800, 0, 'kink', 14),
+      Hip(-160, 0, 'M', 0), Hip(-640, -24, 'M', .35), Hip(-640, 24, 'M', -.35),
     ]
   },
 };
@@ -580,7 +601,7 @@ function resortStats(r) {
    World axes: +x east, +z south, y metres above sea level.
    ============================================================ */
 const TOPO = { ready: false };
-let LAYOUT = null, topoPromise = null;
+let LAYOUT = null;
 function parseTopoCsv(text) {
   const lines = text.trim().split(/\r?\n/);
   const head = lines[0].split(',').map(s => s.trim());
@@ -616,15 +637,24 @@ function parseTopoCsv(text) {
   return TOPO;
 }
 async function readData(id, url) { const el = document.getElementById(id); return el ? el.textContent : (await fetch(url)).text(); }
-function loadTopo() {
-  if (!topoPromise) topoPromise = (async () => {
-    const [csv, lay] = await Promise.all([readData('topo-csv', 'data/cardrona_real.csv'), readData('layout-json', 'data/cardrona_layout.json')]);
-    parseTopoCsv(csv);
-    LAYOUT = JSON.parse(lay);
-    if (!Array.isArray(LAYOUT.lifts) || !Array.isArray(LAYOUT.runs)) throw new Error('the layout file is missing its lifts or runs');
+// freeroam mountains: each has a terrain grid and a layout file in data/ (embedded in the desktop build)
+const MOUNTAINS = {
+  cardrona: { name: 'Cardrona', region: 'Cardrona Alpine Resort', baseLift: /McDougall/, spawn: 'peak', look: 'cardrona' },
+  treble: { name: 'Treble Cone', region: 'Treble Cone, above Lake Wānaka', baseLift: /Home Basin/, spawn: 'peak', look: 'treble' },
+  remarks: { name: 'The Remarkables', region: 'The Remarkables, Queenstown', baseLift: /Curvey/, spawn: 'boundary', look: 'remarks' },
+};
+let topoKey = null;
+const dataCache = {};
+function loadTopo(mk) {
+  if (topoKey === mk && TOPO.ready) return Promise.resolve(TOPO);
+  if (!dataCache[mk]) dataCache[mk] = Promise.all([readData('topo-' + mk, `data/${mk}_real.csv`), readData('layout-' + mk, `data/${mk}_layout.json`)])
+    .catch(e => { delete dataCache[mk]; throw e; });
+  return dataCache[mk].then(([csv, lay]) => {
+    const layout = JSON.parse(lay);
+    if (!Array.isArray(layout.lifts) || !Array.isArray(layout.runs)) throw new Error('the layout file is missing its lifts or runs');
+    parseTopoCsv(csv); LAYOUT = layout; topoKey = mk;
     return TOPO;
-  })().catch(e => { topoPromise = null; throw e; });
-  return topoPromise;
+  });
 }
 const ll2w = (lat, lon) => [(lon - TOPO.lonC) * TOPO.mLon, -(lat - TOPO.latC) * TOPO.mLat];
 // grid rows run south → north, so row j sits at z = zMax − j·dz
@@ -693,6 +723,15 @@ const PARK_SPECS = {
   'Big Air': [[10, () => [{ ...bk('XL'), size: 'XXL', H: 4.2, Lr: 12, T: 16, Ll: 34, w: 14 }]]],
   'Gravity X': [[4, () => [bro(36, .8, 9, 10)]], [4, () => [bk('S')]], [8, () => [bro(36, .9, 10, 10)]], [4, () => [bk('S')]]],
   'Olympic Pipe': 'pipe:7:6.7',
+  // Treble Cone: Jazz Park in Saddle Basin, and the natural Super Pipe gully beside it
+  'Jazz Park': [[6, () => [bk('M')]], [14, () => [brl('box', 12, -6), brl('rail', 12, 6)]], [12, () => [bk('L')]], [14, () => [brl('kink', 14)]], [12, () => [bk('M')]]],
+  'Super Pipe': 'pipe:9:5.2',
+  // The Remarkables: Sugar Bowl's parks, G-West, the Burton Stash and the beginner park
+  'Sugar Bowl Park': [[6, () => [bk('M')]], [12, () => [brl('box', 12, -7), brl('rail', 12, 7)]], [12, () => [bk('M'), brl('down', 12, 12)]], [12, () => [brl('kink', 14, -7), brl('rainbow', 12, 7)]], [12, () => [bk('L')]], [12, () => [brl('box', 16)]]],
+  'Sugar Bowl Big Line': [[8, () => [bk('L')]], [20, () => [bk('XL')]], [22, () => [bk('XL')]], [22, () => [bk('L')]]],
+  'G-West Park': [[4, () => [brl('box', 10, -5), brl('rail', 10, 5)]], [10, () => [bk('S')]], [10, () => [brl('kink', 12, -5), brl('box', 12, 5)]], [10, () => [bk('M')]], [10, () => [brl('rainbow', 10)]]],
+  'The Stash': [[4, () => [{ ...Nk(0, 0), lat: 0 }]], [10, () => [brl('box', 8, -5)]], [10, () => [{ ...Nk(0, 0), lat: 4 }]], [10, () => [brl('rail', 10, 5)]], [10, () => [{ ...Nk(0, 0), lat: -4 }]], [10, () => [brl('box', 10)]], [10, () => [{ ...Nk(0, 0), lat: 0 }]]],
+  'Beginner Park': [[4, () => [bk('S')]], [8, () => [brl('box', 8)]], [8, () => [bk('S')]], [8, () => [brl('box', 8)]]],
   'International Pipe': 'pipe:6:5',
 };
 function featureLen(f) { return f.t === 'rail' ? f.len + 8 : f.t === 'roll' ? f.len : f.Lr + f.T + f.Ll; }
@@ -703,7 +742,7 @@ function alongLine(pl, s) {
   const [ax, az] = pl.pts[i], [bx, bz] = pl.pts[i + 1], t = pl.seg[i] ? s / pl.seg[i] : 0;
   return { x: ax + (bx - ax) * t, z: az + (bz - az) * t, a: Math.atan2(bx - ax, -(bz - az)) };
 }
-const RUN_W = { easy: 24, intermediate: 20, advanced: 14, expert: 10, extreme: 10, freeride: 18 };
+const RUN_W = { novice: 26, easy: 24, intermediate: 20, advanced: 14, expert: 10, extreme: 10, freeride: 18 };
 function buildPisteMask(runs) {
   const T = TOPO, N = T.nx * T.ny, g = new Float32Array(N), id = new Int16Array(N).fill(-1), dist = new Float32Array(N).fill(1e9);
   runs.forEach((r, ri) => {
@@ -735,12 +774,20 @@ function buildBigLayout() {
   R.runs = LAYOUT.runs.map(r => ({ name: r.name, diff: r.diff, w: r.pts.map(p => ll2w(p[0], p[1])) }));
   R.boundary = LAYOUT.boundary ? LAYOUT.boundary.map(p => ll2w(p[0], p[1])) : null;
   R.liftDefs = LAYOUT.lifts.map(l => ({ name: l.name, type: l.type, w: l.pts.map(p => ll2w(p[0], p[1])) }));
-  // spawn on the highest point of the surface (Mt Cardrona), refined from the grid's top cell
-  const pi = T.peakCell % T.nx, pj = Math.floor(T.peakCell / T.nx);
+  // spawn on the highest point: of the whole surface, or (for The Remarkables, whose cones are sheer rock)
+  // of the ski area itself; then refine around that cell
+  let pk = T.peakCell;
+  if (R.mtn.spawn === 'boundary' && R.boundary) {
+    let hb = -Infinity;
+    for (let j = 0; j < T.ny; j++) for (let i = 0; i < T.nx; i++) { const c = j * T.nx + i; if (T.h[c] > hb && inPoly(T.xMin + i * T.dx, T.zMax - j * T.dz, R.boundary)) { hb = T.h[c]; pk = c; } }
+  }
+  const pi = pk % T.nx, pj = Math.floor(pk / T.nx);
   let sx = T.xMin + pi * T.dx, sz = T.zMax - pj * T.dz, best = -Infinity;
   for (let ox = -T.dx; ox <= T.dx; ox += 1) for (let oz = -T.dz; oz <= T.dz; oz += 1) { const h = topoAt(sx + ox, sz + oz); if (h > best) { best = h; R.spawn = { x: sx + ox, z: sz + oz }; } }
   flat(R.spawn.x, R.spawn.z, 9);
-  const chondola = R.liftDefs.find(l => /McDougall/.test(l.name)) || R.liftDefs[0];
+  const pkN = (LAYOUT.peaks || []).map(p => ({ ...p, w: ll2w(p.lat, p.lon) })).sort((a, b) => Math.hypot(a.w[0] - R.spawn.x, a.w[1] - R.spawn.z) - Math.hypot(b.w[0] - R.spawn.x, b.w[1] - R.spawn.z))[0];
+  R.summitName = pkN && pkN.name && Math.hypot(pkN.w[0] - R.spawn.x, pkN.w[1] - R.spawn.z) < 250 ? pkN.name : R.name + ' summit';
+  const chondola = R.liftDefs.find(l => R.mtn.baseLift.test(l.name)) || R.liftDefs[0];
   R.base = { x: chondola.w[0][0], z: chondola.w[0][1] };
   for (const L of R.liftDefs) { const a = L.w[0], b = L.w[L.w.length - 1]; flat(a[0], a[1], 14); flat(b[0], b[1], 12); }
   // parks, built along their real lines from top to bottom
@@ -772,13 +819,15 @@ function buildBigLayout() {
     const side = Math.sign((m2x - m1x) * r1x + (m2z - m1z) * r1z) || 1, gap = (p1.w + p2.w) / 2 + 10;
     p2.a = a1; p2.len = Math.min(p2.len, p1.len * .85); p2.sx = p1.sx + r1x * side * gap; p2.sz = p1.sz + r1z * side * gap;
   }
-  R.features = feats;
+  // keep park features out of any pipe's trench (Treble Cone's Jazz Park runs right beside the Super Pipe)
+  const pipeFr = feats.filter(f => f.style === 'pipe').map(p => ({ ...p, fx: Math.sin(p.a), fz: -Math.cos(p.a), rx: Math.cos(p.a), rz: Math.sin(p.a) }));
+  R.features = feats.filter(f => f.style === 'pipe' || !pipeFr.some(p => { const dx = f.sx - p.sx, dz = f.sz - p.sz, d = dx * p.fx + dz * p.fz, l = dx * p.rx + dz * p.rz; return d > -6 && d < p.len + 6 && Math.abs(l) < p.w / 2 + 7; }));
   pisteMask = buildPisteMask(R.runs);
 }
 function bigAreaName(x, z) {
   for (const p of pipes) { const dx = x - p.sx, dz = z - p.sz, d = dx * p.fx + dz * p.fz; if (d > 0 && d < p.len && Math.abs(dx * p.rx + dz * p.rz) < p.w / 2 + 4) return p.name; }
   const run = runAt(x, z); if (run && run.name) return run.name;
-  if (Math.hypot(x - R.spawn.x, z - R.spawn.z) < 150) return 'Mt Cardrona';
+  if (Math.hypot(x - R.spawn.x, z - R.spawn.z) < 150) return R.summitName;
   if (Math.hypot(x - R.base.x, z - R.base.z) < 90) return 'Base Area';
   return R.boundary && !inPoly(x, z, R.boundary) ? 'Backcountry' : 'Off-piste';
 }
@@ -994,8 +1043,8 @@ function updateBigChairs(dt) {
 }
 function addBigProps() {
   const wood = new THREE.MeshStandardMaterial({ color: 0x7a5a3c, roughness: .8 }), roof = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: .7 }), glass = new THREE.MeshStandardMaterial({ color: 0x9fc4e8, roughness: .2, metalness: .4 });
-  // base area buildings beside the bottom of McDougall's
-  const ch = bigLifts.find(l => /McDougall/.test(l.name)) || bigLifts[0];
+  // base area buildings beside the bottom of the main lift
+  const ch = bigLifts.find(l => R.mtn.baseLift.test(l.name)) || bigLifts[0];
   const bx = ch.b.x - ch.dir.x * 30 + ch.perp.x * 40, bz = ch.b.z - ch.dir.z * 30 + ch.perp.z * 40;
   R.base = { x: bx, z: bz };
   [[-24, 10, 26, 9], [12, 26, 18, 7], [34, -4, 14, 6]].forEach(([ox, oz, w, h]) => {
@@ -1011,10 +1060,10 @@ function addBigProps() {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 2.4, 6), roof); post.position.set(x, y + 1.2, z); post.castShadow = true; worldGroup.add(post);
   };
   const a = fallHeading(R.spawn.x, R.spawn.z);
-  plate(R.spawn.x - Math.cos(a) * 6, R.spawn.z - Math.sin(a) * 6, 'MT CARDRONA', `${fmt(Math.round(TOPO.maxH))} M`, '#f2f6fa', '#0d1826', a + Math.PI);
+  plate(R.spawn.x - Math.cos(a) * 6, R.spawn.z - Math.sin(a) * 6, R.summitName.toUpperCase(), `${fmt(Math.round(baseH(R.spawn.x, R.spawn.z)))} M`, '#f2f6fa', '#0d1826', a + Math.PI);
   plate(bx + 6, bz - 22, 'BASE AREA', 'LODGE · LIFTS', '#ff6b2c', '#1b0c04', Math.atan2(R.spawn.x - bx, R.spawn.z - bz) + Math.PI);
   // a trail sign at the top of each named run, with its difficulty
-  const DIFF = { easy: ['#2fae5c', 'EASY'], intermediate: ['#2f6fd6', 'INTERMEDIATE'], advanced: ['#15171c', 'ADVANCED'], expert: ['#15171c', 'EXPERT'], extreme: ['#15171c', 'EXTREME'], freeride: ['#ff6b2c', 'TERRAIN PARK'] };
+  const DIFF = { novice: ['#2fae5c', 'BEGINNER'], easy: ['#2fae5c', 'EASY'], intermediate: ['#2f6fd6', 'INTERMEDIATE'], advanced: ['#15171c', 'ADVANCED'], expert: ['#15171c', 'EXPERT'], extreme: ['#15171c', 'EXTREME'], freeride: ['#ff6b2c', 'TERRAIN PARK'] };
   const seen = new Set();
   for (const r of R.runs) {
     if (!r.name || seen.has(r.name) || polyLine(r.w).total < 120) continue; seen.add(r.name);
@@ -1055,7 +1104,7 @@ function buildMinimap() {
   const toP = (x, z) => [(x - T.xMin) / (T.xMax - T.xMin) * Wd, (z - T.zMin) / (T.zMax - T.zMin) * Hd];
   const path = (w) => { g.beginPath(); w.forEach(([x, z], i) => { const [px, py] = toP(x, z); i ? g.lineTo(px, py) : g.moveTo(px, py); }); };
   if (R.boundary) { g.setLineDash([3, 3]); g.strokeStyle = 'rgba(220,60,60,.8)'; g.lineWidth = 1; path(R.boundary); g.stroke(); g.setLineDash([]); }
-  const COL = { easy: '#2fae5c', intermediate: '#2f6fd6', advanced: '#15171c', expert: '#15171c', extreme: '#15171c', freeride: '#ff6b2c' };
+  const COL = { novice: '#2fae5c', easy: '#2fae5c', intermediate: '#2f6fd6', advanced: '#15171c', expert: '#15171c', extreme: '#15171c', freeride: '#ff6b2c' };
   for (const r of R.runs) { g.strokeStyle = COL[r.diff] || '#2f6fd6'; g.lineWidth = r.diff === 'freeride' ? 2 : 1.1; path(r.w); g.stroke(); }
   g.strokeStyle = '#7a1fa2'; g.lineWidth = 1.6;
   for (const L of bigLifts) { path(L.up.pts.map(p => [p.x, p.z])); g.stroke(); }
@@ -1073,7 +1122,11 @@ function drawMinimap() {
   g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 5); g.lineTo(0, 2.5); g.lineTo(-5, 5); g.closePath(); g.fill(); g.stroke();
   g.restore();
 }
-RESORTS.cardronaBig = { ...RESORTS.cardrona, key: 'cardronaBig', code: 'B', big: true, name: 'Cardrona', region: 'Cardrona Alpine Resort · real terrain', rocks: 0, W: 0, L: 1000, features: [], sunDir: SUN_BIG, sunInt: 1.15, fog: [0xd3e5f2, 900, 9000] };
+const BIG_LOOK = { cardrona: { sunDir: SUN_BIG, sunInt: 1.15 }, treble: { sunDir: [-.42, .58, -.7], sunInt: 1.1 }, remarks: { sunDir: [.55, .5, -.67], sunInt: 1.05 } };
+for (const mk in MOUNTAINS) {
+  const M = MOUNTAINS[mk], look = RESORTS[M.look];
+  RESORTS[mk + 'Big'] = { ...look, key: mk + 'Big', code: 'B', big: true, mtn: M, mtnKey: mk, name: M.name, region: M.region + ' · real terrain', rocks: 0, W: 0, L: 1000, features: [], ...BIG_LOOK[mk], fog: [look.fog[0], 900, 9000] };
+}
 
 /* ============================================================
    Renderer / scene
@@ -1209,7 +1262,9 @@ function disposeGroup(g) {
 function buildWorld(key) {
   disposeGroup(worldGroup);
   worldGroup = new THREE.Group(); scene.add(worldGroup);
-  R = RESORTS[key]; W = R.W; L = R.L; finishZ = -(L - 10);
+  R = RESORTS[key];
+  if (timeOfDay === 'sunset') R = { ...R, ...SUNSET, sunDir: R.big ? [-.92, .27, .28] : SUNSET.sunDir };
+  R.tod = timeOfDay; W = R.W; L = R.L; finishZ = -(L - 10);
   kicks = []; rails = []; rollers = []; chairs = []; nightLights = []; nightPoles = []; flakes = null;
   liftSets = []; bigLifts = []; miniBase = null; pipes = [];
   if (R.big) buildBigLayout();
@@ -1259,11 +1314,14 @@ function addSky() {
     skyMesh.add(stars);
   }
 }
+// sunset: a low sun in the west, warm light and a long orange sky; applied over any resort
+let timeOfDay = store.get('slpl-tod') === 'sunset' ? 'sunset' : 'day';
+const SUNSET = { night: false, sky: [0x253a73, 0xffa25a, 0xff8a4a], sunDir: [-.9, .2, -.38], sunCol: 0xffc9a0, sunInt: 1.15, hemi: [0xb9b2e6, 0x4a3f63, .62], fog: [0xe9a07c, 700, 8000] };
 function addClouds() {
   const r = rng(R.code.charCodeAt(0) * 3 + 1), tex = cloudTexture();
   for (let i = 0; i < 16; i++) {
     const a = r() * TAU, d = 2600 + r() * 2400, wdt = 900 + r() * 1400;
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: .45 + r() * .35, fog: false, depthWrite: false }));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: timeOfDay === 'sunset' ? 0xffb48a : 0xffffff, transparent: true, opacity: .45 + r() * .35, fog: false, depthWrite: false }));
     s.position.set(Math.cos(a) * d, valleyY + 1500 + r() * 1000, (R.big ? 0 : -L / 2) + Math.sin(a) * d); s.scale.set(wdt, wdt * .4, 1);
     worldGroup.add(s);
   }
@@ -1314,7 +1372,26 @@ function addKickers() {
       } else c.copy(natural);
     }, 1 / 3, (l, d) => [k.sx + k.rx * l + k.fx * d, k.sz + k.rz * l + k.fz * d]);
     const m = new THREE.Mesh(g, snowMat); m.receiveShadow = true; m.castShadow = k.H > .8; worldGroup.add(m);
+    if (k.style === 'park') dressKicker(k);
   }
+}
+// park dressing: flags either side of the lip and a size sign on the approach
+const flagCols = [0xff6b2c, 0x3aa6ff, 0xffd34d];
+function dressKicker(k) {
+  const pole = new THREE.MeshStandardMaterial({ color: 0x2a2e38, roughness: .6 });
+  const flagM = new THREE.MeshStandardMaterial({ color: flagCols[Math.abs(Math.round(k.sz)) % 3], roughness: .7, side: THREE.DoubleSide });
+  for (const side of [-1, 1]) {
+    const l = side * (k.w / 2 + k.taper + .6), d = k.Lr, x = k.sx + k.rx * l + k.fx * d, z = k.sz + k.rz * l + k.fz * d, y = H(x, z);
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 2.2, 5), pole); p.position.set(x, y + 1.1, z); worldGroup.add(p);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(.7, .45), flagM); f.position.set(x + k.rx * side * .35, y + 1.95, z + k.rz * side * .35); f.rotation.y = -k.a; worldGroup.add(f);
+  }
+  if (R.big) return;
+  const label = k.size === 'XXL' ? 'XXL' : k.size;
+  const tex = canvasTex(256, 256, (g, w) => { g.fillStyle = '#0d1826'; g.fillRect(0, 0, w, w); g.fillStyle = '#ff6b2c'; g.fillRect(10, 10, w - 20, w - 20); g.fillStyle = '#0d1826'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 150px "Big Shoulders Display", Impact, sans-serif'; g.fillText(label, w / 2, w / 2 + 8); });
+  const l = -(k.w / 2 + k.taper + 2), d = -14, x = k.sx + k.rx * l + k.fx * d, z = k.sz + k.rz * l + k.fz * d, y = H(x, z);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+  s.position.set(x, y + 2.2, z); s.rotation.y = -k.a; worldGroup.add(s);
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.6, 6), pole); p.position.set(x, y + .8, z); worldGroup.add(p);
 }
 function addRails() {
   const metal = new THREE.MeshStandardMaterial({ color: 0xc9d2dc, metalness: .75, roughness: .32 });
@@ -1882,7 +1959,7 @@ function resetPlayer() {
   trails.reset();
 }
 function newRun() {
-  run = { score: 0, combo: { pts: 0, mult: 0, timer: 0, list: [] }, tricks: [], bails: 0, maxAir: 0, done: false, seen: {}, laps: 0 };
+  run = { score: 0, combo: { pts: 0, mult: 0, timer: 0, list: [] }, tricks: [], bails: 0, maxAir: 0, done: false, seen: {}, laps: 0, time: 0 };
   runRng = rng(R.code.charCodeAt(0) * 1013);
 }
 // Board/ski frame: +y is up through the rider, +z runs along the gear. Identity = riding regular.
@@ -1908,7 +1985,7 @@ function takeoff(vy, y) {
   trails.cut();
 }
 function groundStep(dt, released) {
-  if (R.big && pipes.length) { const pp = pipeAt(P.x, P.z); if (pp) return pipeStep(dt, released, pp); P.pipe = null; }
+  if (pipes.length) { const pp = pipeAt(P.x, P.z); if (pp) return pipeStep(dt, released, pp); P.pipe = null; }
   const steerIn = clamp(input.steer + input.arrows, -1, 1), loading = input.jump;
   // pre-wind: hold a direction while loading the pop and the shoulders coil up
   if (loading && steerIn) P.windup = clamp(P.windup + steerIn * dt * 2.4, -1, 1);
@@ -2067,7 +2144,7 @@ function land(h) {
   P.sw = e.fz < 0;
   P.q.copy(yawQ(P.sw ? Math.PI : 0)); P.w.set(0, 0, 0);
   P.s = hs * (q === 'clean' ? .98 : .85);
-  if (R.big && pipes.length) { const pp = pipeAt(P.x, P.z); if (pp) pipeEnter(pp.k, pp.l, P.vx, P.vy, P.vz); }
+  if (pipes.length) { const pp = pipeAt(P.x, P.z); if (pp) pipeEnter(pp.k, pp.l, P.vx, P.vy, P.vz); }
   P.state = 'ground'; P.air = null; P.vyPrev = 0;
   const impact = clamp(-P.vy / 12, 0, 1);
   const n = 18 + Math.floor(impact * 40);
@@ -2207,6 +2284,7 @@ function bankCombo() {
 function step(dt) {
   const released = jumpReleased; jumpReleased = false;
   if (P.railCoolT > 0) P.railCoolT -= dt;
+  if (!P.finished) run.time += dt;
   const sub = 3, h = dt / sub;
   for (let i = 0; i < sub; i++) {
     const rel = i === 0 && released;
@@ -2342,6 +2420,7 @@ function showTrick(name, sub, q) {
 }
 function updateHUD(dt) {
   setText('score', fmt(run.score));
+  setText('lapT', fmtTime(run.time));
   setText('spd', String(Math.round((P.state === 'air' ? Math.hypot(P.vx, P.vz) : P.state === 'rail' ? P.rail.sp : P.s) * 3.6)));
   if (freeroam) {
     hud.areaT = (hud.areaT || 0) - dt;
@@ -2352,6 +2431,12 @@ function updateHUD(dt) {
   setText('combo', c.pts > 0 ? `+${fmt(c.pts)}${c.mult > 1 ? ' × ' + c.mult : ''}` : '');
   $('comboBarWrap').hidden = !(c.pts > 0);
   if (c.pts > 0) $('comboBar').style.width = clamp(c.timer / COMBO_WINDOW, 0, 1) * 100 + '%';
+  if (!challenge && !freeroam && R.medals) {
+    const now = run.score + c.pts * Math.max(1, c.mult), next = R.medals.findIndex(v => now < v);
+    $('vsline').hidden = false;
+    setText('vsline', next < 0 ? 'Gold medal pace' : `${MEDAL[next][0]} at ${fmt(R.medals[next])} · ${fmt(R.medals[next] - now)} to go`);
+    $('vsline').style.color = next < 0 ? MEDAL[2][1] : 'var(--snow)';
+  }
   if (challenge) {
     const diff = run.score + c.pts * Math.max(1, c.mult) - challenge.score;
     setText('vsline', `vs ${challenge.tag} · ${fmt(challenge.score)} (${diff >= 0 ? '+' : '−'}${fmt(Math.abs(diff))})`);
@@ -2450,6 +2535,9 @@ function acceptChallenge(raw, id) {
    ============================================================ */
 let selected = 'cardrona';
 function bestKey(k) { return 'slpl-best-' + k; }
+const MEDAL = [['Bronze', '#c98a4b'], ['Silver', '#c9d1db'], ['Gold', '#ffcf3d']];
+const fmtTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function medalFor(r, score) { let m = -1; (r.medals || []).forEach((v, i) => { if (score >= v) m = i; }); return m; }
 function renderCards() {
   const el = $('cards'); el.innerHTML = '';
   for (const k of ORDER) {
@@ -2462,7 +2550,8 @@ function renderCards() {
     b.querySelector('.c-tag').textContent = r.tag;
     b.querySelector('.f').textContent = feats;
     b.querySelector('.v').textContent = `${st.vert} m vert`;
-    b.querySelector('.c-best').textContent = best ? `Best ${fmt(best)}` : 'No lap yet';
+    const md = medalFor(r, best);
+    b.querySelector('.c-best').textContent = best ? `Best ${fmt(best)}${md >= 0 ? ' · ' + MEDAL[md][0] : ''}` : `Gold at ${fmt(r.medals[2])}`;
     b.addEventListener('click', () => { challenge = null; selectResort(k); });
     b.addEventListener('dblclick', () => { challenge = null; selectResort(k); startRun(); });
     el.append(b);
@@ -2477,7 +2566,7 @@ let freeroam = false;
 function startRun() {
   freeroam = false; keys.clear(); prevJump = false; jumpReleased = false;
   Sfx.init(); if (Sfx.ctx && Sfx.ctx.state === 'suspended') Sfx.ctx.resume();
-  if (selected !== R.key) buildWorld(selected);
+  if (selected !== R.key || R.tod !== timeOfDay) buildWorld(selected);
   resetPlayer(); newRun();
   cam.pos.set(0, 0, 0); cam.look.set(P.x, P.y, P.z - 6); cam.dir.set(0, 0, -1);
   mode = 'play';
@@ -2507,17 +2596,18 @@ async function endRun() {
   if (run.done) return; run.done = true; bankCombo();
   mode = 'results';
   Sfx.update(0, false, 0, false);
-  const bk = freeroam ? 'freeroam' : R.key;
+  const bk = freeroam ? (freeMtn === 'cardrona' ? 'freeroam' : 'freeroam-' + freeMtn) : R.key;
   const score = run.score, prev = parseInt(store.get(bestKey(bk)) || '0', 10);
   if (score > prev) store.set(bestKey(bk), String(score));
   $('pause').hidden = true; $('challengePanel').hidden = freeroam;
   $('hud').hidden = true; $('touch').hidden = true; $('results').hidden = false;
-  $('resResort').textContent = freeroam ? `Cardrona freeroam · ${run.laps} lap${run.laps === 1 ? '' : 's'}` : `${R.name} · lap complete`;
+  $('resResort').textContent = freeroam ? `${R.name} freeroam · ${run.laps} lap${run.laps === 1 ? '' : 's'}` : `${R.name} · lap complete`;
   $('resScore').textContent = fmt(score);
   $('resBest').textContent = score > prev ? (prev ? `New personal best. Previous ${fmt(prev)}.` : 'First lap logged here.') : `Personal best ${fmt(prev)}`;
   $('stTricks').textContent = run.tricks.filter(t => t.q === 'clean').length;
   $('stAir').textContent = run.maxAir.toFixed(1) + 's';
   $('stBails').textContent = run.bails;
+  $('stTime').textContent = fmtTime(run.time);
   const list = $('resTricks'); list.innerHTML = '';
   run.tricks.slice().sort((a, b) => b.pts - a.pts).slice(0, 5).forEach(t => { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = t.name; const b = document.createElement('span'); b.textContent = fmt(t.pts); li.append(a, b); list.append(li); });
   if (!run.tricks.length) { const li = document.createElement('li'); li.textContent = 'No tricks landed this lap.'; list.append(li); }
@@ -2530,7 +2620,9 @@ async function endRun() {
     $('chTitle').textContent = win ? 'Send it back' : 'Rematch';
     $('chText').textContent = win ? `You won by ${fmt(score - challenge.score)}. Send this code back so ${challenge.tag} has to beat you.` : `${challenge.tag} won by ${fmt(challenge.score - score)}. Send your own code anyway, or ride again.`;
   } else {
-    v.hidden = true;
+    const md = freeroam ? -1 : medalFor(R, score);
+    v.hidden = md < 0; v.className = 'verdict';
+    if (md >= 0) { v.textContent = `${MEDAL[md][0]} medal`; v.style.color = MEDAL[md][1]; }
     $('chTitle').textContent = 'Challenge a mate';
     $('chText').textContent = 'Send this code to a mate. They enter it on the menu, ride the same course and try to beat your score.';
   }
@@ -2551,18 +2643,20 @@ async function endRun() {
    Freeroam Cardrona: one mountain, chairlifts carry you back up
    ============================================================ */
 let lift = null;
-async function startFreeroam() {
+let freeMtn = 'cardrona';
+async function startFreeroam(mk = freeMtn) {
+  freeMtn = mk; const M = MOUNTAINS[mk];
   Sfx.init(); if (Sfx.ctx && Sfx.ctx.state === 'suspended') Sfx.ctx.resume();
   challenge = null; freeroam = true; keys.clear(); prevJump = false; jumpReleased = false;
   $('menu').hidden = true; $('results').hidden = true; $('pause').hidden = true; $('frErr').textContent = '';
-  $('loadingLabel').textContent = 'Building the mountain'; $('loadingName').textContent = 'Cardrona'; $('loading').hidden = false; mode = 'loading';
+  $('loadingLabel').textContent = 'Building the mountain'; $('loadingName').textContent = M.name; $('loading').hidden = false; mode = 'loading';
   try {
-    await loadTopo();
+    await loadTopo(mk);
     await new Promise(r => setTimeout(r, 30)); // let the loading screen paint before the heavy build
-    if (R.key !== 'cardronaBig') buildWorld('cardronaBig');
+    if (R.key !== mk + 'Big' || topoKey !== mk || R.tod !== timeOfDay) buildWorld(mk + 'Big');
   } catch (e) {
     $('loading').hidden = true; mode = 'menu'; freeroam = false; $('menu').hidden = false;
-    $('frErr').textContent = `Couldn't load the Cardrona terrain: ${e.message}.`;
+    $('frErr').textContent = `Couldn't load the ${M.name} terrain: ${e.message}.`;
     return;
   }
   newRun(); run.laps = 0; resetPlayer();
@@ -2573,7 +2667,7 @@ async function startFreeroam() {
   $('restartBtn').textContent = 'Back to summit'; $('quitBtn').textContent = 'End session';
   $('trick').innerHTML = ''; hud.last = {}; hud.areaT = 0;
   buildMinimap();
-  showTrick('Cardrona', `Summit · ${fmt(Math.round(P.y))} m`, 'combo');
+  showTrick(M.name, `${R.summitName} · ${fmt(Math.round(P.y))} m`, 'combo');
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   canvas.focus({ preventScroll: true });
 }
@@ -2633,6 +2727,7 @@ function unloadLift() {
 
 function renderPicker() {
   document.querySelectorAll('[data-gear]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gear === gear ? 'true' : 'false'));
+  document.querySelectorAll('[data-tod]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === timeOfDay ? 'true' : 'false'));
   const el = $('kits'); el.innerHTML = '';
   for (const k in KITS) {
     const kit = KITS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'kit'; b.setAttribute('aria-pressed', k === kitKey ? 'true' : 'false');
@@ -2646,18 +2741,24 @@ function renderPicker() {
   $('frontLegend').textContent = gear === 'ski' ? 'bio' : 'rodeo';
   const tg = document.querySelector('#touch [data-k="grab"]'); if (tg) tg.textContent = GRABS[gear][0];
 }
+document.querySelectorAll('[data-tod]').forEach(b => b.addEventListener('click', () => {
+  if (timeOfDay === b.dataset.tod) return;
+  timeOfDay = b.dataset.tod; store.set('slpl-tod', timeOfDay);
+  if (!R.big) { buildWorld(R.key); resetPlayer(); updateRiderVisual(1); }
+  renderPicker();
+}));
 document.querySelectorAll('[data-gear]').forEach(b => b.addEventListener('click', () => { gear = b.dataset.gear; store.set('slpl-gear', gear); rebuildRider(); renderPicker(); }));
 
 $('dropIn').addEventListener('click', () => { challenge = null; startRun(); });
 $('acceptBtn').addEventListener('click', () => acceptChallenge($('codeInput').value));
 $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') acceptChallenge($('codeInput').value); });
 $('tagInput').addEventListener('change', () => { $('tagInput').value = cleanTag($('tagInput').value) === 'RIDER' && !$('tagInput').value ? '' : cleanTag($('tagInput').value); store.set('slpl-tag', $('tagInput').value); });
-$('againBtn').addEventListener('click', () => freeroam ? startFreeroam() : startRun());
+$('againBtn').addEventListener('click', () => freeroam ? startFreeroam(freeMtn) : startRun());
 $('menuBtn').addEventListener('click', goMenu);
 $('resumeBtn').addEventListener('click', togglePause);
 $('restartBtn').addEventListener('click', () => { if (freeroam) { togglePause(); respawnTop(); } else startRun(); });
 $('quitBtn').addEventListener('click', () => freeroam ? endRun() : goMenu());
-$('freeBtn').addEventListener('click', startFreeroam);
+document.querySelectorAll('[data-free]').forEach(b => b.addEventListener('click', () => startFreeroam(b.dataset.free)));
 canvas.addEventListener('pointerdown', () => { if (mode === 'lift' && lift) lift.skip = true; });
 $('liftBtn').addEventListener('click', e => { e.currentTarget.blur(); if (P.nearLift) startLift(P.nearLift); });
 $('pauseBtn').addEventListener('click', togglePause);
