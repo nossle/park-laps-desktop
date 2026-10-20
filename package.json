@@ -1,7 +1,7 @@
 {
   "name": "southern-lakes-park-laps",
   "productName": "Southern Lakes Park Laps",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Snowboard park laps at Cardrona, Treble Cone, The Remarkables and Coronet Peak.",
   "main": "main.js",
   "private": true,
@@ -14,17 +14,51 @@
   },
   "build": {
     "appId": "nz.parklaps.game",
-    "files": ["main.js", "app/**"],
-    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      "app/**",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
     "mac": {
       "category": "public.app-category.games",
-      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }]
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
     },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }]
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
     },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
-    "portable": { "artifactName": "${productName}-${version}-portable.exe" }
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.exe"
+    }
   },
   "devDependencies": {
     "electron": "^33.2.1",

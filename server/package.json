@@ -1,0 +1,9 @@
+{
+  "name": "park-laps-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Relay and leaderboard server for Southern Lakes Park Laps multiplayer.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

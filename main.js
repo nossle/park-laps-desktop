@@ -10,6 +10,7 @@ function createWindow() {
     backgroundColor: '#0a1422',
     autoHideMenuBar: true,
     title: 'Southern Lakes Park Laps',
+    icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { contextIsolation: true, sandbox: true }
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
