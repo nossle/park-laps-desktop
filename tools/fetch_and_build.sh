@@ -2,6 +2,7 @@
 # Rebuilds src/data/<mountain>_real.csv and <mountain>_layout.json for the freeroam mountains.
 #   - elevation: AWS Terrain Tiles (terrarium PNGs, zoom 14), public, no key
 #   - lifts, runs, ski-area boundary: OpenStreetMap via the Overpass API (ODbL)
+#   - buildings, car parks, cafés: OpenStreetMap API map download (ODbL)
 # Usage: sh tools/fetch_and_build.sh [cardrona|treble|remarks ...]   (all three by default)
 # To add a mountain: add a case below with its bounding box (lat0 lat1 lon0 lon1),
 # then a MOUNTAINS entry and park specs in src/game.html.
@@ -10,9 +11,9 @@ cd "$(dirname "$0")/.."
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 for KEY in ${@:-cardrona treble remarks}; do
   case $KEY in
-    cardrona) B="-44.883 -44.847 168.919 168.971" ;;
-    treble)   B="-44.652 -44.616 168.858 168.910" ;;
-    remarks)  B="-45.075 -45.040 168.790 168.843" ;;
+    cardrona) B="-44.883 -44.847 168.919 168.971"; NAME="Cardrona" ;;
+    treble)   B="-44.652 -44.616 168.858 168.910"; NAME="Treble Cone" ;;
+    remarks)  B="-45.075 -45.040 168.790 168.843"; NAME="The Remarkables" ;;
     *) echo "unknown mountain $KEY"; exit 1 ;;
   esac
   set -- $B; LAT0=$1; LAT1=$2; LON0=$3; LON1=$4
@@ -36,4 +37,6 @@ PY
     echo "Overpass busy, retrying..."; sleep $((TRY * 15))
   done
   python3 -I tools/build_mountain.py tools "$WORK/$KEY" "$WORK/$KEY/osm.json" src/data "$KEY" $LAT0 $LAT1 $LON0 $LON1
+  curl -sSf --max-time 120 -A "park-laps-game data build" -o "$WORK/$KEY/map.json" "https://api.openstreetmap.org/api/0.6/map.json?bbox=$LON0,$LAT0,$LON1,$LAT1"
+  python3 -I tools/add_buildings.py "$WORK/$KEY/map.json" "src/data/${KEY}_layout.json" "$NAME"
 done
