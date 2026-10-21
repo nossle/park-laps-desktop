@@ -8,7 +8,7 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = +process.env.PORT || 8787;
-const ROOMS = new Set(['cardrona', 'treble', 'remarks', 'coronet', 'cardronaBig', 'trebleBig', 'remarksBig']);
+const ROOMS = new Set(['cardrona', 'treble', 'remarks', 'coronet', 'cardronaBig', 'trebleBig', 'remarksBig', 'coronetBig']);
 const COURSES = new Set(['cardrona', 'treble', 'remarks', 'coronet']);
 const BOARD_FILE = path.join(__dirname, 'leaderboard.json');
 const MAX_PER_ROOM = 16;
@@ -22,12 +22,12 @@ const cleanName = n => String(n || '').toUpperCase().replace(/[^A-Z0-9]/g, '').s
 const num = (v, lo, hi) => (typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : null);
 
 function topScores(course) { return (board[course] || []).slice(0, 10); }
-function addScore(course, name, score, time) {
+function addScore(course, name, score, time, vip) {
   const list = board[course] = board[course] || [];
   const prev = list.find(e => e.name === name);
   if (prev && prev.score >= score) return list.indexOf(prev) + 1;
   if (prev) list.splice(list.indexOf(prev), 1);
-  list.push({ name, score, time, at: Date.now() });
+  list.push({ name, score, time, vip, at: Date.now() });
   list.sort((a, b) => b.score - a.score || a.time - b.time);
   board[course] = list.slice(0, 100);
   saveBoard();
@@ -57,7 +57,7 @@ const server = http.createServer((req, res) => {
       let d; try { d = JSON.parse(body); } catch (e) { return send(400, { error: 'bad JSON' }); }
       const course = d.course, score = num(d.score, 0, 5e6), time = num(d.time, 5, 3600);
       if (!COURSES.has(course) || score === null || time === null) return send(400, { error: 'invalid score' });
-      const rank = addScore(course, cleanName(d.name), Math.round(score), Math.round(time * 10) / 10);
+      const rank = addScore(course, cleanName(d.name), Math.round(score), Math.round(time * 10) / 10, d.vip === true);
       send(200, { rank, top: topScores(course) });
     });
     return;
@@ -80,9 +80,11 @@ wss.on('connection', ws => {
       if (ws.room) broadcast(ws.room, { t: 'leave', id: ws.id }, ws);
       ws.room = m.room; ws.name = cleanName(m.name);
       ws.gear = m.gear === 'ski' ? 'ski' : 'board'; ws.kit = String(m.kit || '').slice(0, 16);
+      ws.vip = m.vip === true; // VIP riders show a gold star by their name
+      ws.col = ws.kit === 'custom' && Array.isArray(m.col) && m.col.length === 5 && m.col.every(v => Number.isInteger(v) && v >= 0 && v <= 0xffffff) ? m.col : undefined;
       ws.send(JSON.stringify({ t: 'welcome', id: ws.id }));
-      for (const c of wss.clients) if (c !== ws && c.room === ws.room) ws.send(JSON.stringify({ t: 'hello', id: c.id, name: c.name, gear: c.gear, kit: c.kit }));
-      broadcast(ws.room, { t: 'hello', id: ws.id, name: ws.name, gear: ws.gear, kit: ws.kit }, ws);
+      for (const c of wss.clients) if (c !== ws && c.room === ws.room) ws.send(JSON.stringify({ t: 'hello', id: c.id, name: c.name, gear: c.gear, kit: c.kit, vip: c.vip, col: c.col }));
+      broadcast(ws.room, { t: 'hello', id: ws.id, name: ws.name, gear: ws.gear, kit: ws.kit, vip: ws.vip, col: ws.col }, ws);
     } else if (m.t === 's' && ws.room && Array.isArray(m.f) && m.f.length === 16 && m.f.every(v => typeof v === 'number' && isFinite(v))) {
       const now = Date.now(); if (now - ws.lastState < 60) return; ws.lastState = now; // ~15 Hz cap
       broadcast(ws.room, { t: 's', id: ws.id, f: m.f }, ws);

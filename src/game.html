@@ -233,7 +233,8 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22l30-16 20 12 30-14 24 18 20-10 34 16 22-12 20 8v16z'/%3E%3C/svg%3E") 0 0/100% 100%;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22l30-16 20 12 30-14 24 18 20-10 34 16 22-12 20 8v16z'/%3E%3C/svg%3E") 0 0/100% 100%}
 .c-best{color:var(--ticket)}
-.mtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.mtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;width:100%}
+.mtn.vip-locked b::after{content:" \2605";color:#ffcf5a}
 @media (max-width:640px){.mtns{grid-template-columns:1fr}}
 .mtn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;align-content:start;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:0 16px 14px;position:relative;overflow:hidden;transition:transform .18s ease,background .18s,box-shadow .18s}
 .mtn b{font-family:var(--display);font-weight:900;font-size:26px;text-transform:uppercase;line-height:1}
@@ -302,6 +303,36 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
 #achToast{border-radius:12px;animation:rise .3s ease-out both}
 .hud-btns button{border-radius:8px}
 #replayBar{border-radius:12px}
+/* VIP: photo mode, slow-mo, park builder */
+#photoBar{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--panel);border:1px solid rgba(255,207,90,.45);border-radius:12px;padding:10px 12px;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
+#photoBar .pb-title{font-family:var(--display);font-weight:900;font-size:20px;text-transform:uppercase;color:#ffcf5a}
+#photoBar label{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--mist)}
+.slow-pill{position:absolute;left:50%;top:calc(46px + env(safe-area-inset-top,0px));transform:translateX(-50%);font:700 12px var(--body);letter-spacing:.16em;padding:4px 10px;border-radius:99px;background:rgba(255,207,90,.9);color:#1b1404}
+.build{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100vw - 32px));pointer-events:auto;display:grid;gap:8px;background:var(--panel);border:1px solid rgba(255,207,90,.45);border-radius:12px;padding:12px;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
+.build h3{margin:0;font-family:var(--display);font-weight:900;font-size:20px;text-transform:uppercase;color:#ffcf5a;line-height:1}
+.build-items{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.build-items button{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:8px;padding:6px 8px;text-align:left;font-weight:700;font-size:13px}
+.build-items button:hover{background:rgba(255,255,255,.1)}
+.build-items kbd{margin-right:6px}
+.build .row{gap:6px}
+.build input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--snow);font:600 13px var(--body)}
+/* VIP */
+.tabs .vip-tab{color:#ffcf5a}
+.tabs .vip-tab[aria-selected="true"]{border-bottom-color:#ffcf5a;color:#ffcf5a}
+.seg button[data-vip].vip-locked::before,.kit.vip-kit.vip-locked::after{content:"\2605 ";color:#ffcf5a}
+.custom-cols.vip-locked{opacity:.6}
+.vip-card{display:grid;gap:14px;background:linear-gradient(135deg,rgba(255,207,90,.14),rgba(255,107,44,.06));border:1px solid rgba(255,207,90,.4);border-radius:var(--r);padding:18px 20px;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
+.vip-head{display:flex;gap:14px;justify-content:space-between;align-items:flex-start}
+.vip-star{font-size:46px;line-height:1;color:#ffcf5a;text-shadow:0 0 26px rgba(255,207,90,.55)}
+.vip-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.vip-list li{display:grid;gap:3px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.vip-list b{font-family:var(--display);font-weight:900;font-size:18px;text-transform:uppercase;line-height:1}
+.vip-list span{font-size:13px;color:var(--mist)}
+.vip-card.on .vip-list li{border-color:rgba(255,207,90,.35)}
+.kit.vip-kit i{box-shadow:0 0 0 2px #ffcf5a}
+.custom-cols{display:flex;flex-wrap:wrap;gap:6px 12px}
+.custom-cols label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mist)}
+.custom-cols input[type=color]{width:32px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.menu-inner,.pane,.res-inner,.pause-card,#achToast,.load-bar i{animation:none}.card,.mtn,.btn{transition:none}}
 </style>
 
@@ -331,6 +362,15 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
   <button type="button" class="hint" id="liftBtn" hidden>Load the lift</button>
   <div class="liftcap" id="liftCap" hidden><b id="liftName">Whitestar Express</b><span>A/D look around · Esc pause</span><div class="lift-prog"><i id="liftProg"></i></div><button type="button" class="btn small" id="liftSkip">Skip ride (Space)</button></div>
   <div class="balance" id="balance" hidden><i id="balNeedle"></i></div>
+  <div class="slow-pill" id="slowPill" hidden>Slow-mo</div>
+  <div class="build" id="buildPanel" hidden>
+    <h3>Park builder</h3>
+    <div class="fine">Places it 22 m ahead of you, down the fall line. Your park is saved on this mountain.</div>
+    <div class="build-items" id="buildItems"></div>
+    <div class="row"><button type="button" class="btn small" id="bUndo">Undo</button><button type="button" class="btn small" id="bClear">Clear</button><button type="button" class="btn small" id="bCopy">Copy code</button></div>
+    <div class="row"><input id="bCode" autocomplete="off" spellcheck="false" placeholder="Paste a park code"><button type="button" class="btn small" id="bLoad">Load</button></div>
+    <div class="fine" id="bMsg" role="status"></div>
+  </div>
   <div class="hud-btns">
     <button type="button" id="muteBtn">Sound: on</button>
     <button type="button" id="musicBtn">Music: on</button>
@@ -356,7 +396,7 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
     <header class="hero">
       <div class="eyebrow"><span class="dot"></span>Desktop edition · Queenstown · Wānaka · Aotearoa</div>
       <h1>Southern Lakes <em>Park Laps</em></h1>
-      <p class="lede">Four Southern Lakes ski fields, one park lap each, and three real mountains to freeroam. Hit the kickers, slide the rails and land clean to build your combo.</p>
+      <p class="lede">Four Southern Lakes ski fields, one park lap each, and the real mountains to freeroam. Hit the kickers, slide the rails and land clean to build your combo.</p>
     </header>
     <nav class="tabs" role="tablist" aria-label="Menu sections">
       <button type="button" role="tab" data-tab="park" aria-selected="true">Park laps</button>
@@ -364,6 +404,7 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
       <button type="button" role="tab" data-tab="rider" aria-selected="false">Rider</button>
       <button type="button" role="tab" data-tab="mp" aria-selected="false">Online</button>
       <button type="button" role="tab" data-tab="keys" aria-selected="false">Controls</button>
+      <button type="button" role="tab" data-tab="vip" aria-selected="false" class="vip-tab">VIP &#9733;</button>
     </nav>
     <div class="pane" data-pane="park" role="tabpanel">
       <div class="cards" id="cards" role="group" aria-label="Choose a ski field"></div>
@@ -379,6 +420,7 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
           <button type="button" class="mtn" data-free="cardrona" style="--a:#2a78d2;--b:#fff1d0"><span class="c-sky"></span><span class="c-region">Wānaka</span><b>Cardrona</b><span class="m-sub">Wide groomers, four parks and the Big Air</span></button>
           <button type="button" class="mtn" data-free="treble" style="--a:#3d6fb3;--b:#ffc27a"><span class="c-sky"></span><span class="c-region">Above Lake Wānaka</span><b>Treble Cone</b><span class="m-sub">Steep faces, chutes and the Saddle Basin pipe</span></button>
           <button type="button" class="mtn" data-free="remarks" style="--a:#6b84b8;--b:#ffd2c2"><span class="c-sky"></span><span class="c-region">Queenstown</span><b>The Remarkables</b><span class="m-sub">Schist bowls and Homeward Bound</span></button>
+          <button type="button" class="mtn" data-free="coronet" data-vip style="--a:#4a7cc4;--b:#ffe3c4"><span class="c-sky"></span><span class="c-region">Queenstown · VIP</span><b>Coronet Peak</b><span class="m-sub">The classic Queenstown hill: Greengates, Rocky Gully and Duncan's Dance</span></button>
         </div>
         <div class="liftpick" id="liftPick" hidden>
           <div><div class="eyebrow" id="lpMtn">Cardrona</div><h3>Choose a lift to start at the top of</h3></div>
@@ -400,12 +442,16 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
           <button type="button" data-wx="clear" aria-pressed="true">Clear</button>
           <button type="button" data-wx="snow" aria-pressed="false">Snowing</button>
           <button type="button" data-wx="flat" aria-pressed="false">Flat light</button>
+          <button type="button" data-wx="powder" data-vip aria-pressed="false">Powder</button>
+          <button type="button" data-wx="slush" data-vip aria-pressed="false">Slush</button>
+          <button type="button" data-wx="storm" data-vip aria-pressed="false">Storm</button>
         </div>
       </div>
       <div class="pick-row"><span class="pick-lbl">Light</span>
         <div class="seg" role="group" aria-label="Time of day">
           <button type="button" data-tod="day" aria-pressed="true">Day</button>
           <button type="button" data-tod="sunset" aria-pressed="false">Sunset</button>
+          <button type="button" data-tod="night" data-vip aria-pressed="false">Night</button>
         </div>
       </div>
       <div class="pick-row"><span class="pick-lbl">Graphics</span>
@@ -431,7 +477,23 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
         </div>
         <span class="fine">Chill lo-fi loop · <kbd>T</kbd> toggles it while riding</span>
       </div>
+      <div class="pick-row"><span class="pick-lbl">Style</span>
+        <div class="seg" role="group" aria-label="Music style">
+          <button type="button" data-mstyle="lofi" aria-pressed="true">Lo-fi</button>
+          <button type="button" data-mstyle="ambient" data-vip aria-pressed="false">Ambient</button>
+          <button type="button" data-mstyle="liquid" data-vip aria-pressed="false">Liquid DnB</button>
+        </div>
+      </div>
       <div class="pick-row"><span class="pick-lbl">Kit</span><div class="kits" id="kits" role="group" aria-label="Outfit"></div></div>
+      <div class="pick-row"><span class="pick-lbl">Custom</span>
+        <div class="custom-cols" id="customCols" data-vip>
+          <label><input type="color" data-col="hoodie">Jacket</label>
+          <label><input type="color" data-col="pants">Pants</label>
+          <label><input type="color" data-col="hat">Helmet</label>
+          <label><input type="color" data-col="gear">Board / skis</label>
+          <label><input type="color" data-col="mitt">Mitts</label>
+        </div>
+      </div>
     </section>
     </div>
     <div class="pane" data-pane="mp" role="tabpanel" hidden>
@@ -472,7 +534,34 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
       <div><kbd>B</kbd> butter · with <kbd>S</kbd> for a tail press</div>
       <div class="wide">Grabs: <kbd>Shift</kbd> or <span id="grabLegend">J Indy · K Melon · L Mute · I Tail · U Nose · O Method · H Stalefish · N Japan</span> · pad: bumpers, X, Y, bumper + X/Y</div>
       <div>Controller works · <kbd>R</kbd> restart · <kbd>Esc</kbd> pause · <kbd>M</kbd> sound · <kbd>T</kbd> music</div>
+      <div>VIP: <kbd>C</kbd> photo mode · <kbd>Z</kbd> slow-mo · <kbd>F</kbd> park builder (freeroam)</div>
     </section>
+    </div>
+    <div class="pane" data-pane="vip" role="tabpanel" hidden>
+      <section class="vip-card" id="vipCard" aria-labelledby="vipTitle">
+        <div class="vip-head">
+          <div><div class="eyebrow" id="vipState">Locked</div><h2 class="pane-h" id="vipTitle">VIP</h2>
+            <p class="pane-p" id="vipLede">Support the game and unlock the extras below. Get a VIP code from the game's itch.io page, then enter it here.</p></div>
+          <div class="vip-star" aria-hidden="true">&#9733;</div>
+        </div>
+        <div class="field" id="vipForm">
+          <label for="vipCode">VIP code</label>
+          <div class="row" style="flex-wrap:nowrap;gap:8px">
+            <input id="vipCode" autocomplete="off" spellcheck="false" placeholder="SLPL-XXXX-XXXX-XXXX">
+            <button type="button" class="btn small primary" id="vipBtn">Unlock</button>
+          </div>
+          <div class="err" id="vipErr" role="alert"></div>
+        </div>
+        <ul class="vip-list">
+          <li><b>Coronet Peak freeroam</b><span>The fourth real mountain, with its real lifts and runs</span></li>
+          <li><b>Powder, slush &amp; storm</b><span>New weather, plus night riding on every mountain</span></li>
+          <li><b>Rider customiser</b><span>Any colours you like, plus three VIP kits</span></li>
+          <li><b>Photo mode &amp; slow-mo</b><span><kbd>C</kbd> free camera and photos &middot; <kbd>Z</kbd> slow-mo</span></li>
+          <li><b>Park builder</b><span><kbd>F</kbd> in freeroam: place kickers, rails and pipes, share them as a code</span></li>
+          <li><b>More music</b><span>Ambient and liquid drum &amp; bass styles</span></li>
+          <li><b>Supporter star</b><span>A gold star by your name on leaderboards and online</span></li>
+        </ul>
+      </section>
     </div>
     <div class="actionbar">
       <button type="button" class="btn primary" id="dropIn">Drop in</button>
@@ -488,6 +577,20 @@ kbd{font:700 12px var(--body);color:var(--snow);border:1px solid var(--line);bor
 
 <div id="loading" class="overlay" hidden><div class="load-inner"><div class="eyebrow" id="loadingLabel">Building the mountain</div><b id="loadingName">Cardrona</b><div class="load-bar"><i></i></div></div></div>
 
+<div id="photoBar" hidden>
+  <b class="pb-title">Photo mode</b>
+  <label>Zoom <input type="range" id="phFov" min="18" max="100" step="1" value="62" aria-label="Field of view"></label>
+  <div class="seg" role="group" aria-label="Photo filter">
+    <button type="button" data-ph="none" aria-pressed="true">None</button>
+    <button type="button" data-ph="warm" aria-pressed="false">Warm</button>
+    <button type="button" data-ph="cool" aria-pressed="false">Cool</button>
+    <button type="button" data-ph="mono" aria-pressed="false">Mono</button>
+    <button type="button" data-ph="film" aria-pressed="false">Film</button>
+  </div>
+  <span class="fine">Drag to orbit · scroll to zoom · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>Q</kbd><kbd>E</kbd> move</span>
+  <button type="button" class="btn small primary" id="phSave">Save photo</button>
+  <button type="button" class="btn small" id="phExit">Done <kbd>C</kbd></button>
+</div>
 <div id="replayBar" hidden>
   <button type="button" class="btn small" id="rpPlay">Pause</button>
   <input type="range" id="rpSeek" min="0" max="60" step="0.05" value="0" aria-label="Replay position">
@@ -584,6 +687,24 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
+/* ----- VIP: a code from the itch.io VIP page unlocks the extras. Codes look like SLPL-XXXX-XXXX-CCCC, where the
+   last block is a checksum of the middle two; tools/vip_codes.js makes them (keep VIP_SALT the same in both) ----- */
+const VIP_SALT = 'tussock-schist-2026', VIP_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function vipHash(str) { // cyrb53
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+function vipCheck(raw) {
+  const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!/^SLPL[2-9A-HJ-NP-Z]{12}$/.test(c)) return null;
+  const body = c.slice(4, 12); let h = vipHash(VIP_SALT + body), sum = '';
+  for (let i = 0; i < 4; i++) { sum += VIP_ABC[h % 32]; h = Math.floor(h / 32); }
+  return sum === c.slice(12) ? `SLPL-${body.slice(0, 4)}-${body.slice(4)}-${sum}` : null;
+}
+let vip = !!vipCheck(store.get('slpl-vip'));
 
 /* ============================================================
    Ski fields & park layouts
@@ -869,6 +990,7 @@ const MOUNTAINS = {
   cardrona: { name: 'Cardrona', region: 'Cardrona Alpine Resort', baseLift: /McDougall/, spawn: 'peak', look: 'cardrona' },
   treble: { name: 'Treble Cone', region: 'Treble Cone, above Lake Wānaka', baseLift: /Home Basin/, spawn: 'peak', look: 'treble' },
   remarks: { name: 'The Remarkables', region: 'The Remarkables, Queenstown', baseLift: /Curvey/, spawn: 'boundary', look: 'remarks' },
+  coronet: { name: 'Coronet Peak', region: 'Coronet Peak, Queenstown', baseLift: /Coronet Express/, spawn: 'peak', look: 'cardrona', vip: true }, // VIP
 };
 let topoKey = null;
 const dataCache = {};
@@ -960,6 +1082,8 @@ const PARK_SPECS = {
   'The Stash': [[4, () => [{ ...Nk(0, 0), lat: 0 }]], [10, () => [brl('box', 8, -5)]], [10, () => [{ ...Nk(0, 0), lat: 4 }]], [10, () => [brl('rail', 10, 5)]], [10, () => [{ ...Nk(0, 0), lat: -4 }]], [10, () => [brl('box', 10)]], [10, () => [{ ...Nk(0, 0), lat: 0 }]]],
   'Beginner Park': [[4, () => [bk('S')]], [8, () => [brl('box', 8)]], [8, () => [bk('S')]], [8, () => [brl('box', 8)]]],
   'International Pipe': 'pipe:6:5',
+  // Coronet Peak (VIP): Duncan's Dance, the park beside Greengates
+  "Duncan's Dance": [[6, () => [bk('M')]], [14, () => [brl('box', 12, -6), brl('rail', 12, 6)]], [12, () => [bk('L')]], [14, () => [brl('kink', 14, -6), brl('down', 12, 6)]], [12, () => [bk('M')]], [12, () => [brl('rainbow', 12)]]],
 };
 function featureLen(f) { return f.t === 'rail' ? f.len + 8 : f.t === 'roll' ? f.len : f.Lr + f.T + f.Ll; }
 function polyLine(pts) { const seg = []; let total = 0; for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(l); total += l; } return { pts, seg, total }; }
@@ -1575,7 +1699,7 @@ function drawMinimap() {
   g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 5); g.lineTo(0, 2.5); g.lineTo(-5, 5); g.closePath(); g.fill(); g.stroke();
   g.restore();
 }
-const BIG_LOOK = { cardrona: { sunDir: SUN_BIG, sunInt: 1.15 }, treble: { sunDir: [-.42, .58, -.7], sunInt: 1.1 }, remarks: { sunDir: [.55, .5, -.67], sunInt: 1.05 } };
+const BIG_LOOK = { cardrona: { sunDir: SUN_BIG, sunInt: 1.15 }, treble: { sunDir: [-.42, .58, -.7], sunInt: 1.1 }, remarks: { sunDir: [.55, .5, -.67], sunInt: 1.05 }, coronet: { sunDir: [.48, .56, -.68], sunInt: 1.08 } };
 for (const mk in MOUNTAINS) {
   const M = MOUNTAINS[mk], look = RESORTS[M.look];
   RESORTS[mk + 'Big'] = { ...look, key: mk + 'Big', code: 'B', big: true, mtn: M, mtnKey: mk, name: M.name, region: M.region + ' · real terrain', rocks: 0, W: 0, L: 1000, features: [], ...BIG_LOOK[mk], fog: [look.fog[0], 900, 9000] };
@@ -1741,7 +1865,7 @@ for (const k in THREE.ShaderLib) { const u = THREE.ShaderLib[k].uniforms; if (u 
 ` + SC.tonemapping_fragment;
 }
 function aerialFog() {
-  const fog = new THREE.FogExp2(0, 0), night = !!R.night, clear = weather === 'clear', P = AERIAL;
+  const fog = new THREE.FogExp2(0, 0), night = !!R.night, clear = skyClear(), P = AERIAL;
   fog.color.copy(lin(R.fog[0]));
   // distant ranges go blue-grey: the fog colour pulled toward the zenith
   const haze = lin(new THREE.Color(R.fog[0]).lerp(new THREE.Color(R.sky[0]), night ? .15 : .3)).multiplyScalar(night ? 1 : .94);
@@ -1815,12 +1939,16 @@ const GRADES = {
   sunset: { bal: [1.04, .99, .95], sh: [.97, .92, 1.1], hi: [1.07, .99, .9], sat: 1.1, con: 1.06, vig: .24 },
   snow: { bal: [1, 1, 1], sh: [.97, 1, 1.05], hi: [1, 1, 1.01], sat: .88, con: .95, vig: .12 },
   flat: { bal: [1, 1, 1], sh: [.98, 1, 1.03], hi: [1, 1, 1], sat: .86, con: .93, vig: .1 },
+  powder: { hi: [1.02, 1.02, 1.04], sat: 1.12, con: 1.06, vig: .14 },
+  slush: { bal: [1.04, 1, .95], hi: [1.05, 1.01, .94], sat: 1.02, con: .97, vig: .14 },
+  storm: { sh: [.96, 1, 1.06], sat: .78, con: .9, vig: .2 },
 };
 function applyGrade() {
   if (!post) return;
   const g = { ...GRADES.base, ...GRADES[R.mtn ? R.mtn.look : R.key] }, u = post.grade.uniforms;
   if (timeOfDay === 'sunset') Object.assign(g, GRADES.sunset);
-  if (weather !== 'clear') Object.assign(g, GRADES[weather]);
+  if (timeOfDay === 'night') Object.assign(g, GRADES.coronet);
+  if (weather !== 'clear') Object.assign(g, GRADES[weather] || {});
   u.uExp.value = renderer.toneMappingExposure * g.exp; u.uBal.value.set(...g.bal); u.uShadow.value.set(...g.sh); u.uHigh.value.set(...g.hi);
   u.uSat.value = g.sat; u.uCon.value = g.con; u.uVig.value = g.vig;
   // subtle bloom: the sun, glinting snow and floodlights, not the whole bright slope
@@ -1920,7 +2048,7 @@ function addSkyFx() {
     sunCol: { value: lin(R.sunCol).multiplyScalar(R.sunInt) },
     haze: { value: new THREE.Color(R.fog[0]) }, ground: { value: new THREE.Color(night ? 0x2a3550 : 0xdce4ee) },
     town: { value: new THREE.Color(night && R.key === 'coronet' ? 0x4a2a10 : 0) },
-    sunDir: { value: new THREE.Vector3(...R.sunDir).normalize() }, night: { value: night }, env: { value: 0 }, overcast: { value: weather === 'clear' ? 0 : 1 },
+    sunDir: { value: new THREE.Vector3(...R.sunDir).normalize() }, night: { value: night }, env: { value: 0 }, overcast: { value: skyClear() ? 0 : 1 },
   };
   const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u, vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: SKY_FS });
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(9000, 48, 24), mat);
@@ -2138,16 +2266,16 @@ function sway(mesh, freq, amp) {
 }
 // per-world FX settings: shadow tint, detail distances, corduroy (parks) or schist (freeroam), glints, wind
 function setFxLook() {
-  const fx = FX(), night = !!R.night, clear = weather === 'clear';
+  const fx = FX(), night = !!R.night, clear = skyClear();
   SNOW_U.sTint.value.setRGB(...(night ? [.84, .93, 1.18] : !clear ? [.96, .99, 1.04] : timeOfDay === 'sunset' ? [.92, .9, 1.12] : [.89, .96, 1.11]));
   SNOW_U.sFade.value.set(18, [0, 110, 160, 230][fx], 10, [0, 30, 45, 60][fx]);
   SNOW_U.sCord.value.x = R.big ? 0 : 1;
   SNOW_U.sRockAmt.value = R.big ? 1 : 0;
   const rock = new THREE.Color(R.bd.rock).convertSRGBToLinear();
   SNOW_U.sRockA.value.copy(rock).multiplyScalar(.55); SNOW_U.sRockB.value.copy(rock).multiplyScalar(1.7);
-  SNOW_U.sGlint.value = weather === 'flat' ? 0 : night ? 5 : 9;
+  SNOW_U.sGlint.value = weather === 'flat' || weather === 'storm' ? 0 : weather === 'slush' ? 3 : night ? 5 : weather === 'powder' ? 12 : 9;
   const wd = rng(R.key.length * 7 + R.code.charCodeAt(0))() * TAU;
-  WIND.wDir.value.set(Math.cos(wd), Math.sin(wd), weather === 'snow' ? 1.6 : night ? .7 : weather === 'flat' ? .8 : 1);
+  WIND.wDir.value.set(Math.cos(wd), Math.sin(wd), weather === 'storm' ? 2.8 : weather === 'snow' ? 1.6 : night ? .7 : weather === 'flat' ? .8 : 1);
 }
 if (FX()) loadPostLib();
 
@@ -2200,7 +2328,12 @@ function buildWorld(key) {
   worldGroup = new THREE.Group(); scene.add(worldGroup);
   R = RESORTS[key];
   if (timeOfDay === 'sunset') R = { ...R, ...SUNSET, sunDir: R.big ? [-.92, .27, .28] : SUNSET.sunDir };
-  if (weather !== 'clear') R = { ...R, ...WEATHER[weather](R) };
+  else if (timeOfDay === 'night') R = { ...R, ...NIGHT, fog: R.big ? [0x0c1628, 400, 6000] : NIGHT.fog };
+  if (weather !== 'clear') {
+    const w = WEATHER[weather](R);
+    if (R.night) { for (const k of ['sky', 'sunInt', 'sunCol', 'hemi', 'noClouds', 'shadowK']) delete w[k]; if (w.fog) w.fog = [R.fog[0], w.fog[1], Math.min(w.fog[2], R.fog[2])]; } // keep it night
+    R = { ...R, ...w };
+  }
   R.tod = timeOfDay + weather; W = R.W; L = R.L; finishZ = -(L - 10);
   kicks = []; rails = []; rollers = []; chairs = []; nightLights = []; nightPoles = []; flakes = null;
   liftSets = []; bigLifts = []; miniBase = null; pipes = [];
@@ -2225,7 +2358,7 @@ function buildWorld(key) {
     addLift(); addPoles(); addRocks(); addBanners(); addEdgeScrub();
   }
   if (R.night) addNight();
-  if (R.snowing && !R.night) addSnowfall(1.6);
+  if (R.snowing && !R.night) addSnowfall(R.snowAmt || 1.6);
   linearize(worldGroup);
   sprayMat.uniforms.uColor.value.set(R.night ? 0xaab8d8 : 0xffffff);
   trailMat.color.set(R.night ? 0x1c2433 : 0x4f6788).convertSRGBToLinear(); trailMat.opacity = R.night ? .2 : .1;
@@ -2262,13 +2395,21 @@ function addSky() {
   }
 }
 // weather: falling snow (closer fog, soft light) or flat light (overcast, almost no shadow)
-let weather = ['snow', 'flat'].includes(store.get('slpl-weather')) ? store.get('slpl-weather') : 'clear';
+const WX_VIP = ['powder', 'slush', 'storm'];
+let weather = (w => ['snow', 'flat'].includes(w) || (vip && WX_VIP.includes(w)) ? w : 'clear')(store.get('slpl-weather'));
+const skyClear = () => weather === 'clear' || weather === 'powder' || weather === 'slush';
 const WEATHER = {
   snow: r => ({ snowing: true, shadowK: .35, sky: [0x8a97ab, 0xc9d1dc, 0xffffff], sunInt: r.sunInt * .45, hemi: [0xdfe6f2, 0x5a6070, .8], fog: [0xc3cbd6, 120, r.big ? 1600 : 900], noClouds: true }),
   flat: r => ({ shadowK: .2, sky: [0xaab3c0, 0xdfe3e8, 0xffffff], sunInt: r.sunInt * .3, hemi: [0xf2f4f7, 0x7a7f8a, .95], fog: [0xdde2e8, 300, r.big ? 3500 : 2200], noClouds: true }),
+  // VIP: a bluebird powder day (deep, slower snow and big sprays), spring slush (warm, sticky) and a whiteout storm
+  powder: r => ({ powder: true, sprayK: 2.2, snowK: .16, sky: [0x1d5bb5, 0xd6e9fb, 0xfff6e2], sunInt: r.sunInt * 1.08, fog: [0xdbe8f5, 900, r.big ? 9000 : 6000] }),
+  slush: r => ({ slush: true, sprayK: 1.4, snowK: .3, sky: [0x5d8ccc, 0xe9edf0, 0xfff1d6], sunCol: 0xfff0d8, sunInt: r.sunInt * 1.12, hemi: [0xf4ecdf, 0x6d665c, .7], fog: [0xe6e4dc, 600, r.big ? 6500 : 4200] }),
+  storm: r => ({ snowing: true, storm: true, snowAmt: 3.2, sprayK: 1.6, snowK: .1, shadowK: .15, sky: [0x5d6878, 0xa8b1bd, 0xdfe5ec], sunInt: r.sunInt * .3, hemi: [0xcfd6e2, 0x4a505c, .85], fog: [0xa9b2be, 40, r.big ? 700 : 420], noClouds: true }),
 };
 // sunset: a low sun in the west, warm light and a long orange sky; applied over any resort
-let timeOfDay = store.get('slpl-tod') === 'sunset' ? 'sunset' : 'day';
+let timeOfDay = (t => t === 'sunset' || (vip && t === 'night') ? t : 'day')(store.get('slpl-tod'));
+// VIP night riding on any course or mountain: moonlight, stars and floodlit runs
+const NIGHT = { night: true, sky: [0x02060f, 0x14223d, 0x9fb4ff], sunDir: [-.3, .75, .4], sunInt: .32, sunCol: 0x8ea6ff, hemi: [0x40507a, 0x0a0d16, .55], fog: [0x0c1628, 250, 3600] };
 const SUNSET = { night: false, sky: [0x253a73, 0xffa25a, 0xff8a4a], sunDir: [-.9, .2, -.38], sunCol: 0xffc9a0, sunInt: 1.15, hemi: [0xb9b2e6, 0x4a3f63, .62], fog: [0xe9a07c, 700, 8000] };
 function addClouds() {
   const r = rng(R.code.charCodeAt(0) * 3 + 1), tex = cloudTexture();
@@ -2303,9 +2444,10 @@ function addCourse() {
   }, 1 / 3);
   const m = new THREE.Mesh(g, snowMat); m.receiveShadow = true; worldGroup.add(m);
 }
-function addKickers() {
+function addKickers() { for (const k of kicks) addKickerMesh(k); }
+function addKickerMesh(k) {
   const dye = new THREE.Color(0x2f8cff), knuckle = new THREE.Color(0xff6b2c), rock = new THREE.Color(R.bd.rock), natural = new THREE.Color(.93, .96, 1);
-  for (const k of kicks) {
+  {
     const half = k.w / 2 + k.taper;
     const ls = range(-half, half, k.style === 'onramp' ? .2 : k.style === 'pipe' ? .25 : .35);
     const ds = range(0, k.len, k.style === 'pipe' ? .6 : .25); if (k.lipDrop > 0 || k.style === 'cliff' || k.style === 'onramp' || k.shape === 'stepup') { ds.push(k.Lr - .01, k.Lr + .01); }
@@ -2358,7 +2500,13 @@ function addRails() {
   const leg = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: .7, metalness: .3 });
   const cyl = new THREE.CylinderGeometry(.05, .05, 1, 10); cyl.rotateX(Math.PI / 2);
   const legG = new THREE.CylinderGeometry(.045, .045, 1, 6); legG.translate(0, .5, 0);
-  for (const r of rails) {
+  railKit = { metal, boxTop, boxSide, leg, cyl, legG };
+  for (const r of rails) addRailMesh(r);
+}
+let railKit = null;
+function addRailMesh(r) {
+  const { metal, boxTop, boxSide, leg, cyl, legG } = railKit;
+  {
     for (let i = 0; i < r.pts.length - 1; i++) {
       const a = r.pts[i], b = r.pts[i + 1];
       const A = new THREE.Vector3(r.sx + r.fx * a.s, a.y, r.sz + r.fz * a.s), B = new THREE.Vector3(r.sx + r.fx * b.s, b.y, r.sz + r.fz * b.s);
@@ -2568,6 +2716,7 @@ function addNight() {
   const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff2d0 });
   const spriteMat = new THREE.SpriteMaterial({ map: glowTex, color: 0xffd9a0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
   lampMat.userData.hdr = 6; spriteMat.userData.hdr = 1.15; // HDR boost under the graphics FX, so the floodlights bloom
+  if (R.big) { addBigNightLamps(poleMat, lampMat, spriteMat); return; }
   let side = 1;
   for (let z = -10; z > -(L + 40); z -= 48) {
     const x = side * (W / 2 + 4), y0 = H(x, z);
@@ -2588,13 +2737,43 @@ function addNight() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p.slice(0, n * 3), 3));
   const town = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffc777, size: 2.2, sizeAttenuation: false, fog: false }));
   town.material.userData.hdr = 3; worldGroup.add(town);
-  addSnowfall(1);
+  addSnowfall(R.snowing ? (R.snowAmt || 1.6) : 1);
 }
+function addBigNightLamps(poleMat, lampMat, glowMat) {
+  // floodlights every 75 m down each named run, alternating sides; the nearest few carry real point lights
+  const spots = [];
+  for (const r of R.runs) {
+    if (!r.name || r.w.length < 2) continue;
+    let acc = 0, next = 25, side = 1;
+    for (let i = 1; i < r.w.length && spots.length < 560; i++) {
+      const [ax, az] = r.w[i - 1], [bx, bz] = r.w[i], Ls = Math.hypot(bx - ax, bz - az); if (!Ls) continue;
+      const ux = (bx - ax) / Ls, uz = (bz - az) / Ls;
+      while (next <= acc + Ls && spots.length < 560) { const s0 = next - acc; spots.push([ax + ux * s0 - uz * side * 13, az + uz * s0 + ux * side * 13, side, ux, uz]); side = -side; next += 75; }
+      acc += Ls;
+    }
+  }
+  const poleG = new THREE.CylinderGeometry(.15, .2, 12, 6); poleG.translate(0, 6, 0);
+  const poles = new THREE.InstancedMesh(poleG, poleMat, spots.length), lamps = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, .5, .9), lampMat, spots.length);
+  const o = new THREE.Object3D(), gp = new Float32Array(spots.length * 3);
+  spots.forEach(([x, z, side, ux, uz], i) => {
+    const y = baseH(x, z); o.position.set(x, y, z); o.rotation.set(0, 0, 0); o.updateMatrix(); poles.setMatrixAt(i, o.matrix);
+    const lx = x + uz * side * .6, lz = z - ux * side * .6; o.position.set(lx, y + 12, lz); o.rotation.y = Math.atan2(ux, uz); o.updateMatrix(); lamps.setMatrixAt(i, o.matrix);
+    gp.set([lx, y + 12, lz], i * 3); nightPoles.push(new THREE.Vector3(lx, y + 11.5, lz));
+  });
+  poles.castShadow = true; worldGroup.add(poles, lamps);
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+  const glow = new THREE.Points(gg, new THREE.PointsMaterial({ map: glowMat.map, color: 0xffd9a0, size: 12, sizeAttenuation: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  glow.material.userData.hdr = 1.15; worldGroup.add(glow);
+  for (let i = 0; i < 10; i++) { const l = new THREE.PointLight(0xffe2b0, 1.8, 90, 1.3); l.position.set(0, -9999, 0); worldGroup.add(l); nightLights.push(l); }
+  addSnowfall(R.snowing ? (R.snowAmt || 1.6) : 1);
+}
+let flakeTex = null;
 function addSnowfall(k) {
   const F = Math.round(1800 * k * (qualityKey === 'low' ? .5 : 1)), fp = new Float32Array(F * 3), fr = rng(5);
   for (let i = 0; i < F; i++) { fp[i * 3] = (fr() - .5) * 70; fp[i * 3 + 1] = (fr() - .5) * 40; fp[i * 3 + 2] = (fr() - .5) * 70; }
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
-  flakes = new THREE.Points(fg, new THREE.PointsMaterial({ color: 0xdfe6ff, size: k > 1 ? .12 : .09, transparent: true, opacity: .85, depthWrite: false }));
+  if (!flakeTex) flakeTex = canvasTex(64, 64, (g, w) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+  flakes = new THREE.Points(fg, new THREE.PointsMaterial({ map: flakeTex, color: 0xdfe6ff, size: k > 1 ? .14 : .1, transparent: true, opacity: .9, depthWrite: false }));
   flakes.frustumCulled = false; worldGroup.add(flakes);
 }
 
@@ -2616,7 +2795,15 @@ const GRABS = { board: ['Indy', 'Melon', 'Mute', 'Tail', 'Nose', 'Method', 'Stal
 const GRAB_BONUS = { Method: 120, Japan: 100, Stalefish: 80, Nose: 40, Critical: 100, Blunt: 80, 'Truck Driver': 120 }; // harder grabs pay more
 const GRAB_KEYS = 'JKLIUOHN';
 let gear = store.get('slpl-gear') === 'ski' ? 'ski' : 'board';
-let kitKey = KITS[store.get('slpl-kit')] ? store.get('slpl-kit') : 'tussock';
+// VIP kits, and a custom kit whose colours you pick
+Object.assign(KITS, {
+  aurora: { name: 'Aurora', hoodie: 0x2fd39a, pants: 0x3b2a6b, hat: 0x7a4dff, gear: 0x101418, mitt: 0x2fd39a, vip: true },
+  glacier: { name: 'Glacier', hoodie: 0xeef6fb, pants: 0x9cc9e8, hat: 0x2f6fd6, gear: 0x9cc9e8, mitt: 0x1b2a3a, vip: true },
+  blackgold: { name: 'Black & Gold', hoodie: 0x15171c, pants: 0x15171c, hat: 0xffcf5a, gear: 0xffcf5a, mitt: 0xffcf5a, vip: true },
+  custom: { name: 'Custom', hoodie: 0xd9a441, pants: 0x4b5a3c, hat: 0x2b2b2b, gear: 0xe8e0cf, mitt: 0x3a2a1e, vip: true },
+});
+try { const c = JSON.parse(store.get('slpl-custom-kit') || '{}'); for (const k of ['hoodie', 'pants', 'hat', 'gear', 'mitt']) if (Number.isInteger(c[k]) && c[k] >= 0 && c[k] <= 0xffffff) KITS.custom[k] = c[k]; } catch (e) {}
+let kitKey = (k => KITS[k] && (!KITS[k].vip || vip) ? k : 'tussock')(store.get('slpl-kit'));
 
 /* Rider: built facing -z; a snowboarder's figure is turned side-on over the board.
    Legs and arms are two-bone chains so knees and elbows actually bend. */
@@ -2855,7 +3042,7 @@ const sprayMat = new THREE.ShaderMaterial({
 });
 const spray = new THREE.Points(sprGeo, sprayMat); spray.frustumCulled = false; spray.renderOrder = 2; scene.add(spray);
 function emit(x, y, z, vx, vy, vz, n, spread, size = .3) {
-  const want = n * Q().particles; n = Math.floor(want) + (Math.random() < want % 1 ? 1 : 0);
+  const want = n * Q().particles * (R.sprayK || 1); n = Math.floor(want) + (Math.random() < want % 1 ? 1 : 0);
   for (let k = 0; k < n; k++) {
     const i = pI++ % PN;
     pPos[i * 3] = x + (Math.random() - .5) * .35; pPos[i * 3 + 1] = y + Math.random() * .12; pPos[i * 3 + 2] = z + (Math.random() - .5) * .35;
@@ -3070,7 +3257,22 @@ const Sfx = {
 /* ----- background music: a generative lo-fi loop (electric piano, sine bass, soft swung drums, a sparse
    bell melody and vinyl crackle), synthesised live so there are no audio files; it varies every few bars ----- */
 const Music = {
-  on: store.get('slpl-music') !== '0', vol: .32, BPM: 74, timer: null, step: 0, next: 0, nodes: null, mel: 76,
+  on: store.get('slpl-music') !== '0', vol: .32, timer: null, step: 0, next: 0, nodes: null, mel: 76,
+  style: (s => vip && (s === 'ambient' || s === 'liquid') ? s : 'lofi')(store.get('slpl-mstyle')),
+  // lo-fi is free; ambient (no drums, long pads) and liquid drum & bass (172 BPM two-step) are VIP
+  STYLES: {
+    lofi: { BPM: 74, swing: .2, drums: 'boom', keys: 1, pad: false, sub: false, per: 1, bell: [.18, .34] },
+    ambient: { BPM: 62, swing: 0, drums: null, keys: .7, pad: true, sub: true, per: 2, bell: [.14, .26] },
+    liquid: { BPM: 172, swing: .04, drums: 'dnb', keys: .55, pad: true, sub: true, per: 2, bell: [.08, .16] },
+  },
+  cfg() { return this.STYLES[this.style] || this.STYLES.lofi; },
+  setStyle(st) {
+    if (!this.STYLES[st]) return;
+    this.style = st; store.set('slpl-mstyle', st);
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.nodes) this.nodes.delay.delayTime.value = 60 / this.cfg().BPM * .75;
+    this.step = 0; if (this.on && Sfx.ctx) this.start();
+  },
   // four-bar progressions as MIDI notes: [bass, ...chord voicing]
   PROGS: [
     [[38, 53, 57, 60, 64], [43, 53, 59, 64, 69], [36, 52, 55, 59, 62], [45, 55, 59, 60, 64]], // Dm9  G13  Cmaj9  Am9
@@ -3088,7 +3290,8 @@ const Music = {
     N.bass = ctx.createGain(); N.bass.gain.value = .55; const bf = ctx.createBiquadFilter(); bf.type = 'lowpass'; bf.frequency.value = 420; N.bass.connect(bf); bf.connect(N.out);
     N.drums = ctx.createGain(); N.drums.gain.value = .5; N.drums.connect(N.out);
     N.bell = ctx.createGain(); N.bell.gain.value = .3; N.bell.connect(N.out);
-    const dl = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain(); dl.delayTime.value = 60 / this.BPM * .75; fb.gain.value = .32; wet.gain.value = .35;
+    const dl = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain(); N.delay = dl; dl.delayTime.value = 60 / this.cfg().BPM * .75;
+    N.pad = ctx.createGain(); N.pad.gain.value = .6; const pf = ctx.createBiquadFilter(); pf.type = 'lowpass'; pf.frequency.value = 950; N.pad.connect(pf); pf.connect(N.out); fb.gain.value = .32; wet.gain.value = .35;
     N.bell.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(N.out);
     const cb = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), cd = cb.getChannelData(0); // vinyl: soft hiss and the odd crackle
     for (let i = 0; i < cd.length; i++) cd[i] = (Math.random() * 2 - 1) * .05 + (Math.random() < .0005 ? (Math.random() * 2 - 1) * .9 : 0);
@@ -3111,27 +3314,40 @@ const Music = {
   },
   tick() {
     const ctx = Sfx.ctx; if (!ctx || ctx.state !== 'running') return;
-    const e8 = 60 / this.BPM / 2;
+    const e8 = 60 / this.cfg().BPM / 2;
     if (this.next < ctx.currentTime - .5) this.next = ctx.currentTime + .05; // after a stall, pick up the beat again
     while (this.next < ctx.currentTime + .3) { this.play(this.step, this.next, e8); this.next += e8; this.step++; }
   },
   play(step, t, e8) {
-    const ctx = Sfx.ctx, N = this.nodes, i = step % 8, bar = Math.floor(step / 8), sec = Math.floor(bar / 8);
-    const prog = this.PROGS[(Math.floor(bar / 4) % 4 === 2) ? 1 : (sec % 3 === 2 ? 1 : 0)], ch = prog[bar % 4];
-    const at = t + (i % 2 ? e8 * .2 : 0) + (Math.random() - .5) * .008; // swung offbeats, a little human timing
-    const drums = bar >= 4 && !(sec % 4 === 3 && bar % 8 < 4); // intro and an occasional breakdown without drums
-    if (i === 0) { this.chord(ch.slice(1), at, e8 * 7.6); this.bassNote(ch[0], at, e8 * 3); }
-    if (i === 3 && Math.random() < .55) this.chord(ch.slice(1), at, e8 * 2.2, .55); // comping re-strike
-    if (i === 5) this.bassNote(ch[0] + (Math.random() < .3 ? 7 : 0), at, e8 * 1.5);
+    const S = this.cfg(), i = step % 8, bar = Math.floor(step / 8), sec = Math.floor(bar / 8), cb = Math.floor(bar / S.per);
+    const prog = this.PROGS[(Math.floor(cb / 4) % 4 === 2) ? 1 : (sec % 3 === 2 ? 1 : 0)], ch = prog[cb % 4], first = bar % S.per === 0;
+    const at = t + (i % 2 ? e8 * S.swing : 0) + (Math.random() - .5) * .008; // swung offbeats, a little human timing
+    const drums = S.drums && bar >= 4 * S.per && !(sec % 4 === 3 && bar % 8 < 4); // intro and an occasional breakdown without drums
+    if (i === 0 && first) {
+      const len = e8 * 8 * S.per;
+      if (S.keys) this.chord(ch.slice(1), at, len - e8 * .4, S.keys);
+      if (S.pad) this.pad(ch.slice(1), at, len);
+      this.bassNote(ch[0], at, S.sub ? len - e8 : e8 * 3);
+    }
+    if (S.drums === 'boom') {
+      if (i === 3 && Math.random() < .55) this.chord(ch.slice(1), at, e8 * 2.2, .55); // comping re-strike
+      if (i === 5) this.bassNote(ch[0] + (Math.random() < .3 ? 7 : 0), at, e8 * 1.5);
+    }
     if (drums) {
       if (i === 0 || i === 5 || (i === 3 && Math.random() < .4)) this.kick(at);
       if (i === 2 || i === 6) this.snare(at);
       if (Math.random() > .08) this.hat(at, [1, .45, .75, .4, .95, .45, .75, .55][i]);
+      if (S.drums === 'dnb' && Math.random() < .45) this.hat(at + e8 / 2, .35); // rolling sixteenths
     }
-    if (bar >= 2 && Math.random() < (bar % 4 >= 2 ? .34 : .18)) { // sparse melody, a random walk over the pentatonic scale
+    if (bar >= 2 && Math.random() < (bar % 4 >= 2 ? S.bell[1] : S.bell[0])) { // sparse melody, a random walk over the pentatonic scale
       const k = this.PENTA.indexOf(this.mel), nk = clamp((k < 0 ? 4 : k) + Math.floor(Math.random() * 5) - 2, 0, this.PENTA.length - 1);
       this.mel = this.PENTA[nk]; this.bellNote(this.mel, at);
     }
+  },
+  pad(notes, t, dur) { // slow-swelling detuned saws for the VIP styles
+    const ctx = Sfx.ctx, g = ctx.createGain(); g.connect(this.nodes.pad);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t + Math.min(1.4, dur * .35)); g.gain.setTargetAtTime(0, t + dur - .3, .5);
+    for (const n of notes.slice(0, 3)) for (const d of [-8, 8]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = this.hz(n); o.detune.value = d; o.connect(g); o.start(t); o.stop(t + dur + 2.5); }
   },
   chord(notes, t, dur, vel = 1) {
     notes.forEach((n, k) => { // a lazy strum
@@ -3232,6 +3448,14 @@ window.addEventListener('keydown', e => {
     else if (e.code === 'KeyM') toggleMute();
     else if (e.code === 'KeyT') setMusic(!Music.on);
     else if (e.code === 'F3') { e.preventDefault(); fpsOn = !fpsOn; $('fps').hidden = !fpsOn; }
+    else if (e.code === 'KeyC' && mode === 'play') { if (needVip(true)) enterPhoto(); }
+    else if (e.code === 'KeyZ' && mode === 'play') { if (needVip(true)) setSlowmo(!slowmo); }
+    else if (e.code === 'KeyF' && mode === 'play' && freeroam) { if (needVip(true)) toggleBuilder(); }
+    else if (builder.open && mode === 'play' && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); placeBuilt(+e.code.slice(5) - 1); }
+    else if (builder.open && mode === 'play' && e.code === 'Backspace') { e.preventDefault(); undoBuilt(); }
+  } else if (mode === 'photo') {
+    if (e.code === 'KeyC' || e.code === 'Escape') { e.preventDefault(); exitPhoto(); }
+    else if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE'].includes(e.code)) { keys.add(e.code); e.preventDefault(); }
   } else if (mode === 'replay') {
     if (e.code === 'Space') { e.preventDefault(); $('rpPlay').click(); }
     else if (e.code === 'ArrowLeft') { e.preventDefault(); seekReplay(replay.t - 3); }
@@ -3346,7 +3570,7 @@ function groundStep(dt, released) {
   P.skid = lerp(P.skid, brake ? 1 : 0, damp(brake ? 6 : 4, dt));
   if (brake && Math.abs(P.hv) > .2) P.skidSide = Math.sign(P.hv);
   const drag = .0062 * (input.tuck && !P.butter ? .45 : 1);
-  let a = -G * 1.15 * slpC / Math.sqrt(1 + slpC * slpC) - drag * P.s * P.s - .09 - Math.abs(P.edge) * .35 * Math.min(1, P.s / 15) - P.skid * 6;
+  let a = -G * 1.15 * slpC / Math.sqrt(1 + slpC * slpC) - drag * P.s * P.s - .09 - (R.snowK || 0) - Math.abs(P.edge) * .35 * Math.min(1, P.s / 15) - P.skid * 6;
   if (input.tuck && P.s < 5) a += 4;
   if (P.butter) a -= 1.2;
   if (P.finished) a -= 4.5;
@@ -3969,22 +4193,25 @@ function goMenu() {
   resetPlayer(); renderCards(); renderPicker();
 }
 async function endRun() {
+  if (mode === 'photo') exitPhoto();
+  builder.open = false; $('buildPanel').hidden = true;
   if (lift) { worldGroup.remove(lift.chair); lift = null; } $('liftCap').hidden = true; pausedFrom = 'play';
   if (run.done) return; run.done = true; if (!run.outOfBounds) bankCombo();
   setTimeout(() => { $('fade').style.opacity = '0'; }, 350);
   mode = 'results';
   Sfx.update(0, false, 0, false);
   const bk = freeroam ? (freeMtn === 'cardrona' ? 'freeroam' : 'freeroam-' + freeMtn) : R.key;
-  const score = run.score, prev = parseInt(store.get(bestKey(bk)) || '0', 10);
-  if (score > prev && !run.outOfBounds) store.set(bestKey(bk), String(score));
-  saveRun(score, score > prev);
-  $('lbPanel').hidden = true; if (!freeroam && !run.outOfBounds && MP.url && mpOpen()) postLeaderboard(score, run.time);
+  const score = run.score, prev = parseInt(store.get(bestKey(bk)) || '0', 10), ranked = !run.slowmo;
+  if (ranked && score > prev && !run.outOfBounds) store.set(bestKey(bk), String(score));
+  saveRun(score, ranked && score > prev);
+  $('lbPanel').hidden = true; if (ranked && !freeroam && !run.outOfBounds && MP.url && mpOpen()) postLeaderboard(score, run.time);
   dropGhost(); $('replayBtn').hidden = !lastReplay;
   $('pause').hidden = true; $('challengePanel').hidden = freeroam;
   $('hud').hidden = true; $('touch').hidden = true; $('results').hidden = false;
   $('resResort').textContent = freeroam ? `${R.name} freeroam · ${run.laps} lap${run.laps === 1 ? '' : 's'}` : run.outOfBounds ? `${R.name} · out of bounds, run over` : `${R.name} · lap complete`;
   $('resScore').textContent = fmt(score);
-  $('resBest').textContent = score > prev ? (prev ? `New personal best. Previous ${fmt(prev)}.` : 'First lap logged here.') : `Personal best ${fmt(prev)}`;
+  $('resBest').textContent = !ranked ? "Slow-mo was on, so this lap isn't ranked or saved as a best." : score > prev ? (prev ? `New personal best. Previous ${fmt(prev)}.` : 'First lap logged here.') : `Personal best ${fmt(prev)}`;
+  if (!ranked) { $('challengePanel').hidden = true; }
   $('stTricks').textContent = run.tricks.filter(t => t.q === 'clean').length;
   $('stAir').textContent = run.maxAir.toFixed(1) + 's';
   $('stBails').textContent = run.bails;
@@ -4009,7 +4236,7 @@ async function endRun() {
     $('chTitle').textContent = 'Challenge a mate';
     $('chText').textContent = 'Send this code to a mate. They enter it on the menu, ride the same course and try to beat your score.';
   }
-  if (freeroam) { $('againBtn').focus(); return; }
+  if (freeroam || !ranked) { $('againBtn').focus(); return; }
   const code = makeCode(R.key, score, tag);
   $('chCode').textContent = code;
   $('chStatus').textContent = '';
@@ -4028,6 +4255,7 @@ async function endRun() {
 let lift = null;
 let freeMtn = 'cardrona', freeLift = null; // freeLift: the lift whose top you start at, then the last one you rode
 async function startFreeroam(mk = freeMtn, liftName = store.get('slpl-lift-' + mk)) {
+  if (MOUNTAINS[mk].vip && !vip) { needVip(); return; }
   freeMtn = mk; freeLift = liftName || null; const M = MOUNTAINS[mk];
   Sfx.init(); if (Sfx.ctx && Sfx.ctx.state === 'suspended') Sfx.ctx.resume();
   Music.start();
@@ -4037,13 +4265,16 @@ async function startFreeroam(mk = freeMtn, liftName = store.get('slpl-lift-' + m
   try {
     await loadTopo(mk);
     await new Promise(r => setTimeout(r, 30)); // let the loading screen paint before the heavy build
-    if (R.key !== mk + 'Big' || topoKey !== mk || R.tod !== timeOfDay + weather) buildWorld(mk + 'Big');
+    var rebuilt = R.key !== mk + 'Big' || topoKey !== mk || R.tod !== timeOfDay + weather;
+    if (rebuilt) buildWorld(mk + 'Big');
   } catch (e) {
     $('loading').hidden = true; mode = 'menu'; freeroam = false; $('menu').hidden = false;
     $('frErr').textContent = `Couldn't load the ${M.name} terrain: ${e.message}.`;
     return;
   }
   newRun(); run.laps = 0; resetPlayer();
+  if (rebuilt) { builder.items = []; if (vip) { try { loadBuiltList(JSON.parse(store.get('slpl-park-' + mk) || '[]')); } catch (e) {} } }
+  builder.open = false; $('buildPanel').hidden = true;
   const startL = bigLifts.find(l => l.name === freeLift) || bigLifts.find(l => !l.surface) || bigLifts[0];
   if (startL) placeAtLiftTop(startL);
   dropGhost(); recStart(); mpJoin(); MP.sendNext = 0;
@@ -4114,15 +4345,17 @@ function liftStep(dt) {
   if (lift.u >= L0) unloadLift();
 }
 function placeAtLiftTop(L) {
-  // step off near the top station, facing down the fall line; of 12 spots around it, take the one inside the ski area
-  // that keeps the hut out of the chase camera's view and heads down the terrain the lift serves
-  const hut = L.t.clone().addScaledVector(L.topDir, L.surface ? 3 : 5), r = L.surface ? 11 : 19;
+  // step off near the top station, facing down the fall line. Of 32 spots around it, take one inside the ski area
+  // whose camera view and first 30 m of riding are clear of lift huts and buildings, heading down the lift's own terrain
+  const obst = [];
+  for (const l of bigLifts) { const o = l.surface ? 3 : 5, r = l.surface ? 3.5 : 6; obst.push([l.t.x + l.topDir.x * o, l.t.z + l.topDir.z * o, r], [l.b.x - l.dir.x * o, l.b.z - l.dir.z * o, r]); }
+  const blocked = (x, z) => obst.some(([ox, oz, r]) => Math.hypot(x - ox, z - oz) < r + 2.5) || bigBuildings.some(b => x > b.x0 - 4 && x < b.x1 + 4 && z > b.z0 - 4 && z < b.z1 + 4);
   let best = null;
-  for (let k = 0; k < 12; k++) {
-    const a = k / 12 * Math.PI * 2, x = L.t.x + Math.cos(a) * r, z = L.t.z + Math.sin(a) * r, th = fallHeading(x, z, 20);
-    const dx = Math.sin(th), dz = -Math.cos(th), camX = x - dx * 8, camZ = z - dz * 8; // where the chase camera will sit
-    const clear = Math.min(14, Math.hypot(camX - hut.x, camZ - hut.z)) + Math.min(10, Math.hypot(x - hut.x, z - hut.z)) * .4;
-    const sc = clear + 6 * -(dx * L.dir.x + dz * L.dir.z) - (R.boundary && !inPoly(x, z, R.boundary) ? 60 : 0) - (bigBuildings.some(b => inPoly(x, z, b.w) || inPoly(camX, camZ, b.w)) ? 40 : 0);
+  for (const r of L.surface ? [10, 16] : [17, 26]) for (let k = 0; k < 16; k++) {
+    const a = k / 16 * Math.PI * 2, x = L.t.x + Math.cos(a) * r, z = L.t.z + Math.sin(a) * r, th = fallHeading(x, z, 20);
+    const dx = Math.sin(th), dz = -Math.cos(th);
+    let pen = 0; for (const d of [-9, -5, 0, 5, 10, 15, 20, 25, 30]) if (blocked(x + dx * d, z + dz * d)) pen += d < 0 ? 14 : 8;
+    const sc = 6 * -(dx * L.dir.x + dz * L.dir.z) - pen - (R.boundary && !inPoly(x, z, R.boundary) ? 60 : 0) - r * .05;
     if (!best || sc > best.sc) best = { sc, x, z, th };
   }
   P.x = best.x; P.z = best.z; P.y = H(best.x, best.z); P.th = best.th; P.hv = 0; P.s = 3; P.state = 'ground'; P.vyPrev = 0;
@@ -4150,18 +4383,24 @@ function renderPicker() {
     const kit = KITS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'kit'; b.setAttribute('aria-pressed', k === kitKey ? 'true' : 'false');
     const sw = document.createElement('i'); const hx = c => '#' + c.toString(16).padStart(6, '0');
     sw.style.background = `linear-gradient(135deg, ${hx(kit.hoodie)} 0 50%, ${hx(kit.pants)} 50% 75%, ${hx(kit.hat)} 75%)`;
-    const locked = kit.unlock && !achDone[kit.unlock];
+    const locked = kit.unlock && !achDone[kit.unlock], vipLocked = kit.vip && !vip;
+    if (kit.vip) b.classList.add('vip-kit'); if (vipLocked) { b.classList.add('vip-locked'); b.title = 'VIP kit'; }
     b.append(sw, document.createTextNode(kit.name + (locked ? ' · locked' : '')));
     if (locked) { b.disabled = true; b.title = 'Unlock: ' + (ACH_LIST.find(a => a[0] === kit.unlock) || [, , ''])[2]; b.classList.add('locked'); }
-    b.addEventListener('click', () => { if (locked) return; kitKey = k; store.set('slpl-kit', k); rebuildRider(); renderPicker(); });
+    b.addEventListener('click', () => { if (locked) return; if (vipLocked) { needVip(); return; } kitKey = k; store.set('slpl-kit', k); rebuildRider(); renderPicker(); });
     el.append(b);
   }
+  document.querySelectorAll('[data-mstyle]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mstyle === Music.style ? 'true' : 'false'));
+  const hx6 = c => '#' + c.toString(16).padStart(6, '0');
+  document.querySelectorAll('#customCols [data-col]').forEach(inp => { inp.value = hx6(KITS.custom[inp.dataset.col]); });
+  document.querySelectorAll('[data-vip]').forEach(b => b.classList.toggle('vip-locked', !vip));
   $('grabLegend').textContent = GRABS[gear].map((g, i) => `${GRAB_KEYS[i]} ${g}`).join(' · ');
   $('frontLegend').textContent = gear === 'ski' ? 'bio' : 'rodeo';
   const tg = document.querySelector('#touch [data-k="grab"]'); if (tg) tg.textContent = GRABS[gear][0];
 }
 document.querySelectorAll('[data-ghost]').forEach(b => b.addEventListener('click', () => { ghostOn = b.dataset.ghost === '1'; store.set('slpl-ghost', ghostOn ? '1' : '0'); renderPicker(); }));
 document.querySelectorAll('[data-wx]').forEach(b => b.addEventListener('click', () => {
+  if (b.hasAttribute('data-vip') && !needVip()) return;
   if (weather === b.dataset.wx) return;
   weather = b.dataset.wx; store.set('slpl-weather', weather);
   if (!R.big) { buildWorld(R.key); resetPlayer(); updateRiderVisual(1); }
@@ -4190,12 +4429,45 @@ document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', (
   renderPicker();
 }));
 document.querySelectorAll('[data-tod]').forEach(b => b.addEventListener('click', () => {
+  if (b.hasAttribute('data-vip') && !needVip()) return;
   if (timeOfDay === b.dataset.tod) return;
   timeOfDay = b.dataset.tod; store.set('slpl-tod', timeOfDay);
   if (!R.big) { buildWorld(R.key); resetPlayer(); updateRiderVisual(1); }
   renderPicker();
 }));
 document.querySelectorAll('[data-gear]').forEach(b => b.addEventListener('click', () => { gear = b.dataset.gear; store.set('slpl-gear', gear); rebuildRider(); renderPicker(); }));
+document.querySelectorAll('[data-mstyle]').forEach(b => b.addEventListener('click', () => { if (b.hasAttribute('data-vip') && !needVip()) return; Music.setStyle(b.dataset.mstyle); renderPicker(); }));
+// custom kit colours (VIP): pick a colour and the rider updates as you drag
+let customT = 0;
+document.querySelectorAll('#customCols [data-col]').forEach(inp => {
+  inp.addEventListener('click', e => { if (!vip) { e.preventDefault(); needVip(); } });
+  inp.addEventListener('input', () => {
+    if (!vip) return;
+    KITS.custom[inp.dataset.col] = parseInt(inp.value.slice(1), 16);
+    const c = {}; for (const k of ['hoodie', 'pants', 'hat', 'gear', 'mitt']) c[k] = KITS.custom[k];
+    store.set('slpl-custom-kit', JSON.stringify(c)); kitKey = 'custom'; store.set('slpl-kit', 'custom');
+    clearTimeout(customT); customT = setTimeout(() => { rebuildRider(); renderPicker(); }, 60);
+  });
+});
+// VIP unlock
+function renderVip() {
+  $('vipState').textContent = vip ? 'Unlocked · thank you for supporting the game' : 'Locked';
+  $('vipLede').textContent = vip ? 'Everything below is switched on. Look for the gold stars in the Rider tab, the Coronet Peak card in Freeroam, C and Z while riding, and F in freeroam.' : "Support the game and unlock the extras below. Get a VIP code from the game's itch.io page, then enter it here.";
+  $('vipForm').hidden = vip; $('vipCard').classList.toggle('on', vip);
+  document.querySelectorAll('[data-vip]').forEach(b => b.classList.toggle('vip-locked', !vip));
+}
+function needVip(inGame) {
+  if (vip) return true;
+  if (inGame) { showTrick('VIP feature', 'Unlock it in the VIP tab on the menu', 'combo'); return false; }
+  showTab('vip'); setTimeout(() => $('vipCode').focus(), 60); return false;
+}
+$('vipBtn').addEventListener('click', () => {
+  const c = vipCheck($('vipCode').value);
+  if (!c) { $('vipErr').textContent = "That code doesn't look right. Check it against the one from itch.io."; return; }
+  store.set('slpl-vip', c); vip = true; $('vipErr').textContent = ''; $('vipCode').value = '';
+  renderVip(); renderPicker(); Sfx.init(); Sfx.chime(true);
+});
+$('vipCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('vipBtn').click(); });
 
 $('dropIn').addEventListener('click', () => { challenge = null; startRun(); });
 $('acceptBtn').addEventListener('click', () => acceptChallenge($('codeInput').value));
@@ -4220,6 +4492,7 @@ const LIFT_ICON = { // small line icons: a chair on a cable, or a T-bar on a cab
   tow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l20-3"/><path d="M12 3.5v13"/><path d="M7 16.5h10"/><path d="M7 16.5v3M17 16.5v3"/></svg>' };
 let pickMtn = null;
 async function showLiftPicker(mk) {
+  if (MOUNTAINS[mk].vip && !needVip()) return;
   pickMtn = mk; $('frErr').textContent = '';
   document.querySelectorAll('[data-free]').forEach(b => b.setAttribute('aria-pressed', b.dataset.free === mk ? 'true' : 'false'));
   const box = $('liftPick'), list = $('liftList'); box.hidden = false; $('lpMtn').textContent = MOUNTAINS[mk].name;
@@ -4278,6 +4551,7 @@ const ACH_LIST = [
   ['lifts_cardrona', 'Cardrona Lift Pass', 'Ride every lift at Cardrona'], ['lifts_treble', 'Treble Cone Lift Pass', 'Ride every lift at Treble Cone'], ['lifts_remarks', 'Remarkables Lift Pass', 'Ride every lift at The Remarkables'],
   ['parks_cardrona', 'Cardrona Park Rat', 'Ride through every park at Cardrona'], ['parks_treble', 'Saddle Basin Local', 'Ride Jazz Park and the Super Pipe at Treble Cone'], ['parks_remarks', 'Remarks Park Rat', 'Ride through every park at The Remarkables'],
   ['bigair', 'Big Air', "Land a 720 or bigger in Cardrona's Big Air"], ['superpipe', 'Natural Pipe', "Air out of Treble Cone's Super Pipe"],
+  ['lifts_coronet', 'Coronet Peak Lift Pass', 'Ride every lift at Coronet Peak (VIP)'], ['parks_coronet', 'Duncan\'s Dancer', 'Ride Duncan\'s Dance at Coronet Peak (VIP)'], ['runs_coronet', 'Coronet Explorer', 'Ride 10 different runs at Coronet Peak (VIP)'],
   ['runs_cardrona', 'Cardrona Explorer', 'Ride 10 different runs at Cardrona'], ['runs_treble', 'Treble Cone Explorer', 'Ride 10 different runs at Treble Cone'], ['runs_remarks', 'Remarks Explorer', 'Ride 10 different runs at The Remarkables'],
   ['black', 'Black Diamond', 'Ride an advanced run in freeroam'], ['expert', 'Double Black', 'Ride an expert or extreme run'], ['freeride', 'Off the Groomers', 'Ride a freeride line'],
   ['speed100', 'Ton Up', 'Hit 100 km/h in freeroam'], ['vert1k', 'Vert Collector', 'Ride 1,000 m of vertical in one freeroam session'], ['nonstop', 'Top to Bottom', 'Ride 500 m of vertical without bailing'],
@@ -4405,19 +4679,26 @@ function mpJoin() {
   if (!mpOpen()) return;
   if (MP.room !== R.key) mpClearPeers();
   MP.room = R.key;
-  MP.ws.send(JSON.stringify({ t: 'join', room: R.key, name: cleanTag($('tagInput').value), gear, kit: kitKey }));
+  const col = kitKey === 'custom' ? ['hoodie', 'pants', 'hat', 'gear', 'mitt'].map(k => KITS.custom[k]) : undefined;
+  MP.ws.send(JSON.stringify({ t: 'join', room: R.key, name: cleanTag($('tagInput').value), gear, kit: kitKey, vip, col }));
 }
 function mpLeave() { if (mpOpen() && MP.room) MP.ws.send(JSON.stringify({ t: 'leave' })); MP.room = null; mpClearPeers(); }
 function mpSendFrame(f) { if (!mpOpen() || !MP.room || run.time < MP.sendNext) return; MP.sendNext = run.time + 1 / 12; MP.ws.send(JSON.stringify({ t: 's', f })); }
-function nameTag(text) {
-  const tex = canvasTex(256, 64, (g, w, h) => { g.fillStyle = 'rgba(10,20,34,.75)'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2f6fa'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 40px "Big Shoulders Display", Impact, sans-serif'; g.fillText(text, w / 2, h / 2 + 2); });
+function nameTag(text, star) { // VIP riders get a gold star and a gold edge
+  const tex = canvasTex(256, 64, (g, w, h) => {
+    g.fillStyle = 'rgba(10,20,34,.75)'; g.fillRect(0, 0, w, h);
+    if (star) { g.strokeStyle = '#ffcf5a'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4); }
+    g.fillStyle = star ? '#ffcf5a' : '#f2f6fa'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 40px "Big Shoulders Display", Impact, sans-serif'; g.fillText((star ? '\u2605 ' : '') + text, w / 2, h / 2 + 2, w - 16);
+  });
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); sp.scale.set(1.6, .4, 1); sp.position.y = 2.4; sp.renderOrder = 5; return sp;
 }
 function mpMessage(m) {
   if (m.t === 'welcome') MP.id = m.id;
   else if (m.t === 'hello' && m.id !== MP.id && !MP.peers.has(m.id)) {
-    const rd = makeRider(m.gear === 'ski' ? 'ski' : 'board', KITS[m.kit] || KITS.tussock); linearize(rd.root);
-    rd.root.add(nameTag(m.name)); rd.root.visible = false; scene.add(rd.root);
+    const okCol = Array.isArray(m.col) && m.col.length === 5 && m.col.every(v => Number.isInteger(v) && v >= 0 && v <= 0xffffff);
+    const kit = m.kit === 'custom' && okCol ? { name: 'Custom', hoodie: m.col[0], pants: m.col[1], hat: m.col[2], gear: m.col[3], mitt: m.col[4] } : (m.kit !== 'custom' && KITS[m.kit]) || KITS.tussock;
+    const rd = makeRider(m.gear === 'ski' ? 'ski' : 'board', kit); linearize(rd.root);
+    rd.root.add(nameTag(m.name, m.vip === true)); rd.root.visible = false; scene.add(rd.root);
     MP.peers.set(m.id, { rd, gear: m.gear === 'ski' ? 'ski' : 'board', frames: [], name: m.name });
   } else if (m.t === 's') {
     const p = MP.peers.get(m.id); if (!p) return;
@@ -4443,12 +4724,12 @@ async function postLeaderboard(score, time) {
   const el = $('lbList'); $('lbPanel').hidden = !MP.url; if (!MP.url) return;
   el.innerHTML = '<li>Posting your score…</li>';
   try {
-    const res = await fetch(mpHttp() + '/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course: R.key, name: cleanTag($('tagInput').value), score, time }) });
+    const res = await fetch(mpHttp() + '/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course: R.key, name: cleanTag($('tagInput').value), score, time, vip }) });
     const d = await res.json();
     if (!res.ok) throw new Error(d.error || 'server error');
     $('lbTitle').textContent = `${R.name} leaderboard · you're #${d.rank}`;
     el.innerHTML = '';
-    d.top.forEach((e, i) => { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = `${i + 1}. ${e.name}`; const b = document.createElement('span'); b.textContent = `${fmt(e.score)} · ${fmtTime(e.time)}`; li.append(a, b); el.append(li); });
+    d.top.forEach((e, i) => { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = `${i + 1}. ${e.vip ? '\u2605 ' : ''}${e.name}`; if (e.vip) a.style.color = '#ffcf5a'; const b = document.createElement('span'); b.textContent = `${fmt(e.score)} · ${fmtTime(e.time)}`; li.append(a, b); el.append(li); });
   } catch (e) { el.innerHTML = ''; const li = document.createElement('li'); li.textContent = `Leaderboard unavailable: ${e.message}`; el.append(li); }
 }
 
@@ -4558,7 +4839,8 @@ let lastT = performance.now();
 let fpsOn = false, fpsAcc = 0, fpsN = 0, fpsWorst = 0;
 function frame(now) {
   const rawDt = (now - lastT) / 1000;
-  const dt = clamp(rawDt, 0, .05); lastT = now; // never negative, even if the clock steps back
+  const dt = clamp(rawDt, 0, .05) * (slowmo && mode === 'play' ? .35 : 1); lastT = now; // never negative, even if the clock steps back
+  if (slowmo && mode === 'play') run.slowmo = true;
   if (fpsOn) { fpsAcc += rawDt; fpsN++; fpsWorst = Math.max(fpsWorst, rawDt); if (fpsAcc > .5) { $('fps').textContent = `${Math.round(fpsN / fpsAcc)} fps · worst ${Math.round(fpsWorst * 1000)} ms · ${renderer.info.render.triangles.toLocaleString()} tris · ${qualityKey}${FX() && !post ? ' (no post-fx)' : ''}`; fpsAcc = 0; fpsN = 0; fpsWorst = 0; } }
   if (mode === 'play') { readInput(); step(dt); updateGhost(dt); }
   else if (mode === 'lift') readInput();
@@ -4569,22 +4851,25 @@ function frame(now) {
   for (const c of chairs) { c.u += c.dir * 4.5 * dt; chairPos(c); }
   if (nightLights.length) {
     const ref = mode === 'menu' ? -150 : P.z - 25;
-    const near = nightPoles.slice().sort((a, b) => Math.abs(a.z - ref) - Math.abs(b.z - ref)).slice(0, nightLights.length);
+    const d2 = a => (a.x - P.x) * (a.x - P.x) + (a.z - P.z) * (a.z - P.z);
+    const near = nightPoles.slice().sort(R.big ? (a, b) => d2(a) - d2(b) : (a, b) => Math.abs(a.z - ref) - Math.abs(b.z - ref)).slice(0, nightLights.length);
     nightLights.forEach((l, i) => near[i] ? l.position.copy(near[i]) : l.position.set(0, -9999, 0));
   }
   if (flakes) {
     flakes.position.copy(camera.position);
     const p = flakes.geometry.attributes.position.array;
-    for (let i = 0; i < p.length; i += 3) { p[i + 1] -= 1.3 * dt; p[i] += Math.sin(now * .0005 + i) * .2 * dt; if (p[i + 1] < -20) p[i + 1] += 40; }
+    const fall = R.storm ? 3.4 : 1.3, gust = R.storm ? 7 + Math.sin(now * .0007) * 3 : 0;
+    for (let i = 0; i < p.length; i += 3) { p[i + 1] -= fall * dt; p[i] += (Math.sin(now * .0005 + i) * .2 + gust) * dt; if (p[i + 1] < -20) p[i + 1] += 40; if (p[i] > 35) p[i] -= 70; }
     flakes.geometry.attributes.position.needsUpdate = true;
   }
   if (mode !== 'lift' && !(mode === 'paused' && pausedFrom === 'lift') && mode !== 'map' && mode !== 'loading' && mode !== 'replay') updateRiderVisual(dt);
-  if (mode !== 'replay') updateCamera(dt);
+  if (mode === 'photo') photoStep(rawDt > 0 ? Math.min(rawDt, .05) : 0);
+  else if (mode !== 'replay') updateCamera(dt);
   updateSpray(dt);
   if (mode === 'play') {
     updateHUD(dt);
-    const surf = R.big && P.state === 'ground' && groomedAt(P.x, P.z) < .5 ? (R.snowing ? 'powder' : 'offpiste') : 'groomed';
-    Sfx.update(P.state === 'rail' ? P.rail.sp : P.s, P.state === 'air', P.state === 'ground' ? Math.abs(P.edge) * clamp(P.s / 12, 0, 1) + P.skid * .6 : 0, P.state === 'rail', surf, false, P.state === 'air' ? P.w.length() : 0);
+    const surf = R.big && P.state === 'ground' && groomedAt(P.x, P.z) < .5 ? (R.snowing ? 'powder' : 'offpiste') : 'groomed', surfW = R.powder && P.state === 'ground' ? 'powder' : surf;
+    Sfx.update(P.state === 'rail' ? P.rail.sp : P.s, P.state === 'air', P.state === 'ground' ? Math.abs(P.edge) * clamp(P.s / 12, 0, 1) + P.skid * .6 : 0, P.state === 'rail', surfW, false, P.state === 'air' ? P.w.length() : 0);
   } else if (Sfx.ctx) Sfx.update(0, false, 0, false, 'groomed', mode === 'lift');
   const fp = mode === 'menu' ? new THREE.Vector3(0, H(0, -150), -150) : rider.root.position;
   const sd = new THREE.Vector3(...R.sunDir).normalize();
@@ -4594,6 +4879,157 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+/* ----- VIP slow-mo: the world runs at about a third of normal speed; laps ridden with it aren't ranked ----- */
+let slowmo = false;
+function setSlowmo(on) { slowmo = on; $('slowPill').hidden = !on; if (on && run) run.slowmo = true; }
+
+/* ----- VIP photo mode: time stops, the camera floats free around the rider, and you can save the shot ----- */
+const PH_FILTERS = { none: '', warm: 'sepia(.22) saturate(1.18) contrast(1.04)', cool: 'hue-rotate(-10deg) saturate(.9) brightness(1.04)', mono: 'grayscale(1) contrast(1.18)', film: 'contrast(1.1) saturate(.82) sepia(.16) brightness(1.02)' };
+const photo = { prev: 'play', yaw: 0, pitch: .25, dist: 6, target: new THREE.Vector3(), filter: 'none', baseFov: 62, drag: null };
+function enterPhoto() {
+  photo.prev = mode; mode = 'photo'; keys.clear();
+  const rp = rider.root.position; photo.target.set(rp.x, rp.y + 1, rp.z);
+  const d = camera.position.clone().sub(photo.target); photo.dist = clamp(d.length(), 2, 40);
+  photo.yaw = Math.atan2(d.x, d.z); photo.pitch = Math.asin(clamp(d.y / (d.length() || 1), -.2, 1.4));
+  photo.baseFov = camera.fov; $('phFov').value = String(Math.round(camera.fov));
+  $('hud').hidden = true; $('touch').hidden = true; $('photoBar').hidden = false;
+  setPhotoFilter(photo.filter);
+}
+function exitPhoto() {
+  mode = photo.prev === 'photo' ? 'play' : photo.prev; keys.clear();
+  camera.fov = photo.baseFov; camera.updateProjectionMatrix(); canvas.style.filter = '';
+  $('photoBar').hidden = true; $('hud').hidden = false; $('touch').hidden = !isTouch;
+  cam.pos.copy(camera.position); cam.vel.set(0, 0, 0); // the chase camera eases back from wherever the shot was
+  canvas.focus({ preventScroll: true });
+}
+function photoStep(dt) {
+  const k = c => keys.has(c), sp = 8 * dt * (photo.dist / 6 + .5);
+  const fx = -Math.sin(photo.yaw), fz = -Math.cos(photo.yaw), rx = Math.cos(photo.yaw), rz = -Math.sin(photo.yaw);
+  const mv = (a, b) => { photo.target.x += a * sp; photo.target.z += b * sp; };
+  if (k('KeyW')) mv(fx, fz); if (k('KeyS')) mv(-fx, -fz); if (k('KeyD')) mv(rx, rz); if (k('KeyA')) mv(-rx, -rz);
+  if (k('KeyE')) photo.target.y += sp; if (k('KeyQ')) photo.target.y -= sp;
+  const cp = Math.cos(photo.pitch);
+  camera.position.set(photo.target.x + Math.sin(photo.yaw) * cp * photo.dist, photo.target.y + Math.sin(photo.pitch) * photo.dist, photo.target.z + Math.cos(photo.yaw) * cp * photo.dist);
+  const gy = H(camera.position.x, camera.position.z) + .4; if (camera.position.y < gy) camera.position.y = gy;
+  camera.lookAt(photo.target);
+}
+canvas.addEventListener('pointerdown', e => { if (mode !== 'photo') return; photo.drag = { x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+canvas.addEventListener('pointermove', e => {
+  if (mode !== 'photo' || !photo.drag) return;
+  photo.yaw -= (e.clientX - photo.drag.x) * .006; photo.pitch = clamp(photo.pitch + (e.clientY - photo.drag.y) * .005, -.2, 1.45);
+  photo.drag = { x: e.clientX, y: e.clientY };
+});
+const endPhotoDrag = () => { photo.drag = null; };
+canvas.addEventListener('pointerup', endPhotoDrag); canvas.addEventListener('pointercancel', endPhotoDrag);
+canvas.addEventListener('wheel', e => { if (mode !== 'photo') return; e.preventDefault(); photo.dist = clamp(photo.dist * (e.deltaY > 0 ? 1.1 : 1 / 1.1), 1.2, 60); }, { passive: false });
+function setPhotoFilter(f) {
+  photo.filter = f; canvas.style.filter = PH_FILTERS[f] || '';
+  document.querySelectorAll('[data-ph]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ph === f ? 'true' : 'false'));
+}
+document.querySelectorAll('[data-ph]').forEach(b => b.addEventListener('click', () => setPhotoFilter(b.dataset.ph)));
+$('phFov').addEventListener('input', e => { camera.fov = +e.target.value; camera.updateProjectionMatrix(); });
+$('phExit').addEventListener('click', exitPhoto);
+$('phSave').addEventListener('click', () => {
+  renderScene(performance.now(), 0); // draw a fresh frame so the canvas holds it, then bake the filter into the PNG
+  const src = renderer.domElement, out = document.createElement('canvas'); out.width = src.width; out.height = src.height;
+  const g = out.getContext('2d'); g.filter = PH_FILTERS[photo.filter] || 'none'; g.drawImage(src, 0, 0);
+  out.toBlob(b => {
+    if (!b) return;
+    const a = document.createElement('a'), d = new Date(), pad = n => String(n).padStart(2, '0');
+    a.href = URL.createObjectURL(b); a.download = `park-laps-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.png`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }, 'image/png');
+});
+
+/* ----- VIP park builder (freeroam): drop kickers, rails and pipes ahead of you, down the fall line.
+   Your park is saved per mountain and can be shared as a PB1- code. ----- */
+const BUILD_ITEMS = [
+  { id: 'kS', name: 'Kicker S' }, { id: 'kM', name: 'Kicker M' }, { id: 'kL', name: 'Kicker L' }, { id: 'kXL', name: 'Kicker XL' },
+  { id: 'box', name: 'Box' }, { id: 'rail', name: 'Rail' }, { id: 'down', name: 'Down rail' }, { id: 'pipe', name: 'Halfpipe' },
+];
+const BUILD_MAX = 60, builder = { open: false, items: [] }; // items: { t, x, z, a, objs, kicks, rails }
+function toggleBuilder() {
+  builder.open = !builder.open; $('buildPanel').hidden = !builder.open;
+  if (builder.open && !$('buildItems').childElementCount) BUILD_ITEMS.forEach((it, i) => {
+    const b = document.createElement('button'); b.type = 'button'; const kb = document.createElement('kbd'); kb.textContent = i + 1;
+    b.append(kb, document.createTextNode(it.name)); b.addEventListener('click', () => { placeBuilt(i); canvas.focus({ preventScroll: true }); }); $('buildItems').append(b);
+  });
+  $('bMsg').textContent = builder.open ? 'Press 1–8 to place · Backspace to undo · F to close' : '';
+  canvas.focus({ preventScroll: true });
+}
+function buildFeature(t, x, z, a) { // adds the piece's features to the world's lists; a rail also gets its on-ramp
+  if (t[0] === 'k') { const f = { ...Kk(0, 0, t.slice(1)), sx: x, sz: z, a }; f.len = f.Lr + f.T + f.Ll; prepFeature(f); kicks.push(f); return { kicks: [f], rails: [] }; }
+  if (t === 'pipe') {
+    const r = 4.2, fw = 14, f = prepFeature({ t: 'kick', style: 'pipe', name: 'Your Halfpipe', sx: x, sz: z, a, flatW: fw, r, w: fw + 2 * r, taper: 1.2, H: r, len: 110, lat: 0 });
+    f.fall = (baseH(f.sx, f.sz) - baseH(f.sx + f.fx * f.len, f.sz + f.fz * f.len)) / f.len; kicks.push(f); pipes.push(f);
+    return { kicks: [f], rails: [] };
+  }
+  const nk = kicks.length; makeRailData({ t: 'rail', sx: x, sz: z, a, kind: t, len: t === 'box' ? 10 : t === 'rail' ? 12 : 11 });
+  return { kicks: kicks.slice(nk), rails: [rails[rails.length - 1]] };
+}
+function addBuilt(t, x, z, a) {
+  const n0 = worldGroup.children.length, f = buildFeature(t, x, z, a);
+  for (const k of f.kicks) addKickerMesh(k);
+  for (const r of f.rails) addRailMesh(r);
+  const objs = worldGroup.children.slice(n0); linearize(worldGroup);
+  if (FX()) for (const o of objs) applyEnv(o, false);
+  builder.items.push({ t, x, z, a, objs, ...f });
+}
+function removeBuiltItem(it) {
+  for (const o of it.objs) { worldGroup.remove(o); if (o.geometry && o.geometry !== railKit.cyl && o.geometry !== railKit.legG) o.geometry.dispose(); }
+  kicks = kicks.filter(k => !it.kicks.includes(k)); pipes = pipes.filter(k => !it.kicks.includes(k)); rails = rails.filter(r => !it.rails.includes(r));
+}
+function placeBuilt(i) {
+  const it = BUILD_ITEMS[i]; if (!it || !freeroam) return;
+  if (builder.items.length >= BUILD_MAX) { $('bMsg').textContent = `That's the limit of ${BUILD_MAX} pieces. Undo or clear some first.`; return; }
+  const spot = freeSpot(it.id);
+  if (!spot) { $('bMsg').textContent = 'No clear spot ahead. Turn, move or undo a piece.'; return; }
+  addBuilt(it.id, spot.x, spot.z, spot.a); saveBuilt(); $('bMsg').textContent = `Placed: ${it.name}`;
+}
+function freeSpot(t) { // the first spot from 22 m ahead whose footprint doesn't overlap a piece you've already built
+  const ks = KS[t.slice(1)], len = t[0] === 'k' ? ks.Lr + ks.T + ks.Ll : t === 'pipe' ? 110 : 20, w = t[0] === 'k' ? ks.w + 3 : t === 'pipe' ? 24 : 4;
+  for (let d = 22; d < 260; d += 8) {
+    const x = P.x + Math.sin(P.th) * d, z = P.z - Math.cos(P.th) * d, a = fallHeading(x, z, 10);
+    if (!inBig(x, z, 60)) return null;
+    const back = t[0] === 'k' || t === 'pipe' ? 0 : 8, box = prepFeature({ sx: x - Math.sin(a) * back, sz: z + Math.cos(a) * back, a, w, len: len + back });
+    const hit = builder.items.some(it => [...it.kicks, ...it.rails].some(f => box.bx0 < f.bx1 + 3 && box.bx1 > f.bx0 - 3 && box.bz0 < f.bz1 + 3 && box.bz1 > f.bz0 - 3));
+    if (!hit) return { x, z, a };
+  }
+  return null;
+}
+function undoBuilt() { const it = builder.items.pop(); if (!it) return; removeBuiltItem(it); saveBuilt(); $('bMsg').textContent = 'Removed the last piece.'; }
+function clearBuilt(quiet) { while (builder.items.length) removeBuiltItem(builder.items.pop()); if (!quiet) { saveBuilt(); $('bMsg').textContent = 'Cleared your park.'; } }
+function saveBuilt() { store.set('slpl-park-' + freeMtn, JSON.stringify(builder.items.map(it => [it.t, +it.x.toFixed(1), +it.z.toFixed(1), +it.a.toFixed(3)]))); }
+function loadBuiltList(list) { clearBuilt(true); for (const [t, x, z, a] of list.slice(0, BUILD_MAX)) if (BUILD_ITEMS.some(b => b.id === t) && inBig(x, z, 40)) addBuilt(t, x, z, a); }
+function parkCode() {
+  const json = JSON.stringify({ m: freeMtn, i: builder.items.map(it => [it.t, +it.x.toFixed(1), +it.z.toFixed(1), +it.a.toFixed(3)]) });
+  return 'PB1-' + btoa(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function readParkCode(code) {
+  const c = String(code || '').trim(); if (!c.startsWith('PB1-')) return null;
+  try {
+    let b = c.slice(4).replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+    const d = JSON.parse(atob(b));
+    if (!MOUNTAINS[d.m] || !Array.isArray(d.i) || d.i.length > BUILD_MAX) return null;
+    const ok = d.i.every(r => Array.isArray(r) && r.length === 4 && BUILD_ITEMS.some(it => it.id === r[0]) && r.slice(1).every(v => typeof v === 'number' && isFinite(v)));
+    return ok ? d : null;
+  } catch (e) { return null; }
+}
+$('bUndo').addEventListener('click', () => { undoBuilt(); canvas.focus({ preventScroll: true }); });
+$('bClear').addEventListener('click', () => { clearBuilt(); canvas.focus({ preventScroll: true }); });
+$('bCopy').addEventListener('click', async () => {
+  const c = parkCode();
+  try { await navigator.clipboard.writeText(c); $('bMsg').textContent = 'Park code copied. Send it to a mate.'; }
+  catch (e) { $('bCode').value = c; $('bCode').select(); $('bMsg').textContent = 'Copy the code from the box.'; }
+});
+$('bLoad').addEventListener('click', () => {
+  const d = readParkCode($('bCode').value);
+  if (!d) { $('bMsg').textContent = "That isn't a park code."; return; }
+  if (d.m !== freeMtn) { $('bMsg').textContent = `That park is for ${MOUNTAINS[d.m].name}. Load it there.`; return; }
+  loadBuiltList(d.i); saveBuilt(); $('bCode').value = ''; $('bMsg').textContent = `Loaded ${builder.items.length} pieces.`; canvas.focus({ preventScroll: true });
+});
+$('bCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('bLoad').click(); });
+
 function boot() {
   $('mpUrl').value = MP.url;
   resize();
@@ -4601,7 +5037,7 @@ function boot() {
   if (store.get('slpl-mute') === '1') { Sfx.on = false; $('muteBtn').textContent = 'Sound: off'; }
   $('musicBtn').textContent = 'Music: ' + (Music.on ? 'on' : 'off');
   document.querySelectorAll('[data-music]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.music === '1') === Music.on ? 'true' : 'false'));
-  buildWorld('cardrona'); resetPlayer(); newRun(); renderCards(); renderPicker();
+  buildWorld('cardrona'); resetPlayer(); newRun(); renderCards(); renderPicker(); renderVip();
   requestAnimationFrame(frame);
   initNet();
 }

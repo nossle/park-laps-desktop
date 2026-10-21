@@ -27,7 +27,7 @@ if (!postFiles.length) throw new Error('POST_FILES not found in src/game.html; u
 const dataDir = path.join(root, 'src', 'data');
 const read = f => { const p = path.join(dataDir, f); if (!fs.existsSync(p)) throw new Error('Missing src/data/' + f); return fs.readFileSync(p, 'utf8'); };
 let embeds = '';
-for (const mk of ['cardrona', 'treble', 'remarks']) {
+for (const mk of ['cardrona', 'treble', 'remarks', 'coronet']) {
   const csv = read(mk + '_real.csv'), layout = read(mk + '_layout.json');
   if (!/^Latitude,Longitude,Elevation_m,Normalized_Height/.test(csv)) throw new Error(mk + '_real.csv has an unexpected header');
   JSON.parse(layout);
