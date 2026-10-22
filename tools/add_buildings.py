@@ -1,4 +1,4 @@
-# Adds real buildings, car parks and named points of interest to a freeroam layout JSON.
+# Adds real buildings, car parks, named points of interest and each run's grooming to a freeroam layout JSON.
 # Source: an OpenStreetMap API map download (api.openstreetmap.org/api/0.6/map.json?bbox=...), ODbL.
 # usage: add_buildings.py <map.json> <layout.json> <resort name>
 import sys, json, math
@@ -63,8 +63,49 @@ for w in ways:
 signs = [{'name': p['name'], 'kind': p['kind'], 'pt': [round(p['p'][0], 7), round(p['p'][1], 7)]}
          for p in pois if p['name'] and not p.get('used')]
 layout['buildings'], layout['lots'], layout['signs'] = buildings, lots, signs
+
+# how each run is looked after, from the piste's own grooming tag (classic = groomed, mogul, backcountry = left natural);
+# runs are matched to their OpenStreetMap way by name and by where they start and end
+pistes = []
+for w in ways:
+    t = w.get('tags', {})
+    if t.get('piste:type') != 'downhill' or not t.get('piste:grooming'): continue
+    pts = [(nodes[i]['lat'], nodes[i]['lon']) for i in w['nodes'] if i in nodes]
+    if len(pts) > 1: pistes.append((t.get('name', ''), xy(pts[0]), xy(pts[-1]), t['piste:grooming']))
+
+# everything else on the hill from the map: fences, backcountry gates, roads, power lines, lakes, boulders, snow guns
+def geo(w): return [[round(nodes[i]['lat'], 7), round(nodes[i]['lon'], 7)] for i in w['nodes'] if i in nodes]
+ROAD_W = {'tertiary': 7, 'unclassified': 6.5, 'residential': 6, 'service': 4.5}
+fences, roads, power, water = [], [], [], []
+for w in ways:
+    t = w.get('tags', {}); g = geo(w)
+    if len(g) < 2: continue
+    if t.get('barrier') == 'fence': fences.append({'name': t.get('name', ''), 'pts': g})
+    elif t.get('highway') in ROAD_W: roads.append({'name': t.get('name', ''), 'w': ROAD_W[t['highway']], 'pts': g})
+    elif t.get('power') in ('line', 'minor_line'): power.append({'pts': g})
+    elif (t.get('natural') == 'water' or t.get('water') in ('pond', 'lake', 'reservoir', 'basin')) and len(g) > 3 and g[0] == g[-1]:
+        water.append({'name': t.get('name', ''), 'pts': g[:-1]})
+pt = lambda n: [round(n['lat'], 7), round(n['lon'], 7)]
+gates = [{'name': n['tags'].get('name', ''), 'pt': pt(n)} for n in nodes.values() if n.get('tags', {}).get('barrier') == 'gate']
+poles = [pt(n) for n in nodes.values() if n.get('tags', {}).get('power') == 'pole']
+rocks = [pt(n) for n in nodes.values() if n.get('tags', {}).get('natural') == 'rock']
+guns = [pt(n) for n in nodes.values() if n.get('tags', {}).get('man_made') == 'snow_cannon']
+layout['features'] = {'fences': fences, 'gates': gates, 'roads': roads, 'power': power, 'poles': poles, 'water': water, 'rocks': rocks, 'snowguns': guns}
+print(resort, 'features', {k: len(v) for k, v in layout['features'].items()})
+
+tagged = 0
+for r in layout['runs']:
+    r.pop('groom', None)
+    a, b = xy(r['pts'][0]), xy(r['pts'][-1]); best = None
+    for name, p, q, g in pistes:
+        if r['name'] and name and name != r['name']: continue
+        d = min(math.dist(a, p) + math.dist(b, q), math.dist(a, q) + math.dist(b, p))
+        if d < 40 and (best is None or d < best[0]): best = (d, g)
+    if best: r['groom'] = best[1]; tagged += 1
 att = layout['attribution'].replace(' buildings, car parks ©', ' ©')  # (undo an earlier wording)
 if 'buildings' not in att: att = att.replace(' © OpenStreetMap', ', buildings and car parks © OpenStreetMap', 1)
+att = att.replace(', buildings and car parks ©', ', buildings, car parks, fences, roads and lakes ©')
 layout['attribution'] = att
 json.dump(layout, open(path, 'w'), separators=(',', ':'))
 print(resort, 'buildings', [(b['name'] or b['kind'], b['kind'], b['h']) for b in buildings], 'lots', len(lots), 'signs', [s['name'] for s in signs])
+print(resort, 'runs with a grooming tag', tagged, 'of', len(layout['runs']))
