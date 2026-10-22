@@ -1903,11 +1903,47 @@ function hitBuildings() { // solid walls: slide along them, or bail if you hit o
     return;
   }
 }
+/* ----- barriers: the boundary rope line, safety nets and farm fences are solid. Each drawn span is a segment in a
+   50 m grid; a move that crosses one is stopped on the side it came from (gate openings have no span, so they stay open) ----- */
+let barGrid = new Map(), barPrev = null, barMsgT = 0;
+const BAR_CELL = 50;
+function addBarrier(a, b, h, kind) {
+  const seg = { ax: a.x, az: a.z, bx: b.x, bz: b.z, ay: a.y, by: b.y, h, kind };
+  const i0 = Math.floor(Math.min(a.x, b.x) / BAR_CELL), i1 = Math.floor(Math.max(a.x, b.x) / BAR_CELL), j0 = Math.floor(Math.min(a.z, b.z) / BAR_CELL), j1 = Math.floor(Math.max(a.z, b.z) / BAR_CELL);
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * 100003 + j; let l = barGrid.get(k); if (!l) barGrid.set(k, l = []); l.push(seg); }
+}
+function hitBarriers() {
+  const p0 = barPrev; barPrev = { x: P.x, z: P.z };
+  if (!p0 || !barGrid.size || P.state === 'rail') return;
+  const mx = P.x - p0.x, mz = P.z - p0.z; if (mx * mx + mz * mz > 64 || (!mx && !mz)) return; // a respawn or lift unload, not a move
+  const seen = new Set();
+  const i0 = Math.floor(Math.min(p0.x, P.x) / BAR_CELL), i1 = Math.floor(Math.max(p0.x, P.x) / BAR_CELL), j0 = Math.floor(Math.min(p0.z, P.z) / BAR_CELL), j1 = Math.floor(Math.max(p0.z, P.z) / BAR_CELL);
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const s of barGrid.get(i * 100003 + j) || []) {
+    if (seen.has(s)) continue; seen.add(s);
+    const ex = s.bx - s.ax, ez = s.bz - s.az, den = mx * ez - mz * ex; if (Math.abs(den) < 1e-9) continue;
+    const t = ((s.ax - p0.x) * ez - (s.az - p0.z) * ex) / den, u = ((s.ax - p0.x) * mz - (s.az - p0.z) * mx) / den;
+    if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+    const top = s.ay + (s.by - s.ay) * u + s.h + .3; if (P.y > top) continue; // cleared it in the air
+    // stop on the side we came from, then slide along it (or bail into it, hitting it square and fast)
+    const L = Math.hypot(ex, ez); let nx = -ez / L, nz = ex / L; if ((p0.x - s.ax) * nx + (p0.z - s.az) * nz < 0) { nx = -nx; nz = -nz; }
+    P.x = p0.x + mx * t + nx * .45; P.z = p0.z + mz * t + nz * .45; barPrev = { x: P.x, z: P.z };
+    if (P.state === 'air') { const vn = P.vx * nx + P.vz * nz; if (vn < 0) { P.vx -= 1.4 * vn * nx; P.vz -= 1.4 * vn * nz; } }
+    else if (P.state === 'ground') {
+      const hx = Math.sin(P.th), hz = -Math.cos(P.th), into = -(hx * nx + hz * nz);
+      if (into > .75 && P.s > 14) { doBail(); P.s *= .2; }
+      else { const tx = -nz, tz = nx, sg = hx * tx + hz * tz >= 0 ? 1 : -1; P.th = Math.atan2(tx * sg, -tz * sg); P.s *= 1 - .55 * Math.max(0, into); }
+    } else P.s *= .3;
+    if (s.kind === 'rope' && run.time > barMsgT) { barMsgT = run.time + 4; showTrick('Ski area boundary', 'Use a backcountry gate to leave', 'combo'); }
+    if (typeof Sfx.burst === 'function') Sfx.burst(.25, 400);
+    return;
+  }
+}
 /* ----- the rest of the hill from the map: boundary rope lines and the real backcountry gates, fences, access roads,
    power lines, frozen lakes and tarns, boulders and snow guns; plus the safety gear every field has, where it would be:
    padding on lift towers that stand on runs, and trail-marker poles along the groomers ----- */
 let bigTowers = [];
 function addBigFeatures() {
+  barGrid = new Map(); barPrev = null;
   const F = LAYOUT.features || {}, W2 = p => ll2w(p[0], p[1]), ok = (x, z) => inBig(x, z, 25);
   const o = new THREE.Object3D(), col = new THREE.Color(), rr = rng(53);
   const M = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, ...extra });
@@ -1937,13 +1973,19 @@ function addBigFeatures() {
   // ski-area boundary: a rope line on bamboo poles, with the real backcountry gates in it
   const gates = (F.gates || []).map(g => ({ name: g.name, w: W2(g.pt) })).filter(g => ok(g.w[0], g.w[1]));
   if (R.boundary) {
-    const pts = along([...R.boundary, R.boundary[0]], 14).filter(p => ok(p.x, p.z) && !gates.some(g => Math.hypot(g.w[0] - p.x, g.w[1] - p.z) < 6));
+    // where a marked run or a lift actually crosses the boundary, the rope has an opening, as on the real hill
+    const inB = p => inPoly(p[0], p[1], R.boundary), crosses = w => w.some(inB) && w.some(p => !inB(p));
+    const crossing = [...R.runs.filter(r => crosses(r.w)).map(r => ({ w: r.w, half: 22 })), ...R.liftDefs.filter(l => crosses(l.w)).map(l => ({ w: l.w, half: 14 }))];
+    const segD = (x, z, a, b) => { const vx = b[0] - a[0], vz = b[1] - a[1], t = clamp(((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz || 1), 0, 1); return Math.hypot(x - a[0] - vx * t, z - a[1] - vz * t); };
+    const opening = (x, z) => crossing.some(c => c.w.some((p, i) => i && segD(x, z, c.w[i - 1], p) < c.half));
+    const pts = along([...R.boundary, R.boundary[0]], 14).filter(p => ok(p.x, p.z) && !opening(p.x, p.z) && !gates.some(g => Math.hypot(g.w[0] - p.x, g.w[1] - p.z) < 6));
     pts.forEach(p => { p.y = baseH(p.x, p.z); });
     inst(bambooG, bambooM, pts, (p, ob) => ob.position.set(p.x, p.y - .05, p.z));
     inst(new THREE.BoxGeometry(.2, .13, .01).translate(.1, 1.42, 0), M(0xff6b2c), pts, (p, ob) => { ob.position.set(p.x, p.y - .05, p.z); ob.rotation.y = rr() * TAU; });
     const segs = [];
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i], b = pts[i + 1]; if (Math.hypot(b.x - a.x, b.z - a.z) > 16) continue;
+      addBarrier(a, b, 1.2, 'rope');
       sagSpan(segs, { x: a.x, y: a.y + 1.15, z: a.z }, { x: b.x, y: b.y + 1.15, z: b.z }, .22, 3);
     }
     lines(segs, 0xff6b2c);
@@ -1983,6 +2025,7 @@ function addBigFeatures() {
     for (let i = 0; i < ps.length - 1; i++) {
       const a = ps[i], b = ps[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z); if (L > 6) continue;
       if (gates.some(g => Math.hypot(g.w[0] - (a.x + b.x) / 2, g.w[1] - (a.z + b.z) / 2) < 2.2)) continue; // the opening at a gate
+      addBarrier(a, b, safety ? 1.2 : 1.1, safety ? 'net' : 'fence');
       if (safety) {
         const u0 = i * 3 / 1.2, u1 = u0 + L / 1.2;
         netPos.push(a.x, a.y, a.z, b.x, b.y, b.z, b.x, b.y + 1.2, b.z, a.x, a.y, a.z, b.x, b.y + 1.2, b.z, a.x, a.y + 1.2, a.z);
@@ -4045,6 +4088,7 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vecto
 const yawQ = (a, out = new THREE.Quaternion()) => out.setFromAxisAngle(UP, a);
 
 function resetPlayer() {
+  barPrev = null; // no barrier check across a respawn
   Object.assign(P, {
     x: 0, z: -2, y: 0, vx: 0, vy: 0, vz: 0, s: 6, th: 0, hv: 0, edge: 0, lean: 0, state: 'ground', sw: false,
     q: new THREE.Quaternion(), w: new THREE.Vector3(), crouch: 0, charge: 0, windup: 0, air: null, rail: null, butter: null,
@@ -4145,7 +4189,7 @@ function groundStep(dt, released) {
   const nx = P.x + dx * P.s * dt, nz = P.z + dz * P.s * dt;
   const hN = H(nx, nz), yBall = P.y + vyT * dt - .5 * G * dt * dt;
   P.x = nx; P.z = nz;
-  if (R.big) { keepInBounds(); hitBuildings(); }
+  if (R.big) { keepInBounds(); hitBuildings(); hitBarriers(); }
   else if (Math.abs(P.x) > W / 2 + 18) P.x = Math.sign(P.x) * (W / 2 + 18);
   if (released && !P.finished) {
     takeoff(Math.max(P.s * slpB, 0) + POP_V + POP_CHARGE_V * P.charge, Math.max(P.y, hN)); P.air.popped = true; Sfx.pop(P.charge); return;
@@ -4245,7 +4289,7 @@ function airStep(dt, released) {
   const hs = Math.hypot(P.vx, P.vz), f = 1 - .0016 * hs * dt;
   P.vx *= f; P.vz *= f;
   P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt;
-  if (R.big) { keepInBounds(); hitBuildings(); }
+  if (R.big) { keepInBounds(); hitBuildings(); hitBarriers(); }
   else if (Math.abs(P.x) > W / 2 + 18) { P.x = Math.sign(P.x) * (W / 2 + 18); P.vx = 0; }
   P.pitch = lerp(P.pitch, 0, damp(3, dt));
   // last-moment landing magnet for small misses, only when the rider has let go
@@ -4300,7 +4344,7 @@ function bailStep(dt) {
   P.s = Math.max(0, P.s - (t < .6 ? 5 : 9) * dt);
   const dx = Math.sin(P.th), dz = -Math.cos(P.th);
   P.x += dx * P.s * dt; P.z += dz * P.s * dt;
-  if (R.big) { const ox = P.x, oz = P.z; hitBuildings(); if (ox !== P.x || oz !== P.z) P.s *= .3; }
+  if (R.big) { const ox = P.x, oz = P.z; hitBuildings(); hitBarriers(); if (ox !== P.x || oz !== P.z) P.s *= .3; }
   P.y = H(P.x, P.z);
   // bounces: the body is thrown up off the snow and lands again, a little lower each time
   P.bounceV -= G * dt; P.bounce += P.bounceV * dt;
