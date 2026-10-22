@@ -10,7 +10,8 @@
     "start": "npm run prepare-web && electron .",
     "dist:mac": "npm run prepare-web && electron-builder --mac",
     "dist:win": "npm run prepare-web && electron-builder --win",
-    "dist": "npm run prepare-web && electron-builder --mac --win"
+    "dist": "npm run prepare-web && electron-builder --mac --win",
+    "test": "node scripts/build-web.js && electron tests/smoke.js"
   },
   "build": {
     "appId": "nz.parklaps.game",
