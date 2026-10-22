@@ -441,6 +441,49 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
 .custom-cols label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mist)}
 .custom-cols input[type=color]{width:32px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.menu-inner,.pane,.res-inner,.pause-card,#achToast,.load-bar i{animation:none}.card,.mtn,.btn{transition:none}}
+
+/* settings screen, UI scale and HUD opacity */
+.menu-inner,.pause-card,.res-inner,.map-inner,.set-inner,#touch,#replayBar,#photoBar{zoom:var(--ui,1)}
+#hud{zoom:var(--ui,1);opacity:var(--hud-o,1)}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+#settings{z-index:24;background:rgba(7,14,25,.93);display:grid;place-items:start center}
+#settings[hidden]{display:none}
+.set-inner{width:min(860px,100%);display:grid;gap:16px}
+.set-head{justify-content:space-between;flex-wrap:nowrap}
+.set-pane{display:grid;gap:10px}
+.set-group{display:grid;gap:2px;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r,10px);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
+.set-group h3{font-family:var(--display);font-weight:900;font-size:22px;text-transform:uppercase;letter-spacing:.03em;margin:0 0 4px;color:var(--ticket)}
+.set-row{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:6px 16px;align-items:center;padding:8px 0;border-top:1px solid rgba(214,230,250,.07)}
+.set-row:first-of-type{border-top:0}
+.set-lbl{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+.set-ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-width:0}
+.set-ctl .fine{flex-basis:100%}
+.set-val{min-width:54px;text-align:right;font-weight:700;font-size:14px}
+.set-rng{flex:1;min-width:160px;max-width:380px;-webkit-appearance:none;appearance:none;height:26px;background:transparent;cursor:pointer}
+.set-rng::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ticket) var(--p,50%),rgba(255,255,255,.14) var(--p,50%))}
+.set-rng::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--snow);border:2px solid var(--ticket)}
+.set-rng::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.set-rng::-moz-range-progress{height:6px;border-radius:3px;background:var(--ticket)}
+.set-rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--snow);border:2px solid var(--ticket)}
+.set-rng:focus-visible{outline:none}
+.nav-on .set-rng:focus::-webkit-slider-thumb,.set-rng:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--dye)}
+.keyrow{grid-template-columns:minmax(140px,1fr) auto auto}
+.keybtn{min-width:92px;border:1px solid var(--line);border-bottom-width:2px;border-radius:8px;background:rgba(255,255,255,.05);padding:6px 12px;font-family:var(--body);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.03em;color:var(--snow)}
+.keybtn:hover{background:rgba(255,255,255,.1)}
+.keybtn.bad{border-color:var(--bad);color:var(--bad)}
+.keybtn.listen{border-color:var(--ticket);background:rgba(255,107,44,.16);color:var(--ticket)}
+.keybtn.empty{color:var(--mist);opacity:.7}
+.set-msg{font-size:13px;min-height:18px;color:var(--mist)}
+.set-msg.bad{color:var(--bad)}.set-msg.good{color:var(--good)}
+.set-banner{padding:8px 12px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);font-size:14px;background:rgba(255,84,102,.08)}
+.set-code{width:100%;box-sizing:border-box;min-height:74px;resize:vertical;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--snow);font:600 13px/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.set-code:focus{border-color:var(--dye);outline:none;background:rgba(58,166,255,.08)}
+.set-confirm{border:1px solid var(--bad);border-radius:8px;padding:12px 14px;display:grid;gap:10px;background:rgba(255,84,102,.08)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.danger.go{background:var(--bad);color:#fff}
+.set-pad{margin:0}
+.nav-on #settings :focus{outline:2px solid var(--dye);outline-offset:2px}
+@media (max-width:620px){.set-row{grid-template-columns:1fr}.keyrow{grid-template-columns:1fr auto auto}}
 </style>
 
 <canvas id="c" tabindex="-1" aria-label="Snowboard game view"></canvas>
@@ -454,7 +497,7 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
     <div class="hud-resort" id="hudResort">Cardrona</div>
     <div class="prog" aria-hidden="true"><i id="prog"></i></div>
     <div class="speed"><b id="lapT" class="num">0:00</b></div>
-    <div class="speed"><b id="spd" class="num">0</b><span>km/h</span></div>
+    <div class="speed"><b id="spd" class="num">0</b><span id="spdUnit">km/h</span></div>
   </div>
   <div class="scorebox">
     <div class="score-card">
@@ -475,7 +518,7 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
   <div class="airmeter num" id="air" hidden><span class="deg" id="airDeg">0°</span><span class="chip" id="airFlips" hidden></span><span class="chip grab" id="airGrab" hidden></span></div>
   <canvas id="minimap" width="200" height="196" hidden aria-label="Mountain map"></canvas>
   <button type="button" class="hint" id="liftBtn" hidden>Load the lift</button>
-  <div class="liftcap" id="liftCap" hidden><b id="liftName">Whitestar Express</b><span>A/D look around · Esc pause</span><div class="lift-prog"><i id="liftProg"></i></div><button type="button" class="btn small" id="liftSkip">Skip ride (Space)</button></div>
+  <div class="liftcap" id="liftCap" hidden><b id="liftName">Whitestar Express</b><span id="liftHint">A/D look around · Esc pause</span><div class="lift-prog"><i id="liftProg"></i></div><button type="button" class="btn small" id="liftSkip">Skip ride (Space)</button></div>
   <div class="balance" id="balance" hidden><i id="balNeedle"></i></div>
   <div class="slow-pill" id="slowPill" hidden>Slow-mo</div>
   <div class="build" id="buildPanel" hidden>
@@ -569,15 +612,6 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
           <button type="button" data-tod="night" data-vip aria-pressed="false">Night</button>
         </div>
       </div>
-      <div class="pick-row"><span class="pick-lbl">Graphics</span>
-        <div class="seg" role="group" aria-label="Graphics quality">
-          <button type="button" data-q="low" aria-pressed="false">Low</button>
-          <button type="button" data-q="medium" aria-pressed="false">Medium</button>
-          <button type="button" data-q="high" aria-pressed="true">High</button>
-          <button type="button" data-q="ultra" aria-pressed="false">Ultra</button>
-        </div>
-        <span class="fine">F3 shows frame rate</span>
-      </div>
       <div class="pick-row"><span class="pick-lbl">Ghost</span>
         <div class="seg" role="group" aria-label="Race your best lap">
           <button type="button" data-ghost="1" aria-pressed="true">On</button>
@@ -590,7 +624,7 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
           <button type="button" data-music="1" aria-pressed="true">On</button>
           <button type="button" data-music="0" aria-pressed="false">Off</button>
         </div>
-        <span class="fine">Chill lo-fi loop · <kbd>T</kbd> toggles it while riding</span>
+        <span class="fine">Chill lo-fi loop · <kbd data-key="music">T</kbd> toggles it while riding</span>
       </div>
       <div class="pick-row"><span class="pick-lbl">Style</span>
         <div class="seg" role="group" aria-label="Music style">
@@ -641,15 +675,16 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
     </div>
     <div class="pane" data-pane="keys" role="tabpanel" hidden>
       <section class="keys" aria-label="Controls">
-      <div><kbd>A</kbd><kbd>D</kbd> carve · spin</div>
-      <div><kbd>W</kbd><kbd>S</kbd> tuck · brake · front/back flip</div>
-      <div><kbd>←</kbd><kbd>→</kbd> air roll · flatspin</div>
-      <div><kbd>Space</kbd> load, release to pop · hold <kbd>A</kbd>/<kbd>D</kbd> to pre-wind</div>
-      <div>Spin + <kbd>S</kbd> at the lip: cork · spin + <kbd>W</kbd>: <span id="frontLegend">rodeo</span></div>
-      <div><kbd>B</kbd> butter · with <kbd>S</kbd> for a tail press</div>
-      <div class="wide">Grabs: <kbd>Shift</kbd> or <span id="grabLegend">J Indy · K Melon · L Mute · I Tail · U Nose · O Method · H Stalefish · N Japan</span> · pad: bumpers, X, Y, bumper + X/Y</div>
-      <div>Controller works · <kbd>R</kbd> restart · <kbd>Esc</kbd> pause · <kbd>M</kbd> sound · <kbd>T</kbd> music</div>
-      <div>VIP: <kbd>C</kbd> photo mode · <kbd>Z</kbd> slow-mo · <kbd>F</kbd> park builder (freeroam)</div>
+      <div><kbd data-key="left">A</kbd><kbd data-key="right">D</kbd> carve · spin</div>
+      <div><kbd data-key="tuck">W</kbd><kbd data-key="brake">S</kbd> tuck · brake · front/back flip</div>
+      <div><kbd data-key="rollL">←</kbd><kbd data-key="rollR">→</kbd> air roll · flatspin</div>
+      <div><kbd data-key="pop">Space</kbd> load, release to pop · hold <kbd data-key="left">A</kbd>/<kbd data-key="right">D</kbd> to pre-wind</div>
+      <div>Spin + <kbd data-key="brake">S</kbd> at the lip: cork · spin + <kbd data-key="tuck">W</kbd>: <span id="frontLegend">rodeo</span></div>
+      <div><kbd data-key="butter">B</kbd> butter · with <kbd data-key="brake">S</kbd> for a tail press</div>
+      <div class="wide">Grabs: <span id="grabLegend">J Indy · K Melon · L Mute · I Tail · U Nose · O Method · H Stalefish · N Japan</span> · pad: bumpers, X, Y, bumper + X/Y</div>
+      <div>Controller works · <kbd data-key="restart">R</kbd> restart · <kbd>Esc</kbd> pause · <kbd data-key="sound">M</kbd> sound · <kbd data-key="music">T</kbd> music</div>
+      <div>VIP: <kbd data-key="photo">C</kbd> photo mode · <kbd data-key="slowmo">Z</kbd> slow-mo · <kbd data-key="builder">F</kbd> park builder (freeroam)</div>
+      <div class="wide"><button type="button" class="btn small" id="rebindBtn">Rebind keys…</button><span class="fine">Change any key, the controller deadzone and more in Settings</span></div>
     </section>
     </div>
     <div class="pane" data-pane="vip" role="tabpanel" hidden>
@@ -671,8 +706,8 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
           <li><b>Coronet Peak freeroam</b><span>The fourth real mountain, with its real lifts and runs</span></li>
           <li><b>Powder, slush &amp; storm</b><span>New weather, plus night riding on every mountain</span></li>
           <li><b>Rider customiser</b><span>Any colours you like, plus three VIP kits</span></li>
-          <li><b>Photo mode &amp; slow-mo</b><span><kbd>C</kbd> free camera and photos &middot; <kbd>Z</kbd> slow-mo</span></li>
-          <li><b>Park builder</b><span><kbd>F</kbd> in freeroam: place kickers, rails and pipes, share them as a code</span></li>
+          <li><b>Photo mode &amp; slow-mo</b><span><kbd data-key="photo">C</kbd> free camera and photos &middot; <kbd data-key="slowmo">Z</kbd> slow-mo</span></li>
+          <li><b>Park builder</b><span><kbd data-key="builder">F</kbd> in freeroam: place kickers, rails and pipes, share them as a code</span></li>
           <li><b>More music</b><span>Ambient and liquid drum &amp; bass styles</span></li>
           <li><b>Supporter star</b><span>A gold star by your name on leaderboards and online</span></li>
         </ul>
@@ -681,6 +716,7 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
     <div class="actionbar">
       <button type="button" class="btn primary" id="dropIn">Drop in</button>
       <button type="button" class="btn" id="achBtn">Achievements <span class="pill" id="achPill"></span></button>
+      <button type="button" class="btn" id="setBtn">Settings</button>
       <div class="field tagfield">
         <label for="tagInput">Rider tag</label>
         <input id="tagInput" maxlength="12" autocomplete="off" placeholder="YOUR TAG">
@@ -704,7 +740,7 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
   </div>
   <span class="fine">Drag to orbit · scroll to zoom · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>Q</kbd><kbd>E</kbd> move</span>
   <button type="button" class="btn small primary" id="phSave">Save photo</button>
-  <button type="button" class="btn small" id="phExit">Done <kbd>C</kbd></button>
+  <button type="button" class="btn small" id="phExit">Done <kbd data-key="photo">C</kbd></button>
 </div>
 <div id="replayBar" hidden>
   <button type="button" class="btn small" id="rpPlay">Pause</button>
@@ -732,8 +768,21 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
     <div class="stack">
       <button type="button" class="btn primary" id="resumeBtn">Resume <kbd>Esc</kbd></button>
       <button type="button" class="btn" id="restartBtn">Restart</button>
+      <button type="button" class="btn" id="pauseSetBtn">Settings</button>
       <button type="button" class="btn" id="quitBtn">Menu</button>
     </div>
+  </div>
+</div>
+
+<div id="settings" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="set-inner">
+    <div class="row set-head" data-row>
+      <div><div class="eyebrow"><span class="dot"></span>Southern Lakes Park Laps</div><h2 class="maph" id="stTitle">Settings</h2></div>
+      <button type="button" class="btn small" id="stClose">Back <kbd>Esc</kbd></button>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Settings sections" id="stTabs" data-row></nav>
+    <div id="stBody"></div>
+    <p class="fine set-pad">Controller: D-pad or left stick to move, A to select, B to go back, LB / RB for sections.</p>
   </div>
 </div>
 
@@ -798,9 +847,156 @@ function fbm(x, y, o = 4, s = 0) { let t = 0, a = .5, f = 1, n = 0; for (let i =
 function ridged(x, y, o = 5, s = 0) { let t = 0, a = .5, f = 1, n = 0; for (let i = 0; i < o; i++) { const v = 1 - Math.abs(vnoise(x * f, y * f, s + i * 31)); t += a * v * v; n += a; a *= .5; f *= 2.1; } return t / n; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const fmt = n => Math.round(n).toLocaleString('en-NZ');
+
+/* ============================================================
+   Save data & settings
+   Every localStorage key goes through `store`. The schema version is kept in slpl-schema and saveMigrate() upgrades
+   older saves in place. Every read is guarded, so corrupt or hand-edited data falls back to defaults instead of crashing.
+   Keys: slpl-schema, slpl-settings (JSON, the S object below) and the loose slpl-* keys the game has always used.
+   ============================================================ */
+const SAVE_SCHEMA = 2; // 1 = the original loose keys with no version marker; 2 = adds slpl-schema and slpl-settings
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  remove(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  keys() { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('slpl-')) out.push(k); } } catch (e) {} return out; },
+  // parsed JSON of the same kind as the fallback (array or object), else the fallback
+  json(k, fb) { try { const v = JSON.parse(this.get(k)); return v !== null && typeof v === 'object' && Array.isArray(v) === Array.isArray(fb) ? v : fb; } catch (e) { return fb; } },
+  int(k, fb = 0) { const n = parseInt(this.get(k), 10); return Number.isFinite(n) ? n : fb; },
+};
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const SaveMig = { // SaveMig[n] upgrades a save from schema n-1 to n; add the next one here when the format changes
+  2() { // repair the loose v1 data, which the old code trusted blindly
+    const valid = (k, arr) => { try { const v = JSON.parse(store.get(k)); return v !== null && typeof v === 'object' && Array.isArray(v) === arr; } catch (e) { return false; } };
+    for (const k of store.keys()) {
+      if (k.startsWith('slpl-best-')) { if (!/^\d{1,12}$/.test(store.get(k) || '')) store.remove(k); }
+      else if (k === 'slpl-ach' || k === 'slpl-stats' || k === 'slpl-custom-kit' || k.startsWith('slpl-ghostrun-')) { if (!valid(k, false)) store.remove(k); }
+      else if (k.startsWith('slpl-park-')) { if (!valid(k, true)) store.remove(k); }
+    }
+  },
+};
+function saveMigrate() {
+  const from = store.int('slpl-schema', 1);
+  if (from >= SAVE_SCHEMA) return from; // written by this version (or a newer one): leave it alone
+  for (let v = Math.max(1, from) + 1; v <= SAVE_SCHEMA; v++) { try { SaveMig[v](); } catch (e) {} }
+  store.set('slpl-schema', String(SAVE_SCHEMA));
+  return SAVE_SCHEMA;
+}
+saveMigrate();
+
+// Keyboard actions. Each has up to two keys (KeyboardEvent.code); Escape is reserved: it always pauses and cancels.
+const GRAB_KEYS = 'JKLIUOHN';
+const BIND_ACTIONS = [
+  { id: 'left', name: 'Steer left', grp: 'Riding', def: ['KeyA'] },
+  { id: 'right', name: 'Steer right', grp: 'Riding', def: ['KeyD'] },
+  { id: 'tuck', name: 'Tuck · front flip', grp: 'Riding', def: ['KeyW', 'ArrowUp'] },
+  { id: 'brake', name: 'Brake · back flip', grp: 'Riding', def: ['KeyS', 'ArrowDown'] },
+  { id: 'pop', name: 'Pop (hold to load)', grp: 'Riding', def: ['Space'] },
+  { id: 'rollL', name: 'Air roll left', grp: 'Riding', def: ['ArrowLeft'] },
+  { id: 'rollR', name: 'Air roll right', grp: 'Riding', def: ['ArrowRight'] },
+  { id: 'butter', name: 'Butter', grp: 'Riding', def: ['KeyB'] },
+  ...[...GRAB_KEYS].map((c, i) => ({ id: 'grab' + (i + 1), name: 'Grab ' + (i + 1), grp: 'Grabs', grab: i, def: i === 0 ? ['KeyJ', 'ShiftLeft'] : ['Key' + c] })),
+  { id: 'pause', name: 'Pause', grp: 'Game', def: ['KeyP'] },
+  { id: 'restart', name: 'Restart · respawn', grp: 'Game', def: ['KeyR'] },
+  { id: 'interact', name: 'Load lift · skip ride', grp: 'Game', def: ['KeyE', 'Enter'] },
+  { id: 'sound', name: 'Sound on / off', grp: 'Game', def: ['KeyM'] },
+  { id: 'music', name: 'Music on / off', grp: 'Game', def: ['KeyT'] },
+  { id: 'fps', name: 'Frame rate readout', grp: 'Game', def: ['F3'] },
+  { id: 'photo', name: 'Photo mode (VIP)', grp: 'VIP', def: ['KeyC'] },
+  { id: 'slowmo', name: 'Slow-mo (VIP)', grp: 'VIP', def: ['KeyZ'] },
+  { id: 'builder', name: 'Park builder (VIP)', grp: 'VIP', def: ['KeyF'] },
+];
+const HELD_ACTIONS = new Set(['left', 'right', 'tuck', 'brake', 'pop', 'rollL', 'rollR', 'butter', ...[...GRAB_KEYS].map((c, i) => 'grab' + (i + 1))]); // read every frame
+const normCode = c => c === 'ShiftRight' ? 'ShiftLeft' : c; // either Shift key counts as Shift
+const KEY_NAMES = { Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', ShiftLeft: 'Shift', Escape: 'Esc', Backspace: '⌫', Enter: 'Enter', Minus: '-', Equal: '=', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Backslash: '\\', Backquote: '`' };
+function keyLabel(c) {
+  if (!c) return '—';
+  if (KEY_NAMES[c]) return KEY_NAMES[c];
+  let m; if ((m = /^Key([A-Z])$/.exec(c))) return m[1]; if ((m = /^Digit(\d)$/.exec(c))) return m[1]; if ((m = /^Numpad(.+)$/.exec(c))) return 'Num ' + m[1];
+  return c;
+}
+const KEY_RESERVED = /^(Escape|Tab|Meta.*|Control.*|Alt.*|CapsLock|ContextMenu|F5|F11|F12|NumLock|ScrollLock|Pause|PrintScreen|Unidentified)$/;
+const validCode = c => typeof c === 'string' && /^[A-Za-z0-9]{1,20}$/.test(c) && !KEY_RESERVED.test(c);
+
+const SET_DEF = { volMaster: 1, volSfx: 1, volMusic: 1, padDead: .2, padInvertX: false, padInvertY: false, camDist: 7, camHeight: 2.6, camFov: 62, camShake: true,
+  reduceMotion: 'auto', uiScale: 1, fps: false, units: 'kmh', hudOpacity: 1 };
+const SET_RANGE = { volMaster: [0, 1], volSfx: [0, 1], volMusic: [0, 1], padDead: [0, .5], camDist: [4, 12], camHeight: [1.2, 5], camFov: [50, 90], uiScale: [.8, 1.5], hudOpacity: [.35, 1] };
+function sanitizeSettings(raw) { // anything missing or out of range falls back to the default, field by field
+  const o = Object.assign({}, SET_DEF, { binds: {} });
+  if (!isObj(raw)) return o;
+  for (const k in SET_RANGE) if (typeof raw[k] === 'number' && isFinite(raw[k])) o[k] = clamp(raw[k], SET_RANGE[k][0], SET_RANGE[k][1]);
+  for (const k of ['padInvertX', 'padInvertY', 'camShake', 'fps']) if (typeof raw[k] === 'boolean') o[k] = raw[k];
+  if (['auto', 'on', 'off'].includes(raw.reduceMotion)) o.reduceMotion = raw.reduceMotion;
+  if (raw.units === 'mph' || raw.units === 'kmh') o.units = raw.units;
+  if (isObj(raw.binds)) for (const a of BIND_ACTIONS) { const b = raw.binds[a.id]; if (Array.isArray(b)) o.binds[a.id] = [...new Set(b.filter(validCode).map(normCode))].slice(0, 2); }
+  return o;
+}
+let S = sanitizeSettings(store.json('slpl-settings', {})); // the live settings; S.binds only holds actions the player changed
+let BIND = {}, CODEMAP = new Map(); // action id -> codes, and code -> action ids (more than one id means a conflict)
+function rebuildBinds() {
+  BIND = {}; CODEMAP = new Map();
+  for (const a of BIND_ACTIONS) {
+    const b = [...new Set((S.binds[a.id] || a.def).map(normCode))]; BIND[a.id] = b;
+    for (const c of b) { if (!CODEMAP.has(c)) CODEMAP.set(c, []); CODEMAP.get(c).push(a.id); }
+  }
+}
+rebuildBinds();
+let settingsOpen = false; // while the Settings screen is up the game ignores the keyboard
+let saveT = 0;
+let saveLocked = false; // set after an import so the page's old settings can't overwrite the imported ones on reload
+function flushSettings() { clearTimeout(saveT); if (saveLocked) return; store.set('slpl-settings', JSON.stringify(Object.assign({ v: SAVE_SCHEMA }, S))); }
+function saveSettings() { clearTimeout(saveT); saveT = setTimeout(flushSettings, 200); } // sliders fire a lot
+window.addEventListener('pagehide', flushSettings);
+const SFX_BASE = .62, MUSIC_BASE = .32;
+function rampGain(g, v) { const ctx = Sfx.ctx; if (ctx.state === 'running') { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(v, ctx.currentTime, .04); } else g.gain.value = v; }
+function applyAudio() { // volumes apply live: the Sfx master gain and the music output
+  Music.vol = MUSIC_BASE * S.volMaster * S.volMusic;
+  if (!Sfx.ctx) return;
+  if (Sfx.master) rampGain(Sfx.master, SFX_BASE * S.volMaster * S.volSfx);
+  if (Music.nodes && Music.on) rampGain(Music.nodes.out, Music.vol);
+}
+function applyDisplay() { // UI scale, HUD opacity and the forced reduced-motion class are all CSS variables / a class on <html>
+  const d = document.documentElement;
+  d.style.setProperty('--ui', S.uiScale); d.style.setProperty('--hud-o', S.hudOpacity);
+  d.classList.toggle('rm', S.reduceMotion === 'on');
+}
+applyDisplay();
+const reduceMotion = () => S.reduceMotion === 'on' || (S.reduceMotion === 'auto' && !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+const baseFov = () => S.camFov + (camera.aspect < 1 ? 14 : 0); // narrow portrait windows get a wider lens
+const speedOut = ms => Math.round(ms * (S.units === 'mph' ? 2.23694 : 3.6));
+
+// Export / import / reset. A save code is a checksummed base64 string of every slpl-* key except the big ghost recordings.
+const Save = {
+  PROGRESS: [/^slpl-best-/, /^slpl-ach$/, /^slpl-stats$/, /^slpl-ghostrun-/, /^slpl-park-/, /^slpl-lift-/, /^slpl-kit$/], // what "Reset progress" wipes; add new progress keys here
+  sum: s => vipHash('slpl-save' + s).toString(36).slice(0, 7),
+  exportCode() {
+    const d = {}; for (const k of store.keys()) if (k !== 'slpl-schema' && !k.startsWith('slpl-ghostrun-')) { const v = store.get(k); if (typeof v === 'string') d[k] = v; }
+    const body = btoa(unescape(encodeURIComponent(JSON.stringify({ s: SAVE_SCHEMA, d })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return 'SLSAVE1.' + body + '.' + this.sum(body);
+  },
+  parseCode(code) { // -> { s, d } or null; never throws
+    try {
+      const m = /^SLSAVE1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/.exec(String(code || '').replace(/\s+/g, ''));
+      if (!m || m[2] !== this.sum(m[1])) return null;
+      let b = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+      const o = JSON.parse(decodeURIComponent(escape(atob(b))));
+      if (!isObj(o) || !isObj(o.d) || !Number.isInteger(o.s) || o.s < 1) return null;
+      const d = {}; for (const k in o.d) if (/^slpl-[a-z0-9-]{1,60}$/i.test(k) && k !== 'slpl-schema' && typeof o.d[k] === 'string' && o.d[k].length < 400000) d[k] = o.d[k];
+      return { s: o.s, d };
+    } catch (e) { return null; }
+  },
+  importCode(code) { // replaces the current save; returns an error message or ''
+    const p = this.parseCode(code);
+    if (!p) return "That code isn't valid. Check you pasted all of it.";
+    if (p.s > SAVE_SCHEMA) return 'That save is from a newer version of the game.';
+    saveLocked = true; clearTimeout(saveT);
+    for (const k of store.keys()) if (k !== 'slpl-schema') store.remove(k);
+    for (const k in p.d) store.set(k, p.d[k]);
+    store.set('slpl-schema', String(p.s)); saveMigrate();
+    return '';
+  },
+  resetProgress() { for (const k of store.keys()) if (this.PROGRESS.some(re => re.test(k))) store.remove(k); },
+  resetSettings() { S = sanitizeSettings({}); flushSettings(); rebuildBinds(); applyAudio(); applyDisplay(); },
 };
 /* ----- VIP: a code from the itch.io VIP page unlocks the extras. Codes look like SLPL-XXXX-XXXX-CCCC, where the
    last block is a checksum of the middle two; tools/vip_codes.js makes them (keep VIP_SALT the same in both) ----- */
@@ -2107,7 +2303,7 @@ function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   if (Q().maxPx) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q().ratio, Math.sqrt(Q().maxPx / (w * h))));
   renderer.setSize(w, h, false);
-  camera.aspect = w / h; camera.fov = w / h < 1 ? 76 : 62; camera.updateProjectionMatrix();
+  camera.aspect = w / h; camera.fov = baseFov(); camera.updateProjectionMatrix();
   if (post) sizePost();
 }
 window.addEventListener('resize', resize);
@@ -3179,7 +3375,6 @@ const KITS = {
 };
 const GRABS = { board: ['Indy', 'Melon', 'Mute', 'Tail', 'Nose', 'Method', 'Stalefish', 'Japan'], ski: ['Safety', 'Japan', 'Mute', 'Tail', 'Nose', 'Critical', 'Blunt', 'Truck Driver'] };
 const GRAB_BONUS = { Method: 120, Japan: 100, Stalefish: 80, Nose: 40, Critical: 100, Blunt: 80, 'Truck Driver': 120 }; // harder grabs pay more
-const GRAB_KEYS = 'JKLIUOHN';
 let gear = store.get('slpl-gear') === 'ski' ? 'ski' : 'board';
 // VIP kits, and a custom kit whose colours you pick
 Object.assign(KITS, {
@@ -3188,7 +3383,7 @@ Object.assign(KITS, {
   blackgold: { name: 'Black & Gold', hoodie: 0x15171c, pants: 0x15171c, hat: 0xffcf5a, gear: 0xffcf5a, mitt: 0xffcf5a, vip: true },
   custom: { name: 'Custom', hoodie: 0xd9a441, pants: 0x4b5a3c, hat: 0x2b2b2b, gear: 0xe8e0cf, mitt: 0x3a2a1e, vip: true },
 });
-try { const c = JSON.parse(store.get('slpl-custom-kit') || '{}'); for (const k of ['hoodie', 'pants', 'hat', 'gear', 'mitt']) if (Number.isInteger(c[k]) && c[k] >= 0 && c[k] <= 0xffffff) KITS.custom[k] = c[k]; } catch (e) {}
+{ const c = store.json('slpl-custom-kit', {}); for (const k of ['hoodie', 'pants', 'hat', 'gear', 'mitt']) if (Number.isInteger(c[k]) && c[k] >= 0 && c[k] <= 0xffffff) KITS.custom[k] = c[k]; }
 let kitKey = (k => KITS[k] && (!KITS[k].vip || vip) ? k : 'tussock')(store.get('slpl-kit'));
 
 /* Rider: built facing -z; a snowboarder's figure is turned side-on over the board.
@@ -3527,7 +3722,7 @@ const Sfx = {
       const ctx = new (window.AudioContext || window.webkitAudioContext)(), sr = ctx.sampleRate;
       const noise = (secs, brown) => { const b = ctx.createBuffer(1, sr * secs, sr), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } return b; };
       this.buf = noise(2); this.brown = noise(4, true);
-      const master = ctx.createGain(); master.gain.value = .62;
+      const master = ctx.createGain(); master.gain.value = SFX_BASE * S.volMaster * S.volSfx;
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = .004; comp.release.value = .2;
       master.connect(comp); comp.connect(ctx.destination);
       // open mountain air: a short generated reverb that the one-shots send into
@@ -3663,7 +3858,7 @@ const Sfx = {
 /* ----- background music: a generative lo-fi loop (electric piano, sine bass, soft swung drums, a sparse
    bell melody and vinyl crackle), synthesised live so there are no audio files; it varies every few bars ----- */
 const Music = {
-  on: store.get('slpl-music') !== '0', vol: .32, timer: null, step: 0, next: 0, nodes: null, mel: 76,
+  on: store.get('slpl-music') !== '0', vol: MUSIC_BASE * S.volMaster * S.volMusic, timer: null, step: 0, next: 0, nodes: null, mel: 76,
   style: (s => vip && (s === 'ambient' || s === 'liquid') ? s : 'lofi')(store.get('slpl-mstyle')),
   // lo-fi is free; ambient (no drums, long pads) and liquid drum & bass (172 BPM two-step) are VIP
   STYLES: {
@@ -3795,6 +3990,7 @@ function setMusic(on) {
   if (on) { Sfx.init(); if (Sfx.ctx && Sfx.ctx.state === 'suspended') Sfx.ctx.resume(); Music.start(); } else Music.stop();
   $('musicBtn').textContent = 'Music: ' + (on ? 'on' : 'off');
   document.querySelectorAll('[data-music]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.music === '1') === on ? 'true' : 'false'));
+  syncSettingsUI();
 }
 // browsers only allow audio after the player does something, so the music starts on the first click or key press
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.overlay button, .hud-btns button, #replayBar button')) Sfx.ui(); });
@@ -3813,20 +4009,20 @@ const keys = new Set();
 const touchKeys = { left: false, right: false, up: false, down: false, jump: false, grab: false };
 const input = { steer: 0, arrows: 0, roll: 0, pitch: 0, tuck: false, brake: false, jump: false, butter: false, grab: null };
 let jumpReleased = false, prevJump = false, padStartPrev = false;
-const GRABKEYS = [['ShiftLeft', 0], ['ShiftRight', 0], ...[...GRAB_KEYS].map((c, i) => ['Key' + c, i])];
-const GAME_KEYS = new Set(['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyB', ...GRABKEYS.map(g => g[0])]);
+// Keys are looked up through BIND / CODEMAP (see the Save data & settings section), so players can rebind them in Settings.
 function readInput() {
-  const k = c => keys.has(c);
-  let steer = (k('KeyD') ? 1 : 0) - (k('KeyA') ? 1 : 0) + (touchKeys.right ? 1 : 0) - (touchKeys.left ? 1 : 0);
-  const arrows = (k('ArrowRight') ? 1 : 0) - (k('ArrowLeft') ? 1 : 0);
-  let roll = 0, up = k('KeyW') || k('ArrowUp') || touchKeys.up, down = k('KeyS') || k('ArrowDown') || touchKeys.down;
-  let jump = k('Space') || touchKeys.jump, butter = k('KeyB'), grabIdx = touchKeys.grab ? 0 : -1;
-  for (const [c, i] of GRABKEYS) if (k(c)) { grabIdx = i; break; }
+  const k = id => { const b = BIND[id]; for (let i = 0; i < b.length; i++) if (keys.has(b[i])) return true; return false; };
+  let steer = (k('right') ? 1 : 0) - (k('left') ? 1 : 0) + (touchKeys.right ? 1 : 0) - (touchKeys.left ? 1 : 0);
+  const arrows = (k('rollR') ? 1 : 0) - (k('rollL') ? 1 : 0);
+  let roll = 0, up = k('tuck') || touchKeys.up, down = k('brake') || touchKeys.down;
+  let jump = k('pop') || touchKeys.jump, butter = k('butter'), grabIdx = touchKeys.grab ? 0 : -1;
+  for (let i = 0; i < 8; i++) if (k('grab' + (i + 1))) { grabIdx = i; break; }
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
   for (const gp of pads) {
     if (!gp || !gp.connected) continue;
-    const dz = v => Math.abs(v) < .2 ? 0 : v, b = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
-    const lx = dz(gp.axes[0] || 0), ly = dz(gp.axes[1] || 0), rx = dz(gp.axes[2] || 0);
+    const dzv = S.padDead, dz = v => { const a = Math.abs(v); return a < dzv ? 0 : Math.sign(v) * (a - dzv) / (1 - dzv); }, b = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    let lx = dz(gp.axes[0] || 0), ly = dz(gp.axes[1] || 0), rx = dz(gp.axes[2] || 0);
+    if (S.padInvertX) { lx = -lx; rx = -rx; } if (S.padInvertY) ly = -ly;
     if (lx) steer = lx; if (rx) roll = rx;
     if (ly < -.5 || b(7)) up = true;
     if (ly > .5 || b(6)) down = true;
@@ -3834,7 +4030,7 @@ function readInput() {
     const lb = b(4), rb = b(5), bx = b(2), by = b(3); // bumper + X/Y reaches the second set of grabs
     if (lb && bx) grabIdx = 4; else if (lb && by) grabIdx = 5; else if (rb && bx) grabIdx = 6; else if (rb && by) grabIdx = 7;
     else if (lb) grabIdx = 0; else if (bx) grabIdx = 1; else if (by) grabIdx = 2; else if (rb) grabIdx = 3;
-    const st = b(9); if (st && !padStartPrev && (mode === 'play' || mode === 'paused')) togglePause(); padStartPrev = st;
+    const st = b(9); if (st && !padStartPrev && !settingsOpen && (mode === 'play' || mode === 'paused')) togglePause(); padStartPrev = st;
     if (mode === 'lift' && b(0) && lift) lift.skip = true;
     break;
   }
@@ -3846,21 +4042,23 @@ function readInput() {
 }
 window.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
+  if (settingsOpen) return; // the Settings screen handles its own keys
+  const code = normCode(e.code), acts = CODEMAP.get(code) || [], is = id => acts.includes(id), held = acts.some(a => HELD_ACTIONS.has(a));
   if (mode === 'play' || mode === 'paused') {
-    if (GAME_KEYS.has(e.code)) { keys.add(e.code); e.preventDefault(); }
-    else if (e.code === 'KeyR') { if (freeroam) respawnTop(); else startRun(); }
-    else if ((e.code === 'KeyE' || e.code === 'Enter') && freeroam && mode === 'play' && P.nearLift) startLift(P.nearLift);
-    else if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
-    else if (e.code === 'KeyM') toggleMute();
-    else if (e.code === 'KeyT') setMusic(!Music.on);
-    else if (e.code === 'F3') { e.preventDefault(); fpsOn = !fpsOn; $('fps').hidden = !fpsOn; }
-    else if (e.code === 'KeyC' && mode === 'play') { if (needVip(true)) enterPhoto(); }
-    else if (e.code === 'KeyZ' && mode === 'play') { if (needVip(true)) setSlowmo(!slowmo); }
-    else if (e.code === 'KeyF' && mode === 'play' && freeroam) { if (needVip(true)) toggleBuilder(); }
+    if (held) { keys.add(code); e.preventDefault(); }
+    else if (is('restart')) { if (freeroam) respawnTop(); else startRun(); }
+    else if (is('interact') && freeroam && mode === 'play' && P.nearLift) startLift(P.nearLift);
+    else if (code === 'Escape' || is('pause')) togglePause();
+    else if (is('sound')) toggleMute();
+    else if (is('music')) setMusic(!Music.on);
+    else if (is('fps')) { e.preventDefault(); setFps(!fpsOn); }
+    else if (is('photo') && mode === 'play') { if (needVip(true)) enterPhoto(); }
+    else if (is('slowmo') && mode === 'play') { if (needVip(true)) setSlowmo(!slowmo); }
+    else if (is('builder') && mode === 'play' && freeroam) { if (needVip(true)) toggleBuilder(); }
     else if (builder.open && mode === 'play' && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); placeBuilt(+e.code.slice(5) - 1); }
     else if (builder.open && mode === 'play' && e.code === 'Backspace') { e.preventDefault(); undoBuilt(); }
   } else if (mode === 'photo') {
-    if (e.code === 'KeyC' || e.code === 'Escape') { e.preventDefault(); exitPhoto(); }
+    if (is('photo') || e.code === 'Escape') { e.preventDefault(); exitPhoto(); }
     else if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE'].includes(e.code)) { keys.add(e.code); e.preventDefault(); }
   } else if (mode === 'replay') {
     if (e.code === 'Space') { e.preventDefault(); $('rpPlay').click(); }
@@ -3869,15 +4067,15 @@ window.addEventListener('keydown', e => {
     else if (e.code === 'KeyC') $('rpCam').click();
     else if (e.code === 'Escape') endReplay();
   } else if (mode === 'lift') {
-    if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter' || e.code === 'KeyF') { e.preventDefault(); lift.skip = true; }
-    else if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
-    else if (e.code === 'KeyM') toggleMute();
-    else if (e.code === 'KeyT') setMusic(!Music.on);
-    else if (GAME_KEYS.has(e.code)) { keys.add(e.code); e.preventDefault(); }
+    if (is('pop') || is('interact') || is('builder')) { e.preventDefault(); lift.skip = true; }
+    else if (code === 'Escape' || is('pause')) togglePause();
+    else if (is('sound')) toggleMute();
+    else if (is('music')) setMusic(!Music.on);
+    else if (held) { keys.add(code); e.preventDefault(); }
   }
   else if (mode === 'menu' && e.code === 'Enter' && document.activeElement === document.body) startRun();
 });
-window.addEventListener('keyup', e => { if (keys.delete(e.code) && mode === 'play') e.preventDefault(); });
+window.addEventListener('keyup', e => { if (keys.delete(normCode(e.code)) && mode === 'play') e.preventDefault(); });
 window.addEventListener('blur', () => { keys.clear(); for (const k in touchKeys) touchKeys[k] = false; });
 document.querySelectorAll('#touch [data-k]').forEach(b => {
   const k = b.dataset.k;
@@ -4418,7 +4616,7 @@ function updateCamera(dt) {
   cam.yaw += dy * damp(air ? 1.6 : 3.2, dt);
   cam.dir.set(Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
   const sp = air ? Math.hypot(P.vx, P.vz) : P.s;
-  const back = 7 + (air ? 1.4 : 0) + clamp(sp - 14, 0, 10) * .1, up = 2.6 + (air ? .7 : 0);
+  const back = S.camDist + (air ? 1.4 : 0) + clamp(sp - 14, 0, 10) * .1, up = S.camHeight + (air ? .7 : 0);
   const want = _v3.set(P.x - cam.dir.x * back, P.y + up, P.z - cam.dir.z * back);
   const gh = H(want.x, want.z) + 1.3; if (want.y < gh) want.y = gh;
   if (cam.pos.lengthSq() === 0) { cam.pos.copy(want); cam.vel.set(0, 0, 0); }
@@ -4431,17 +4629,17 @@ function updateCamera(dt) {
   const lk = _v.set(P.x + cam.dir.x * 5.5, P.y + .85 + (air ? -.3 : 0), P.z + cam.dir.z * 5.5);
   cam.look.lerp(lk, damp(9, dt));
   camera.position.copy(cam.pos);
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (P.shake > 0 && !reduce) { camera.position.x += (Math.random() - .5) * P.shake; camera.position.y += (Math.random() - .5) * P.shake; }
+  const reduce = reduceMotion();
+  if (P.shake > 0 && !reduce && S.camShake) { camera.position.x += (Math.random() - .5) * P.shake; camera.position.y += (Math.random() - .5) * P.shake; }
   P.shake = Math.max(0, P.shake - dt * 1.5);
   camera.position.y -= Math.max(0, P.sq) * .5; // the camera sinks a touch with a landing
-  if (!reduce && P.state === 'ground' && sp > 17) { // smooth high-speed buffet
+  if (!reduce && S.camShake && P.state === 'ground' && sp > 17) { // smooth high-speed buffet
     cam.t += dt; const k = Math.min(.05, (sp - 17) * .004);
     camera.position.x += (Math.sin(cam.t * 31) + Math.sin(cam.t * 47.3)) * k * .5; camera.position.y += (Math.sin(cam.t * 37.7) + Math.sin(cam.t * 19.1)) * k * .5;
   }
   camera.lookAt(cam.look);
   if (!reduce && P.state === 'ground') camera.rotateZ(-P.lean * .07);
-  camera.fov = lerp(camera.fov, (camera.aspect < 1 ? 76 : 62) + clamp(sp - 12, 0, 14) * .55 + (air ? 3 : 0), damp(2, dt)); camera.updateProjectionMatrix();
+  camera.fov = lerp(camera.fov, baseFov() + clamp(sp - 12, 0, 14) * .55 + (air ? 3 : 0), damp(2, dt)); camera.updateProjectionMatrix();
 }
 
 /* ============================================================
@@ -4474,7 +4672,7 @@ function pushFeed(name, sub, q) { // the tricks in the combo you're building
   li.append(a, b); f.append(li); while (f.children.length > 4) f.firstChild.remove();
 }
 function countUp(el, to, ms = 900) { // results score rolls up from zero
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = reduceMotion();
   if (reduce || !to) { el.textContent = fmt(to); return; }
   const t0 = performance.now(), tick = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(to * e / 10) * 10); if (k < 1) requestAnimationFrame(tick); };
   el.textContent = '0'; requestAnimationFrame(tick); setTimeout(() => { el.textContent = fmt(to); }, ms + 150);
@@ -4487,8 +4685,8 @@ function updateHUD(dt) {
   if (target > (hud.scoreT || 0)) bumpClass($('score'), 'bump');
   hud.scoreT = target;
   setText('lapT', fmtTime(run.time));
-  const kmh = Math.round((P.state === 'air' ? Math.hypot(P.vx, P.vz) : P.state === 'rail' ? P.rail.sp : P.s) * 3.6);
-  setText('spd', String(kmh)); $('spd').parentElement.classList.toggle('fast', kmh >= 70);
+  const ms = P.state === 'air' ? Math.hypot(P.vx, P.vz) : P.state === 'rail' ? P.rail.sp : P.s, kmh = Math.round(ms * 3.6);
+  setText('spd', String(speedOut(ms))); setText('spdUnit', S.units === 'mph' ? 'mph' : 'km/h'); $('spd').parentElement.classList.toggle('fast', kmh >= 70);
   if (freeroam) {
     hud.areaT = (hud.areaT || 0) - dt;
     if (hud.areaT <= 0) { hud.areaT = .4; const an = bigAreaName(P.x, P.z); achArea(freeMtn, an); achFree(); setText('hudResort', `${an} · Lap ${run.laps + 1}`); }
@@ -4631,7 +4829,7 @@ function medalFor(r, score) { let m = -1; (r.medals || []).forEach((v, i) => { i
 function renderCards() {
   const el = $('cards'); el.innerHTML = '';
   for (const k of ORDER) {
-    const r = RESORTS[k], st = resortStats(r), best = parseInt(store.get(bestKey(k)) || '0', 10);
+    const r = RESORTS[k], st = resortStats(r), best = store.int(bestKey(k));
     const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.setAttribute('aria-pressed', k === selected ? 'true' : 'false');
     const feats = [st.k && `${st.k} kickers`, st.rl && `${st.rl} rails`, st.d && `${st.d} cliff drops`, st.n && `${st.n} natural hits`].filter(Boolean).join(' · ');
     b.innerHTML = `<span class="c-sky"></span><span class="c-region"></span><span class="c-name"></span><span class="c-tag"></span><span class="c-stats"><span class="f"></span><span class="v"></span><span class="c-best"></span></span>`;
@@ -4678,7 +4876,9 @@ function togglePause() {
   if (mode === 'play' || mode === 'lift') { pausedFrom = mode; mode = 'paused'; $('pause').hidden = false; $('resumeBtn').focus(); }
   else if (mode === 'paused') { mode = pausedFrom || 'play'; $('pause').hidden = true; document.activeElement && document.activeElement.blur(); }
 }
-function toggleMute() { Sfx.on = !Sfx.on; $('muteBtn').textContent = 'Sound: ' + (Sfx.on ? 'on' : 'off'); store.set('slpl-mute', Sfx.on ? '0' : '1'); }
+function setSound(on) { Sfx.on = on; $('muteBtn').textContent = 'Sound: ' + (on ? 'on' : 'off'); store.set('slpl-mute', on ? '0' : '1'); syncSettingsUI(); }
+function toggleMute() { setSound(!Sfx.on); }
+function setFps(on) { fpsOn = on; $('fps').hidden = !on; S.fps = on; saveSettings(); syncSettingsUI(); }
 function goMenu() {
   mode = 'menu'; challenge = null; freeroam = false; lift = null; pausedFrom = 'play'; $('liftCap').hidden = true; dropGhost(); mpLeave(); $('replayBar').hidden = true; replay = null;
   $('loading').hidden = true;
@@ -4695,7 +4895,7 @@ async function endRun() {
   mode = 'results';
   Sfx.update(0, false, 0, false);
   const bk = freeroam ? (freeMtn === 'cardrona' ? 'freeroam' : 'freeroam-' + freeMtn) : R.key;
-  const score = run.score, prev = parseInt(store.get(bestKey(bk)) || '0', 10), ranked = !run.slowmo;
+  const score = run.score, prev = store.int(bestKey(bk)), ranked = !run.slowmo;
   if (ranked && score > prev && !run.outOfBounds) store.set(bestKey(bk), String(score));
   saveRun(score, ranked && score > prev);
   $('lbPanel').hidden = true; if (ranked && !freeroam && !run.outOfBounds && MP.url && mpOpen()) postLeaderboard(score, run.time);
@@ -4777,7 +4977,7 @@ async function startFreeroam(mk = freeMtn, liftName = store.get('slpl-lift-' + m
     return;
   }
   newRun(); run.laps = 0; resetPlayer();
-  if (rebuilt) { builder.items = []; if (vip) { try { loadBuiltList(JSON.parse(store.get('slpl-park-' + mk) || '[]')); } catch (e) {} } }
+  if (rebuilt) { builder.items = []; if (vip) { try { loadBuiltList(store.json('slpl-park-' + mk, [])); } catch (e) {} } }
   builder.open = false; $('buildPanel').hidden = true;
   const startL = bigLifts.find(l => l.name === freeLift) || bigLifts.find(l => !l.surface) || bigLifts[0];
   if (startL) placeAtLiftTop(startL);
@@ -4879,7 +5079,6 @@ function unloadLift() {
 function renderPicker() {
   document.querySelectorAll('[data-gear]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gear === gear ? 'true' : 'false'));
   document.querySelectorAll('[data-tod]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === timeOfDay ? 'true' : 'false'));
-  document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === qualityKey ? 'true' : 'false'));
   document.querySelectorAll('[data-wx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.wx === weather ? 'true' : 'false'));
   document.querySelectorAll('[data-ghost]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.ghost === '1') === ghostOn ? 'true' : 'false'));
   const el = $('kits'); el.innerHTML = '';
@@ -4898,7 +5097,7 @@ function renderPicker() {
   const hx6 = c => '#' + c.toString(16).padStart(6, '0');
   document.querySelectorAll('#customCols [data-col]').forEach(inp => { inp.value = hx6(KITS.custom[inp.dataset.col]); });
   document.querySelectorAll('[data-vip]').forEach(b => b.classList.toggle('vip-locked', !vip));
-  $('grabLegend').textContent = GRABS[gear].map((g, i) => `${GRAB_KEYS[i]} ${g}`).join(' · ');
+  renderLegends(); syncSettingsUI();
   $('frontLegend').textContent = gear === 'ski' ? 'bio' : 'rodeo';
   const tg = document.querySelector('#touch [data-k="grab"]'); if (tg) tg.textContent = GRABS[gear][0];
 }
@@ -4926,12 +5125,12 @@ function setQuality(q) {
   setupPost();
   R.tod = null; // forces the next world build at the new detail level
 }
-document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
-  if (qualityKey === b.dataset.q) return;
-  setQuality(b.dataset.q);
-  if (!R.big) { buildWorld(R.key); resetPlayer(); updateRiderVisual(1); }
+function chooseQuality(q) { // from Settings; mid-run (paused) the terrain detail waits for the next course load
+  if (!QUALITY[q] || qualityKey === q) return;
+  setQuality(q);
+  if (mode === 'menu' && !R.big) { buildWorld(R.key); resetPlayer(); updateRiderVisual(1); }
   renderPicker();
-}));
+}
 document.querySelectorAll('[data-tod]').forEach(b => b.addEventListener('click', () => {
   if (b.hasAttribute('data-vip') && !needVip()) return;
   if (timeOfDay === b.dataset.tod) return;
@@ -5062,7 +5261,7 @@ const ACH_LIST = [
   ['laps5', 'Lift Rat', 'Ride 5 lift laps in one freeroam session'], ['cliff', 'Cliff Hucker', 'Stay in the air for 3 seconds in freeroam'],
   ['skier', 'Two Planks', 'Land 10 tricks on skis'], ['boarder', 'Sideways', 'Land 10 tricks on a snowboard'], ['replay', "Director's Cut", 'Watch a replay'],
 ];
-const loadJSON = (k, d) => { try { return JSON.parse(store.get(k) || 'null') || d; } catch (e) { return d; } };
+const loadJSON = (k, d) => store.json(k, d);
 let achDone = loadJSON('slpl-ach', {}), achStats = loadJSON('slpl-stats', {});
 const achQueue = [];
 function saveAch() { store.set('slpl-ach', JSON.stringify(achDone)); store.set('slpl-stats', JSON.stringify(achStats)); }
@@ -5276,7 +5475,7 @@ function ghostKey(k) { return 'slpl-ghostrun-' + k; }
 function loadGhost() {
   dropGhost();
   if (!ghostOn || freeroam) return;
-  let g = null; try { g = JSON.parse(store.get(ghostKey(R.key)) || 'null'); } catch (e) { g = null; }
+  const g = store.json(ghostKey(R.key), null);
   if (!g || !Array.isArray(g.frames) || g.frames.length < 10) return;
   const rd = makeRider(g.gear === 'ski' ? 'ski' : 'board', KITS[g.kit] || KITS.tussock);
   rd.root.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .38; o.material.depthWrite = false; o.castShadow = false; } });
@@ -5343,7 +5542,7 @@ function seekReplay(t) { if (!replay) return; replay.t = clamp(t, 0, replay.end)
    Main loop
    ============================================================ */
 let lastT = performance.now();
-let fpsOn = false, fpsAcc = 0, fpsN = 0, fpsWorst = 0;
+let fpsOn = S.fps, fpsAcc = 0, fpsN = 0, fpsWorst = 0;
 function frame(now) {
   const rawDt = (now - lastT) / 1000;
   const dt = clamp(rawDt, 0, .05) * (slowmo && mode === 'play' ? .35 : 1); lastT = now; // never negative, even if the clock steps back
@@ -5537,11 +5736,266 @@ $('bLoad').addEventListener('click', () => {
 });
 $('bCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('bLoad').click(); });
 
+/* ============================================================
+   Settings screen: Audio, Controls, Camera, Display, Gameplay and Data. Reachable from the menu and the pause card.
+   Rows are built once from small descriptors; syncSettingsUI() refreshes every control from S (and from the quick
+   toggles: HUD Sound/Music buttons, Rider tab rows), so everything stays in sync both ways.
+   ============================================================ */
+const SET_TABS = [['audio', 'Audio'], ['controls', 'Controls'], ['camera', 'Camera'], ['display', 'Display'], ['gameplay', 'Gameplay'], ['data', 'Data']];
+var stRows = [], stTab = 'audio', stFrom = 'menu', stCap = null, stBuilt = false, stSlots = {}, stMsgEl = null, stBanner = null;
+const dom = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const pct = v => Math.round(v * 100) + '%';
+function syncSettingsUI() { for (const f of stRows) f(); }
+function renderLegends() { // every on-screen key hint reads from the current bindings
+  document.querySelectorAll('[data-key]').forEach(k => { const b = BIND[k.dataset.key]; k.textContent = keyLabel(b && b[0]); });
+  const gl = $('grabLegend'); if (gl) gl.textContent = GRABS[gear].map((n, i) => `${(BIND['grab' + (i + 1)] || []).map(keyLabel).join('/') || '—'} ${n}`).join(' · ');
+  const lh = $('liftHint'); if (lh) lh.textContent = `${keyLabel(BIND.left[0])}/${keyLabel(BIND.right[0])} look around · Esc pause`;
+}
+function group(title, ...rows) { const g = dom('section', 'set-group'); g.append(dom('h3', null, title), ...rows); return g; }
+function rowShell(label, forId) {
+  const row = dom('div', 'set-row'); row.setAttribute('data-row', '');
+  const l = dom(forId ? 'label' : 'span', 'set-lbl', label); if (forId) l.htmlFor = forId;
+  const ctl = dom('div', 'set-ctl'); row.append(l, ctl); return { row, ctl };
+}
+function hintOf(d, ctl) { if (!d.hint) return; const h = dom('span', 'fine'); ctl.append(h); stRows.push(() => { h.textContent = typeof d.hint === 'function' ? d.hint() : d.hint; }); }
+function rngRow(d) {
+  const id = 'set-' + d.k, { row, ctl } = rowShell(d.label, id);
+  const inp = dom('input', 'set-rng'); inp.type = 'range'; inp.id = id; inp.min = d.min; inp.max = d.max; inp.step = d.step;
+  const val = dom('span', 'set-val num');
+  const upd = () => { val.textContent = d.fmt(+inp.value); inp.style.setProperty('--p', ((+inp.value - d.min) / (d.max - d.min) * 100) + '%'); };
+  inp.addEventListener('input', () => { S[d.k] = +inp.value; upd(); if (d.after) d.after(); saveSettings(); });
+  ctl.append(inp, val); hintOf(d, ctl);
+  stRows.push(() => { if (document.activeElement !== inp) inp.value = S[d.k]; upd(); });
+  return row;
+}
+function segRow(d) {
+  const { row, ctl } = rowShell(d.label), seg = dom('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', d.label);
+  for (const [v, text] of d.opts) { const b = dom('button', null, text); b.type = 'button'; b.dataset.v = v; b.addEventListener('click', () => { d.set(v); syncSettingsUI(); }); seg.append(b); }
+  ctl.append(seg); hintOf(d, ctl);
+  stRows.push(() => { const cur = String(d.get()); seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cur ? 'true' : 'false')); });
+  return row;
+}
+const boolRow = (k, label, after, hint) => segRow({ label, hint, opts: [['1', 'On'], ['0', 'Off']], get: () => S[k] ? '1' : '0', set: v => { S[k] = v === '1'; if (after) after(); flushSettings(); } });
+function btnRow(label, text, fn, hint, cls) {
+  const { row, ctl } = rowShell(label), b = dom('button', 'btn small' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.addEventListener('click', () => fn(b));
+  ctl.append(b); hintOf({ hint }, ctl); return row;
+}
+function setMsg(text, kind) { if (stMsgEl) { stMsgEl.textContent = text || ''; stMsgEl.className = 'set-msg' + (kind ? ' ' + kind : ''); } }
+
+// ----- controls: a table of actions with two rebindable keys each -----
+function commitBinds() { rebuildBinds(); flushSettings(); renderLegends(); syncSettingsUI(); }
+function assignKey(id, slot, code) { // code null clears the slot
+  const a = BIND_ACTIONS.find(x => x.id === id), cur = [...BIND[id]];
+  if (code === null) cur.splice(slot, 1);
+  else { const dup = cur.indexOf(code); if (dup >= 0 && dup !== slot) cur.splice(dup, 1); cur[Math.min(slot, cur.length)] = code; }
+  const next = [...new Set(cur)].slice(0, 2);
+  if (next.length === a.def.length && next.every((c, i) => c === normCode(a.def[i]))) delete S.binds[id]; else S.binds[id] = next;
+  commitBinds();
+}
+function cancelCapture() { if (!stCap) return; stCap = null; syncSettingsUI(); }
+function startCapture(id, slot) { cancelCapture(); stCap = { id, slot }; syncSettingsUI(); setMsg('Press a key for this action. Esc cancels, Backspace clears.'); }
+window.addEventListener('keydown', e => { // capture phase: the game never sees the key being bound
+  if (!stCap) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.repeat) return;
+  const { id, slot } = stCap;
+  if (e.code === 'Escape') { cancelCapture(); setMsg(''); return; }
+  if (e.code === 'Backspace' || e.code === 'Delete') { stCap = null; assignKey(id, slot, null); setMsg('Cleared.'); return; }
+  const code = normCode(e.code);
+  if (!validCode(code)) { setMsg(`${keyLabel(code)} can't be used. Try another key.`, 'bad'); return; }
+  stCap = null; assignKey(id, slot, code);
+  const others = (CODEMAP.get(code) || []).filter(x => x !== id).map(x => BIND_ACTIONS.find(a => a.id === x).name);
+  if (others.length) setMsg(`${keyLabel(code)} is also bound to ${others.join(' and ')}. Conflicts are shown in red.`, 'bad'); else setMsg(`Bound to ${keyLabel(code)}.`, 'good');
+}, true);
+function keyRow(a) {
+  const { row, ctl } = rowShell(a.name); row.classList.add('keyrow'); ctl.style.display = 'contents';
+  const lbl = row.firstChild, btns = [0, 1].map(slot => {
+    const b = dom('button', 'keybtn'); b.type = 'button'; b.addEventListener('click', () => startCapture(a.id, slot)); ctl.append(b); return b;
+  });
+  stSlots[a.id] = btns;
+  stRows.push(() => {
+    lbl.textContent = a.grab != null ? `Grab ${a.grab + 1} · ${GRABS[gear][a.grab]}` : a.name;
+    btns.forEach((b, slot) => {
+      const code = BIND[a.id][slot], listening = stCap && stCap.id === a.id && stCap.slot === slot;
+      b.textContent = listening ? 'Press a key…' : keyLabel(code);
+      b.classList.toggle('listen', !!listening); b.classList.toggle('empty', !code && !listening);
+      b.classList.toggle('bad', !!code && (CODEMAP.get(code) || []).length > 1);
+      b.setAttribute('aria-label', `${lbl.textContent}, key ${slot + 1}: ${code ? keyLabel(code) : 'not set'}. Press to change.`);
+    });
+  });
+  return row;
+}
+function buildControls() {
+  const pane = dom('div', 'set-pane');
+  stBanner = dom('div', 'set-banner'); stBanner.setAttribute('role', 'status');
+  stRows.push(() => { const bad = [...CODEMAP].filter(([, ids]) => ids.length > 1); stBanner.hidden = !bad.length; stBanner.textContent = bad.length ? 'Conflicts: ' + bad.map(([c, ids]) => `${keyLabel(c)} → ${ids.map(x => BIND_ACTIONS.find(a => a.id === x).name).join(' + ')}`).join(' · ') : ''; });
+  stMsgEl = dom('div', 'set-msg'); stMsgEl.setAttribute('role', 'status');
+  const top = group('Keyboard', btnRow('Defaults', 'Reset keys to defaults', () => { S.binds = {}; cancelCapture(); commitBinds(); setMsg('Keys reset to defaults.', 'good'); }, 'Esc always pauses and cancels, and can’t be rebound'), stBanner, stMsgEl);
+  pane.append(top);
+  for (const grp of ['Riding', 'Grabs', 'Game', 'VIP']) pane.append(group(grp, ...BIND_ACTIONS.filter(a => a.grp === grp).map(keyRow)));
+  pane.append(group('Controller', rngRow({ k: 'padDead', label: 'Stick deadzone', min: 0, max: .5, step: .01, fmt: pct, hint: 'Ignore small stick movements' }),
+    boolRow('padInvertX', 'Invert steering', null, 'Flips left / right on the sticks'), boolRow('padInvertY', 'Invert tuck / flip', null, 'Flips up / down on the left stick')));
+  return pane;
+}
+
+// ----- data: export / import / reset -----
+function armed(btn, text, fn) { // two-step button: the first click arms it, the second does the thing
+  if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); delete btn.dataset.armed; btn.textContent = btn.dataset.label; fn(); return; }
+  btn.dataset.label = btn.textContent; btn.textContent = text;
+  btn.dataset.armed = setTimeout(() => { delete btn.dataset.armed; btn.textContent = btn.dataset.label; }, 4000);
+}
+function buildData() {
+  const pane = dom('div', 'set-pane');
+  const msg = dom('div', 'set-msg'); msg.setAttribute('role', 'status');
+  const say = (t, k) => { msg.textContent = t; msg.className = 'set-msg' + (k ? ' ' + k : ''); };
+  const out = dom('textarea', 'set-code'); out.id = 'stExport'; out.readOnly = true; out.rows = 3; out.placeholder = 'Press "Make save code" to get a code you can keep or move to another computer.'; out.setAttribute('aria-label', 'Save code');
+  const make = btnRow('Export', 'Make save code', () => { out.value = Save.exportCode(); out.focus(); out.select(); say('Copy this code somewhere safe. It holds your settings, best scores and achievements.', 'good'); }, null);
+  const copy = btnRow('Copy', 'Copy to clipboard', async () => {
+    if (!out.value) out.value = Save.exportCode();
+    try { await navigator.clipboard.writeText(out.value); say('Save code copied.', 'good'); } catch (e) { out.focus(); out.select(); say('Press Ctrl/Cmd+C to copy the selected code.'); }
+  }, null);
+  const inp = dom('textarea', 'set-code'); inp.id = 'stImport'; inp.rows = 3; inp.placeholder = 'Paste a save code here'; inp.setAttribute('aria-label', 'Paste a save code'); inp.spellcheck = false;
+  const imp = btnRow('Import', 'Import save code', b => {
+    if (!Save.parseCode(inp.value)) { say("That code isn't valid. Check you pasted all of it.", 'bad'); return; }
+    armed(b, 'Replace my save? Click again', () => {
+      const err = Save.importCode(inp.value); if (err) { say(err, 'bad'); return; }
+      say('Save imported. Reloading…', 'good'); setTimeout(() => location.reload(), 700);
+    });
+  }, 'Replaces your current save');
+  const confirm = dom('div', 'set-confirm'); confirm.hidden = true; confirm.setAttribute('role', 'alertdialog'); confirm.setAttribute('aria-label', 'Confirm reset progress');
+  const cancel = dom('button', 'btn small', 'Cancel'); cancel.type = 'button';
+  const yes = dom('button', 'btn small danger go', 'Yes, erase my progress'); yes.type = 'button';
+  const cRow = dom('div', 'set-ctl'); cRow.append(cancel, yes);
+  const cr = dom('div', 'set-row'); cr.setAttribute('data-row', ''); cr.append(cRow); cr.style.cssText = 'display:block;border:0;padding:0';
+  confirm.append(dom('div', null, 'This erases best scores, achievements and stats, ghost runs, saved parks and your chosen kit. Your settings and VIP code stay. It can’t be undone.'), cr);
+  const reset = btnRow('Progress', 'Reset progress…', () => { confirm.hidden = false; cancel.focus(); }, 'Best scores, achievements, ghosts, parks', 'danger');
+  cancel.addEventListener('click', () => { confirm.hidden = true; reset.querySelector('button').focus(); });
+  yes.addEventListener('click', () => { Save.resetProgress(); confirm.hidden = true; say('Progress erased. Reloading…', 'good'); setTimeout(() => location.reload(), 700); });
+  const rs = btnRow('Settings', 'Reset settings to defaults', b => armed(b, 'Click again to confirm', () => { Save.resetSettings(); cancelCapture(); syncSettingsUI(); renderLegends(); say('Settings reset to defaults.', 'good'); }), 'Audio levels, keys, camera, display (quality and sound toggles stay)');
+  pane.append(group('Export', out, make, copy), group('Import', inp, imp), group('Reset', reset, confirm, rs, msg));
+  return pane;
+}
+
+function initSettingsUI() {
+  if (stBuilt) return; stBuilt = true;
+  const tabs = $('stTabs'), body = $('stBody'), panes = {};
+  for (const [id, name] of SET_TABS) {
+    const b = dom('button', null, name); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.stab = id; b.addEventListener('click', () => showSetTab(id)); tabs.append(b);
+  }
+  panes.audio = dom('div', 'set-pane');
+  panes.audio.append(group('Volume',
+    rngRow({ k: 'volMaster', label: 'Master', min: 0, max: 1, step: .05, fmt: pct, after: applyAudio }),
+    rngRow({ k: 'volSfx', label: 'Sound effects', min: 0, max: 1, step: .05, fmt: pct, after: applyAudio }),
+    rngRow({ k: 'volMusic', label: 'Music', min: 0, max: 1, step: .05, fmt: pct, after: applyAudio })),
+  group('Switches',
+    segRow({ label: 'Sound effects', hint: () => `${keyLabel(BIND.sound[0])} toggles it while riding`, opts: [['1', 'On'], ['0', 'Off']], get: () => Sfx.on ? '1' : '0', set: v => setSound(v === '1') }),
+    segRow({ label: 'Music', hint: () => `${keyLabel(BIND.music[0])} toggles it while riding`, opts: [['1', 'On'], ['0', 'Off']], get: () => Music.on ? '1' : '0', set: v => setMusic(v === '1') })));
+  panes.controls = buildControls();
+  panes.camera = dom('div', 'set-pane');
+  panes.camera.append(group('Chase camera',
+    rngRow({ k: 'camDist', label: 'Distance', min: 4, max: 12, step: .5, fmt: v => v.toFixed(1) + ' m', hint: 'How far behind you the camera sits' }),
+    rngRow({ k: 'camHeight', label: 'Height', min: 1.2, max: 5, step: .1, fmt: v => v.toFixed(1) + ' m' }),
+    rngRow({ k: 'camFov', label: 'Field of view', min: 50, max: 90, step: 1, fmt: v => Math.round(v) + '°', hint: 'Wider shows more, narrower feels slower' }),
+    boolRow('camShake', 'Camera shake', null, 'Landing thumps and high-speed buffet'),
+    btnRow('Defaults', 'Reset camera', () => { for (const k of ['camDist', 'camHeight', 'camFov', 'camShake']) S[k] = SET_DEF[k]; flushSettings(); syncSettingsUI(); })));
+  panes.display = dom('div', 'set-pane');
+  panes.display.append(group('Display',
+    segRow({ label: 'Graphics', hint: 'Terrain detail changes on the next course load if you switch mid-run', opts: [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra']], get: () => qualityKey, set: chooseQuality }),
+    segRow({ label: 'Frame rate', hint: () => `${keyLabel(BIND.fps[0])} toggles the readout`, opts: [['1', 'Show'], ['0', 'Hide']], get: () => fpsOn ? '1' : '0', set: v => setFps(v === '1') }),
+    segRow({ label: 'Reduce motion', hint: 'Auto follows your system. Reduced stops camera effects, the score roll-up and menu animation. Full ignores your system for camera effects.', opts: [['auto', 'Auto'], ['on', 'Reduced'], ['off', 'Full']], get: () => S.reduceMotion, set: v => { S.reduceMotion = v; applyDisplay(); flushSettings(); } }),
+    rngRow({ k: 'uiScale', label: 'UI scale', min: .8, max: 1.5, step: .05, fmt: pct, after: applyDisplay, hint: 'Scales the menus and the HUD' })));
+  panes.gameplay = dom('div', 'set-pane');
+  panes.gameplay.append(group('Gameplay',
+    segRow({ label: 'Speed units', opts: [['kmh', 'km/h'], ['mph', 'mph']], get: () => S.units, set: v => { S.units = v; hud.last = {}; flushSettings(); } }),
+    rngRow({ k: 'hudOpacity', label: 'HUD opacity', min: .35, max: 1, step: .05, fmt: pct, after: applyDisplay, hint: 'Fade the score, speed and minimap while you ride' })));
+  panes.data = buildData();
+  for (const [id] of SET_TABS) { panes[id].dataset.sp = id; body.append(panes[id]); }
+  syncSettingsUI();
+}
+function showSetTab(t) {
+  if (!SET_TABS.some(x => x[0] === t)) t = 'audio';
+  cancelCapture(); stTab = t;
+  document.querySelectorAll('#stTabs [data-stab]').forEach(b => { b.setAttribute('aria-selected', b.dataset.stab === t ? 'true' : 'false'); b.tabIndex = b.dataset.stab === t ? 0 : -1; });
+  document.querySelectorAll('#stBody [data-sp]').forEach(p => { p.hidden = p.dataset.sp !== t; });
+}
+function openSettings(from, tab) {
+  if (settingsOpen) return;
+  initSettingsUI(); stFrom = from; settingsOpen = true; keys.clear();
+  $(from === 'pause' ? 'pause' : 'menu').hidden = true; $('settings').hidden = false; $('settings').scrollTop = 0;
+  showSetTab(tab || stTab); syncSettingsUI(); renderLegends();
+  const t = document.querySelector('#stTabs [aria-selected="true"]'); if (t) t.focus();
+  startPadNav();
+}
+function closeSettings() {
+  if (!settingsOpen) return;
+  cancelCapture(); flushSettings(); settingsOpen = false; $('settings').hidden = true;
+  if (stFrom === 'pause') { $('pause').hidden = false; $('pauseSetBtn').focus(); } else { $('menu').hidden = false; $('setBtn').focus(); }
+}
+// keyboard and controller navigation: up/down move between rows, left/right adjust sliders and move along segments
+const stVisible = () => [...document.querySelectorAll('#settings [data-row]')].filter(r => r.getClientRects().length);
+const stFocusables = row => [...row.querySelectorAll('button:not([disabled]), input, textarea')].filter(f => f.getClientRects().length);
+function stNav(dir) {
+  document.documentElement.classList.add('nav-on');
+  const a = document.activeElement, rows = stVisible(), row = a && a.closest && a.closest('#settings [data-row]');
+  if (!row || !rows.includes(row)) { const f = stFocusables(rows[0] || document.body)[0]; if (f) f.focus(); return; }
+  const foc = stFocusables(row), idx = foc.indexOf(a);
+  if (dir === 'left' || dir === 'right') {
+    const d = dir === 'left' ? -1 : 1;
+    if (a.type === 'range') { a.value = clamp(+a.value + d * (+a.step || 1), +a.min, +a.max); a.dispatchEvent(new Event('input', { bubbles: true })); }
+    else if (row.id === 'stTabs') stCycleTab(d, true);
+    else if (foc.length > 1) foc[clamp(idx + d, 0, foc.length - 1)].focus();
+    return;
+  }
+  const ri = rows.indexOf(row) + (dir === 'up' ? -1 : 1); if (ri < 0 || ri >= rows.length) return;
+  const tf = stFocusables(rows[ri]); if (!tf.length) return;
+  const pressed = tf.find(b => b.getAttribute('aria-pressed') === 'true');
+  (rows[ri].classList.contains('keyrow') ? tf[Math.min(Math.max(idx, 0), tf.length - 1)] : pressed || tf[Math.min(Math.max(idx, 0), tf.length - 1)]).focus();
+}
+function stCycleTab(d, focus) {
+  const i = clamp(SET_TABS.findIndex(x => x[0] === stTab) + d, 0, SET_TABS.length - 1);
+  showSetTab(SET_TABS[i][0]); if (focus) document.querySelector('#stTabs [aria-selected="true"]').focus();
+}
+window.addEventListener('keydown', e => { // after the game's own handler, which ignores keys while Settings is open
+  if (!settingsOpen || stCap) return;
+  document.documentElement.classList.add('nav-on');
+  if (e.code === 'Escape') { e.preventDefault(); closeSettings(); return; }
+  const t = e.target; if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
+  const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.code];
+  if (dir) { e.preventDefault(); stNav(dir); }
+});
+document.addEventListener('pointerdown', () => document.documentElement.classList.remove('nav-on'), true);
+window.addEventListener('blur', cancelCapture);
+let padNavOn = false, padPrevBtn = {}, padDir = null, padNext = 0;
+function startPadNav() {
+  const gp = (navigator.getGamepads ? [...navigator.getGamepads()] : []).find(p => p && p.connected);
+  padPrevBtn = {}; if (gp) gp.buttons.forEach((b, i) => { padPrevBtn[i] = b.pressed; }); // a button still held from opening Settings doesn't count
+  padDir = null; if (!padNavOn) { padNavOn = true; requestAnimationFrame(padNav); }
+}
+function padNav(now) {
+  if (!settingsOpen) { padNavOn = false; return; }
+  requestAnimationFrame(padNav);
+  const gp = (navigator.getGamepads ? [...navigator.getGamepads()] : []).find(p => p && p.connected); if (!gp || stCap) return;
+  const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), edge = i => { const on = b(i), was = padPrevBtn[i]; padPrevBtn[i] = on; return on && !was; };
+  const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+  const dir = b(12) ? 'up' : b(13) ? 'down' : b(14) ? 'left' : b(15) ? 'right' : ay < -.6 ? 'up' : ay > .6 ? 'down' : ax < -.6 ? 'left' : ax > .6 ? 'right' : null;
+  if (!dir) padDir = null;
+  else if (dir !== padDir) { padDir = dir; padNext = now + 380; stNav(dir); }
+  else if (now > padNext) { padNext = now + 110; stNav(dir); }
+  if (edge(0)) { const a = document.activeElement; if (a && a.tagName === 'BUTTON') { document.documentElement.classList.add('nav-on'); a.click(); } }
+  if (edge(1)) closeSettings();
+  if (edge(4)) stCycleTab(-1, true); if (edge(5)) stCycleTab(1, true);
+}
+$('setBtn').addEventListener('click', () => openSettings('menu'));
+$('pauseSetBtn').addEventListener('click', () => openSettings('pause'));
+$('rebindBtn').addEventListener('click', () => openSettings('menu', 'controls'));
+$('stClose').addEventListener('click', closeSettings);
+
 function boot() {
   $('mpUrl').value = MP.url;
   resize();
-  const t = store.get('slpl-tag'); if (t) $('tagInput').value = t;
+  const t = store.get('slpl-tag'); if (t) $('tagInput').value = t.slice(0, 12);
   if (store.get('slpl-mute') === '1') { Sfx.on = false; $('muteBtn').textContent = 'Sound: off'; }
+  $('fps').hidden = !fpsOn; initSettingsUI();
   $('musicBtn').textContent = 'Music: ' + (Music.on ? 'on' : 'off');
   document.querySelectorAll('[data-music]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.music === '1') === Music.on ? 'true' : 'false'));
   buildWorld('cardrona'); resetPlayer(); newRun(); renderCards(); renderPicker(); renderVip();
