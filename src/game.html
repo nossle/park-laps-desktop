@@ -565,7 +565,9 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .btn.danger{border-color:var(--bad);color:var(--bad)}
 .btn.danger.go{background:var(--bad);color:#fff}
 .set-pad{margin:0}
-.nav-on #settings :focus{outline:2px solid var(--dye);outline-offset:2px}
+.nav-on .overlay :focus,.nav-on #replayBar :focus,.nav-on #photoBar :focus{outline:3px solid var(--dye);outline-offset:3px;box-shadow:0 0 0 7px rgba(58,166,255,.28)}
+.nav-on .card:focus,.nav-on .mtn:focus,.nav-on .lift:focus{outline-offset:-3px}
+.nav-on .overlay canvas:focus{outline:none}
 @media (max-width:620px){.set-row{grid-template-columns:1fr}.keyrow{grid-template-columns:1fr auto auto}}
 </style>
 
@@ -813,6 +815,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
       <button type="button" class="btn" id="achBtn">Achievements <span class="pill" id="achPill"></span></button>
       <button type="button" class="btn" id="tutBtn">Tutorial</button>
       <button type="button" class="btn" id="setBtn">Settings</button>
+      <button type="button" class="btn" id="quitAppBtn" hidden>Quit</button>
       <div class="field tagfield">
         <label for="tagInput">Rider tag</label>
         <input id="tagInput" maxlength="12" autocomplete="off" placeholder="YOUR TAG">
@@ -893,6 +896,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
   <div class="panel pause-card">
     <div class="eyebrow">Take a breather</div>
     <h2>Paused</h2>
+    <p class="fine" id="pauseNote" role="status" hidden></p>
     <div class="stack">
       <button type="button" class="btn primary" id="resumeBtn">Resume <kbd>Esc</kbd></button>
       <button type="button" class="btn" id="restartBtn">Restart</button>
@@ -4188,8 +4192,9 @@ window.addEventListener('pointerdown', startAudioOnGesture); window.addEventList
 const keys = new Set();
 const touchKeys = { left: false, right: false, up: false, down: false, jump: false, grab: false };
 const input = { steer: 0, arrows: 0, roll: 0, pitch: 0, tuck: false, brake: false, jump: false, butter: false, grab: null };
-let jumpReleased = false, prevJump = false, padStartPrev = false;
+let jumpReleased = false, prevJump = false;
 // Keys are looked up through BIND / CODEMAP (see the Save data & settings section), so players can rebind them in Settings.
+const connectedPads = () => (navigator.getGamepads ? [...navigator.getGamepads()] : []).filter(p => p && p.connected);
 function readInput() {
   const k = id => { const b = BIND[id]; for (let i = 0; i < b.length; i++) if (keys.has(b[i])) return true; return false; };
   let steer = (k('right') ? 1 : 0) - (k('left') ? 1 : 0) + (touchKeys.right ? 1 : 0) - (touchKeys.left ? 1 : 0);
@@ -4197,23 +4202,21 @@ function readInput() {
   let roll = 0, up = k('tuck') || touchKeys.up, down = k('brake') || touchKeys.down;
   let jump = k('pop') || touchKeys.jump, butter = k('butter'), grabIdx = touchKeys.grab ? 0 : -1;
   for (let i = 0; i < 8; i++) if (k('grab' + (i + 1))) { grabIdx = i; break; }
-  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  for (const gp of pads) {
-    if (!gp || !gp.connected) continue;
+  let sx = 0, rxx = 0;
+  for (const gp of connectedPads()) { // every connected pad counts; sticks take the strongest, buttons add up
     const dzv = S.padDead, dz = v => { const a = Math.abs(v); return a < dzv ? 0 : Math.sign(v) * (a - dzv) / (1 - dzv); }, b = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
     let lx = dz(gp.axes[0] || 0), ly = dz(gp.axes[1] || 0), rx = dz(gp.axes[2] || 0);
     if (S.padInvertX) { lx = -lx; rx = -rx; } if (S.padInvertY) ly = -ly;
-    if (lx) steer = lx; if (rx) roll = rx;
+    if (Math.abs(lx) > Math.abs(sx)) sx = lx; if (Math.abs(rx) > Math.abs(rxx)) rxx = rx;
     if (ly < -.5 || b(7)) up = true;
     if (ly > .5 || b(6)) down = true;
     if (b(0)) jump = true; if (b(1)) butter = true;
     const lb = b(4), rb = b(5), bx = b(2), by = b(3); // bumper + X/Y reaches the second set of grabs
     if (lb && bx) grabIdx = 4; else if (lb && by) grabIdx = 5; else if (rb && bx) grabIdx = 6; else if (rb && by) grabIdx = 7;
     else if (lb) grabIdx = 0; else if (bx) grabIdx = 1; else if (by) grabIdx = 2; else if (rb) grabIdx = 3;
-    const st = b(9); if (st && !padStartPrev && !settingsOpen && (mode === 'play' || mode === 'paused')) togglePause(); padStartPrev = st;
     if (mode === 'lift' && b(0) && lift) lift.skip = true;
-    break;
   }
+  if (sx) steer = sx; if (rxx) roll = rxx;
   input.steer = clamp(steer, -1, 1); input.arrows = arrows; input.roll = clamp(roll || arrows, -1, 1);
   input.tuck = up; input.brake = down; input.pitch = (down ? 1 : 0) - (up ? 1 : 0);
   if (prevJump && !jump) jumpReleased = true;
@@ -4223,6 +4226,8 @@ function readInput() {
 window.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
   if (settingsOpen) return; // the Settings screen handles its own keys
+  if (/^Meta/.test(e.code)) { keys.clear(); return; } // macOS never sends keyup for keys held under Cmd
+  if (e.metaKey || e.ctrlKey || e.altKey) return; // Cmd/Ctrl/Alt combos belong to the system, not the rider
   const code = normCode(e.code), acts = CODEMAP.get(code) || [], is = id => acts.includes(id), held = acts.some(a => HELD_ACTIONS.has(a));
   if (mode === 'play' || mode === 'paused') {
     if (held) { keys.add(code); e.preventDefault(); }
@@ -4255,8 +4260,8 @@ window.addEventListener('keydown', e => {
   }
   else if (mode === 'menu' && e.code === 'Enter' && document.activeElement === document.body) startRun();
 });
-window.addEventListener('keyup', e => { if (keys.delete(normCode(e.code)) && mode === 'play') e.preventDefault(); });
-window.addEventListener('blur', () => { keys.clear(); for (const k in touchKeys) touchKeys[k] = false; });
+window.addEventListener('keyup', e => { if (/^Meta/.test(e.code)) keys.clear(); else if (keys.delete(normCode(e.code)) && mode === 'play') e.preventDefault(); });
+window.addEventListener('blur', () => { keys.clear(); for (const k in touchKeys) touchKeys[k] = false; autoPause('The window lost focus.'); });
 document.querySelectorAll('#touch [data-k]').forEach(b => {
   const k = b.dataset.k;
   const on = e => { e.preventDefault(); b.classList.add('on'); touchKeys[k] = true; try { b.setPointerCapture(e.pointerId); } catch (_) {} };
@@ -5056,9 +5061,15 @@ function startRun() {
 }
 let pausedFrom = 'play';
 function togglePause() {
+  disarmQuit();
   if (mode === 'play' || mode === 'lift') { pausedFrom = mode; mode = 'paused'; $('pause').hidden = false; $('resumeBtn').focus(); }
-  else if (mode === 'paused') { mode = pausedFrom || 'play'; $('pause').hidden = true; document.activeElement && document.activeElement.blur(); }
+  else if (mode === 'paused') { mode = pausedFrom || 'play'; $('pause').hidden = true; $('pauseNote').hidden = true; document.activeElement && document.activeElement.blur(); }
 }
+function autoPause(why) { // window blur or a pad unplugged mid-ride: stop the clock and say why
+  if (settingsOpen || (mode !== 'play' && mode !== 'lift')) return;
+  keys.clear(); togglePause(); $('pauseNote').textContent = why + ' Paused.'; $('pauseNote').hidden = false;
+}
+function disarmQuit() { const b = $('quitBtn'); if (b.dataset.armed) { clearTimeout(+b.dataset.armed); delete b.dataset.armed; b.textContent = b.dataset.label; } }
 function setSound(on) { Sfx.on = on; $('muteBtn').textContent = 'Sound: ' + (on ? 'on' : 'off'); store.set('slpl-mute', on ? '0' : '1'); syncSettingsUI(); }
 function toggleMute() { setSound(!Sfx.on); }
 function setFps(on) { fpsOn = on; $('fps').hidden = !on; S.fps = on; saveSettings(); syncSettingsUI(); }
@@ -5365,7 +5376,7 @@ $('againBtn').addEventListener('click', () => freeroam ? startFreeroam(freeMtn) 
 $('menuBtn').addEventListener('click', goMenu);
 $('resumeBtn').addEventListener('click', togglePause);
 $('restartBtn').addEventListener('click', () => { if (freeroam) { togglePause(); respawnTop(); } else startRun(); });
-$('quitBtn').addEventListener('click', () => freeroam ? endRun() : goMenu());
+$('quitBtn').addEventListener('click', e => armed(e.currentTarget, freeroam ? 'End the session? Press again' : 'Leave this lap? Press again', () => freeroam ? endRun() : goMenu()));
 function showTab(t) {
   if (!document.querySelector(`[data-pane="${t}"]`)) t = 'park';
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
@@ -5418,7 +5429,8 @@ $('copyBtn').addEventListener('click', () => {
   const fallback = () => { const r = document.createRange(); r.selectNodeContents($('chCode')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('chStatus').textContent = 'Selected. Press Ctrl/Cmd+C to copy.'; };
   try { navigator.clipboard.writeText(code).then(() => { $('chStatus').textContent = 'Copied.'; }, fallback); } catch (e) { fallback(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') togglePause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause('The window was hidden.'); });
+window.addEventListener('gamepaddisconnected', () => autoPause('A controller was disconnected.'));
 
 
 
@@ -6391,7 +6403,7 @@ function tutDevice() {
   const want = pad && (tut.padUsed || !tut.sawKey) ? 'pad' : tut.sawKey || !isTouch ? 'kb' : 'touch';
   if (want !== tut.dev) { tut.dev = want; tut.sig = ''; }
 }
-window.addEventListener('keydown', e => { if (GAME_KEYS.has(e.code)) { tut.sawKey = true; tut.padUsed = false; } });
+window.addEventListener('keydown', e => { if ((CODEMAP.get(normCode(e.code)) || []).some(x => HELD_ACTIONS.has(x))) { tut.sawKey = true; tut.padUsed = false; } });
 
 function tutTick(dt) {
   if (!tut.on || mode !== 'play') return;
@@ -6547,6 +6559,7 @@ function buildControls() {
   pane.append(top);
   for (const grp of ['Riding', 'Grabs', 'Game', 'VIP']) pane.append(group(grp, ...BIND_ACTIONS.filter(a => a.grp === grp).map(keyRow)));
   pane.append(group('Controller', rngRow({ k: 'padDead', label: 'Stick deadzone', min: 0, max: .5, step: .01, fmt: pct, hint: 'Ignore small stick movements' }),
+    btnRow('Detected', 'Check controllers', b => { const n = connectedPads().length; setMsg(n ? (padNote() || `${n} controller${n > 1 ? 's' : ''} connected with the standard layout.`) : 'No controller found. Press a button on it first.', padNote() ? 'bad' : 'good'); }, () => padNote() || 'Every connected controller works at once'),
     boolRow('padInvertX', 'Invert steering', null, 'Flips left / right on the sticks'), boolRow('padInvertY', 'Invert tuck / flip', null, 'Flips up / down on the left stick')));
   return pane;
 }
@@ -6614,6 +6627,8 @@ function initSettingsUI() {
   panes.display = dom('div', 'set-pane');
   panes.display.append(group('Display',
     segRow({ label: 'Graphics', hint: 'Terrain detail changes on the next course load if you switch mid-run', opts: [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra']], get: () => qualityKey, set: chooseQuality }),
+    ...(document.fullscreenEnabled ? [segRow({ label: 'Fullscreen', hint: () => fsErr || 'F11 also works on Windows', opts: [['1', 'On'], ['0', 'Off']], get: () => document.fullscreenElement ? '1' : '0',
+      set: v => { fsErr = ''; const p = v === '1' ? document.documentElement.requestFullscreen() : (document.fullscreenElement ? document.exitFullscreen() : null); if (p && p.catch) p.catch(() => { fsErr = 'Fullscreen was refused. Use the window controls instead.'; syncSettingsUI(); }); } })] : []),
     segRow({ label: 'Frame rate', hint: () => `${keyLabel(BIND.fps[0])} toggles the readout`, opts: [['1', 'Show'], ['0', 'Hide']], get: () => fpsOn ? '1' : '0', set: v => setFps(v === '1') }),
     segRow({ label: 'Reduce motion', hint: 'Auto follows your system. Reduced stops camera effects, the score roll-up and menu animation. Full ignores your system for camera effects.', opts: [['auto', 'Auto'], ['on', 'Reduced'], ['off', 'Full']], get: () => S.reduceMotion, set: v => { S.reduceMotion = v; applyDisplay(); flushSettings(); } }),
     rngRow({ k: 'uiScale', label: 'UI scale', min: .8, max: 1.5, step: .05, fmt: pct, after: applyDisplay, hint: 'Scales the menus and the HUD' })));
@@ -6625,6 +6640,8 @@ function initSettingsUI() {
   for (const [id] of SET_TABS) { panes[id].dataset.sp = id; body.append(panes[id]); }
   syncSettingsUI();
 }
+let fsErr = '';
+document.addEventListener('fullscreenchange', () => syncSettingsUI());
 function showSetTab(t) {
   if (!SET_TABS.some(x => x[0] === t)) t = 'audio';
   cancelCapture(); stTab = t;
@@ -6637,36 +6654,111 @@ function openSettings(from, tab) {
   $(from === 'pause' ? 'pause' : 'menu').hidden = true; $('settings').hidden = false; $('settings').scrollTop = 0;
   showSetTab(tab || stTab); syncSettingsUI(); renderLegends();
   const t = document.querySelector('#stTabs [aria-selected="true"]'); if (t) t.focus();
-  startPadNav();
 }
 function closeSettings() {
   if (!settingsOpen) return;
   cancelCapture(); flushSettings(); settingsOpen = false; $('settings').hidden = true;
   if (stFrom === 'pause') { $('pause').hidden = false; $('pauseSetBtn').focus(); } else { $('menu').hidden = false; $('setBtn').focus(); }
 }
-// keyboard and controller navigation: up/down move between rows, left/right adjust sliders and move along segments
-const stVisible = () => [...document.querySelectorAll('#settings [data-row]')].filter(r => r.getClientRects().length);
-const stFocusables = row => [...row.querySelectorAll('button:not([disabled]), input, textarea')].filter(f => f.getClientRects().length);
-function stNav(dir) {
-  document.documentElement.classList.add('nav-on');
-  const a = document.activeElement, rows = stVisible(), row = a && a.closest && a.closest('#settings [data-row]');
-  if (!row || !rows.includes(row)) { const f = stFocusables(rows[0] || document.body)[0]; if (f) f.focus(); return; }
-  const foc = stFocusables(row), idx = foc.indexOf(a);
-  if (dir === 'left' || dir === 'right') {
-    const d = dir === 'left' ? -1 : 1;
-    if (a.type === 'range') { a.value = clamp(+a.value + d * (+a.step || 1), +a.min, +a.max); a.dispatchEvent(new Event('input', { bubbles: true })); }
-    else if (row.id === 'stTabs') stCycleTab(d, true);
-    else if (foc.length > 1) foc[clamp(idx + d, 0, foc.length - 1)].focus();
-    return;
-  }
-  const ri = rows.indexOf(row) + (dir === 'up' ? -1 : 1); if (ri < 0 || ri >= rows.length) return;
-  const tf = stFocusables(rows[ri]); if (!tf.length) return;
-  const pressed = tf.find(b => b.getAttribute('aria-pressed') === 'true');
-  (rows[ri].classList.contains('keyrow') ? tf[Math.min(Math.max(idx, 0), tf.length - 1)] : pressed || tf[Math.min(Math.max(idx, 0), tf.length - 1)]).focus();
-}
+// ----- focus navigation shared by Settings, menus, pause, results, dialogs: keyboard arrows (Settings) and the controller -----
 function stCycleTab(d, focus) {
   const i = clamp(SET_TABS.findIndex(x => x[0] === stTab) + d, 0, SET_TABS.length - 1);
   showSetTab(SET_TABS[i][0]); if (focus) document.querySelector('#stTabs [aria-selected="true"]').focus();
+}
+const UI_LAYERS = ['settings', 'tutOffer', 'tutDone', 'achList', 'pause', 'results', 'replayBar', 'photoBar', 'menu']; // topmost first
+function uiLayer() { for (const id of UI_LAYERS) { const el = $(id); if (el && !el.hidden) return el; } return null; }
+const uiFocusables = root => [...root.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])')].filter(f => f.getClientRects().length && getComputedStyle(f).visibility !== 'hidden');
+function uiDefault(layer) {
+  const fs = uiFocusables(layer);
+  return layer.id === 'menu' ? layer.querySelector('[data-tab][aria-selected="true"]') || fs[0]
+    : layer.id === 'settings' ? layer.querySelector('#stTabs [aria-selected="true"]') || fs[0]
+    : fs.find(f => f.classList.contains('primary')) || fs[0];
+}
+// spatial navigation: the nearest focusable lying in the pressed direction, weighting sideways offset over distance
+function uiMove(dir) {
+  const layer = uiLayer(); if (!layer) return;
+  document.documentElement.classList.add('nav-on');
+  let a = document.activeElement;
+  if (!a || !layer.contains(a) || !a.getClientRects().length) { const f = uiDefault(layer); if (f) f.focus(); return; }
+  if (a.type === 'range' && (dir === 'left' || dir === 'right')) { a.value = clamp(+a.value + (dir === 'left' ? -1 : 1) * (+a.step || 1), +a.min, +a.max); a.dispatchEvent(new Event('input', { bubbles: true })); return; }
+  if (a.getAttribute('role') === 'tab' && (dir === 'left' || dir === 'right')) { // moving along a tab strip switches section
+    const tabs = [...a.parentElement.querySelectorAll('[role="tab"]')], n = tabs[tabs.indexOf(a) + (dir === 'left' ? -1 : 1)];
+    if (n) { n.click(); n.focus(); } return;
+  }
+  const r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let best = null, bs = Infinity;
+  for (const c of uiFocusables(layer)) {
+    if (c === a) continue;
+    const q = c.getBoundingClientRect(), qx = q.left + q.width / 2, qy = q.top + q.height / 2;
+    let along, across;
+    if (dir === 'left' || dir === 'right') { const s = dir === 'left' ? -1 : 1; if ((qx - cx) * s < 2) continue; along = Math.max(0, s > 0 ? q.left - r.right : r.left - q.right); across = Math.abs(qy - cy); }
+    else { const s = dir === 'up' ? -1 : 1; if ((qy - cy) * s < 2) continue; along = Math.max(0, s > 0 ? q.top - r.bottom : r.top - q.bottom); across = Math.abs(qx - cx); }
+    const sc = along + across * 3 - (c.getAttribute('aria-pressed') === 'true' && (dir === 'up' || dir === 'down') ? 25 : 0);
+    if (sc < bs) { bs = sc; best = c; }
+  }
+  if (best) best.focus();
+  else if (dir === 'up' || dir === 'down') layer.scrollBy({ top: dir === 'up' ? -160 : 160 }); // nothing to focus that way: scroll
+}
+function uiBack(layer) { // B
+  const click = id => { const el = $(id); if (el && !el.hidden) el.click(); };
+  switch (layer.id) {
+    case 'settings': closeSettings(); break;
+    case 'pause': togglePause(); break;
+    case 'tutOffer': click('tutOfferNo'); break;
+    case 'tutDone': click('tutDoneMenu'); break;
+    case 'achList': click('achClose'); break;
+    case 'replayBar': click('rpExit'); break;
+    case 'photoBar': click('phExit'); break;
+    case 'results': if (!$('careerPanel').hidden) click('crMenu'); else click('menuBtn'); break;
+    case 'menu': { const lp = $('liftPick'), a = document.activeElement;
+      if (lp && !lp.hidden && a && lp.contains(a)) { const m = document.querySelector('[data-free][aria-pressed="true"]'); if (m) m.focus(); } break; }
+  }
+}
+function uiTab(d) { // LB / RB
+  if (settingsOpen) { stCycleTab(d, true); return; }
+  const l = uiLayer(); if (!l || l.id !== 'menu') return;
+  const tabs = [...l.querySelectorAll('[data-tab]')], i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true'), n = tabs[clamp(i + d, 0, tabs.length - 1)];
+  if (n && n !== tabs[i]) { n.click(); n.focus(); document.documentElement.classList.add('nav-on'); }
+}
+// One poll per animation frame, independent of the game mode, so Start can pause and resume and every screen answers the pad.
+let padPrev = [], padDir = null, padNext = 0, uiCur = null, uiSince = 0;
+const PAD_STD = { a: 0, b: 1, lb: 4, rb: 5, start: 9, up: 12, down: 13, left: 14, right: 15 };
+function padPoll(now) {
+  const pads = connectedPads(), cur = [];
+  let ax = 0, ay = 0;
+  for (const gp of pads) {
+    for (let i = 0; i < 17; i++) if (gp.buttons[i] && gp.buttons[i].pressed) cur[i] = true;
+    if (!ax && Math.abs(gp.axes[0] || 0) > .6) ax = gp.axes[0]; if (!ay && Math.abs(gp.axes[1] || 0) > .6) ay = gp.axes[1];
+  }
+  const was = padPrev, edge = i => !!cur[i] && !was[i]; padPrev = cur;
+  const layer = uiLayer(); if (layer !== uiCur) { uiCur = layer; uiSince = now; }
+  if (edge(PAD_STD.start) && !settingsOpen) {
+    if (mode === 'play' || mode === 'lift' || mode === 'paused') togglePause();
+    else if (mode === 'menu' && layer && layer.id === 'menu') $('dropIn').click();
+    return;
+  }
+  if (stCap) { if (edge(PAD_STD.b)) { cancelCapture(); setMsg(''); } return; } // waiting for a key: B cancels
+  if (!layer) { padDir = null; return; }
+  const dir = cur[PAD_STD.up] ? 'up' : cur[PAD_STD.down] ? 'down' : cur[PAD_STD.left] ? 'left' : cur[PAD_STD.right] ? 'right' : ay < 0 ? 'up' : ay > 0 ? 'down' : ax < 0 ? 'left' : ax > 0 ? 'right' : null;
+  if (!dir) padDir = null;
+  else if (dir !== padDir) { padDir = dir; padNext = now + 380; uiMove(dir); }
+  else if (now > padNext) { padNext = now + 110; uiMove(dir); }
+  const settled = now - uiSince > 450; // a button still being mashed from the ride shouldn't hit the screen that just appeared
+  if (edge(PAD_STD.a) && settled) {
+    const a = document.activeElement;
+    if (a && layer.contains(a) && a.tagName === 'BUTTON') { document.documentElement.classList.add('nav-on'); a.click(); }
+    else if (a && layer.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { if (a.type === 'color' || a.type === 'checkbox') a.click(); }
+    else uiMove('down');
+  }
+  if (edge(PAD_STD.b) && settled) uiBack(layer);
+  if (edge(PAD_STD.lb)) uiTab(-1); if (edge(PAD_STD.rb)) uiTab(1);
+}
+function padLoop(now) { requestAnimationFrame(padLoop); try { padPoll(now); } catch (e) { console.error(e); } }
+// controllers that don't report the standard layout get the standard button numbers on a best-effort basis
+const padNonStandard = () => connectedPads().filter(p => p.mapping !== 'standard');
+function padNote() {
+  const odd = padNonStandard();
+  return odd.length ? `Controller “${String(odd[0].id).slice(0, 40)}” doesn't use the standard layout, so some buttons may be mismatched. Try another mode or a different browser if it misbehaves.` : '';
 }
 window.addEventListener('keydown', e => { // after the game's own handler, which ignores keys while Settings is open
   if (!settingsOpen || stCap) return;
@@ -6674,31 +6766,12 @@ window.addEventListener('keydown', e => { // after the game's own handler, which
   if (e.code === 'Escape') { e.preventDefault(); closeSettings(); return; }
   const t = e.target; if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
   const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.code];
-  if (dir) { e.preventDefault(); stNav(dir); }
+  if (dir) { e.preventDefault(); uiMove(dir); }
 });
 document.addEventListener('pointerdown', () => document.documentElement.classList.remove('nav-on'), true);
 window.addEventListener('blur', cancelCapture);
-let padNavOn = false, padPrevBtn = {}, padDir = null, padNext = 0;
-function startPadNav() {
-  const gp = (navigator.getGamepads ? [...navigator.getGamepads()] : []).find(p => p && p.connected);
-  padPrevBtn = {}; if (gp) gp.buttons.forEach((b, i) => { padPrevBtn[i] = b.pressed; }); // a button still held from opening Settings doesn't count
-  padDir = null; if (!padNavOn) { padNavOn = true; requestAnimationFrame(padNav); }
-}
-function padNav(now) {
-  if (!settingsOpen) { padNavOn = false; return; }
-  requestAnimationFrame(padNav);
-  const gp = (navigator.getGamepads ? [...navigator.getGamepads()] : []).find(p => p && p.connected); if (!gp || stCap) return;
-  const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), edge = i => { const on = b(i), was = padPrevBtn[i]; padPrevBtn[i] = on; return on && !was; };
-  const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
-  const dir = b(12) ? 'up' : b(13) ? 'down' : b(14) ? 'left' : b(15) ? 'right' : ay < -.6 ? 'up' : ay > .6 ? 'down' : ax < -.6 ? 'left' : ax > .6 ? 'right' : null;
-  if (!dir) padDir = null;
-  else if (dir !== padDir) { padDir = dir; padNext = now + 380; stNav(dir); }
-  else if (now > padNext) { padNext = now + 110; stNav(dir); }
-  if (edge(0)) { const a = document.activeElement; if (a && a.tagName === 'BUTTON') { document.documentElement.classList.add('nav-on'); a.click(); } }
-  if (edge(1)) closeSettings();
-  if (edge(4)) stCycleTab(-1, true); if (edge(5)) stCycleTab(1, true);
-}
 $('setBtn').addEventListener('click', () => openSettings('menu'));
+if (/\bElectron\//.test(navigator.userAgent)) { $('quitAppBtn').hidden = false; $('quitAppBtn').addEventListener('click', () => window.close()); } // desktop app only
 $('pauseSetBtn').addEventListener('click', () => openSettings('pause'));
 $('rebindBtn').addEventListener('click', () => openSettings('menu', 'controls'));
 $('stClose').addEventListener('click', closeSettings);
@@ -6712,7 +6785,7 @@ function boot() {
   $('musicBtn').textContent = 'Music: ' + (Music.on ? 'on' : 'off');
   document.querySelectorAll('[data-music]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.music === '1') === Music.on ? 'true' : 'false'));
   buildWorld('cardrona'); resetPlayer(); newRun(); renderCards(); renderPicker(); renderVip();
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); requestAnimationFrame(padLoop);
   initNet();
   tutOffer();
 }
