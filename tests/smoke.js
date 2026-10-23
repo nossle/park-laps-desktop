@@ -92,6 +92,7 @@ async function main() {
     0`);
 
   async function scenario(name, fn) {
+    if (process.env.SMOKE_ONLY && !new RegExp(process.env.SMOKE_ONLY).test(name)) return; // e.g. SMOKE_ONLY='gamepad|blur' npm test
     current = name;
     const before = problems.length, t = Date.now();
     let status = 'PASS', detail = '';
@@ -219,6 +220,90 @@ async function main() {
   await scenario('menu tabs', async () => {
     for (const t of await ev(`[...document.querySelectorAll('[data-tab]')].map(b => b.dataset.tab)`)) await ev(`showTab(${JSON.stringify(t)}); 0`);
     const r = await ev('T.step(10)'); assert(!r.nan, 'NaN after tabs');
+  });
+
+  // ---- input: gamepad, modifier keys, blur ----
+  const padSetup = `
+    window.FP = { connected: true, index: 0, id: 'Fake pad (STANDARD GAMEPAD)', mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    navigator.getGamepads = () => [window.FP, null, null, null];
+    window.press = (i, n = 1) => { for (let k = 0; k < n; k++) { FP.buttons[i].pressed = true; T.now += 60; padPoll(T.now); FP.buttons[i].pressed = false; T.now += 60; padPoll(T.now); } };
+    0`;
+  const BTN = { a: 0, b: 1, lb: 4, rb: 5, start: 9, up: 12, down: 13 };
+
+  await scenario('gamepad: menu -> run -> pause -> resume', async () => {
+    await ev(padSetup);
+    await ev(`showTab('park'); 0`);
+    await ev(`T.now += 2000; padPoll(T.now); T.now += 600; padPoll(T.now); 0`);
+    // the first-launch tutorial offer is on top: B declines it
+    if (await ev(`!$('tutOffer').hidden`)) {
+      await ev(`press(${BTN.b})`);
+      assert(await ev(`$('tutOffer').hidden`), 'B did not dismiss the tutorial offer: ' + await ev(`JSON.stringify({l: uiLayer() && uiLayer().id, cur: uiCur && uiCur.id, since: uiSince, now: T.now, prev: padPrev, n: connectedPads().length, mode})`));
+    }
+    await ev(`press(${BTN.down})`); // first press focuses the selected tab
+    assert(await ev(`document.activeElement && document.activeElement.dataset.tab === 'park'`), 'first D-pad press did not focus the Park tab');
+    let reached = false;
+    for (let i = 0; i < 25 && !reached; i++) { await ev(`press(${BTN.down})`); reached = await ev(`document.activeElement && document.activeElement.id === 'dropIn'`); }
+    assert(reached, 'D-pad down never reached Drop in, focus on ' + await ev(`document.activeElement && (document.activeElement.id || document.activeElement.className)`));
+    assert(await ev(`document.documentElement.classList.contains('nav-on')`), 'focus ring class missing');
+    await ev(`T.now += 600; padPoll(T.now); press(${BTN.a})`);
+    assert(await mode() === 'play', 'A on Drop in did not start the run, mode=' + await mode());
+    await ev('T.step(30)');
+    await ev(`press(${BTN.start})`);
+    assert(await mode() === 'paused' && await ev(`!$('pause').hidden`), 'Start did not pause');
+    await ev(`press(${BTN.start})`);
+    assert(await mode() === 'play' && await ev(`$('pause').hidden`), 'Start did not resume');
+    // pause, then B resumes; Menu asks for confirmation first
+    await ev(`press(${BTN.start}); T.now += 600; padPoll(T.now); press(${BTN.b})`);
+    assert(await mode() === 'play', 'B did not resume from pause');
+    await ev(`press(${BTN.start}); T.now += 600; padPoll(T.now); 0`);
+    await ev(`$('quitBtn').focus(); press(${BTN.a})`);
+    assert(await mode() === 'paused', 'Menu left the run without confirmation');
+    await ev(`press(${BTN.a})`);
+    assert(await mode() === 'menu', 'second A did not confirm leaving, mode=' + await mode());
+    // LB/RB switch menu tabs
+    await ev(`T.now += 600; padPoll(T.now); press(${BTN.rb})`);
+    assert(await ev(`document.querySelector('[data-tab][aria-selected="true"]').dataset.tab`) === 'free', 'RB did not switch tab');
+    await ev(`press(${BTN.lb})`);
+    // Start on the menu drops in
+    await ev(`press(${BTN.start})`);
+    assert(await mode() === 'play', 'Start on the menu did not drop in');
+    await ev(`press(${BTN.start}); $('quitBtn').click(); $('quitBtn').click(); 0`);
+    await ev(`FP.connected = false; navigator.getGamepads = () => []; 0`);
+  });
+
+  await scenario('gamepad disconnect pauses', async () => {
+    await ev(`selected = 'cardrona'; startRun(); 0`);
+    await ev(`window.dispatchEvent(new Event('gamepaddisconnected')); 0`);
+    assert(await mode() === 'paused' && await ev(`!$('pauseNote').hidden`), 'disconnect did not pause with a note');
+    await ev('togglePause(); goMenu(); 0');
+  });
+
+  await scenario('Meta+S leaves no key held', async () => {
+    await ev(`selected = 'cardrona'; startRun(); 0`);
+    await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'MetaLeft', key: 'Meta', metaKey: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyS', key: 's', metaKey: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'MetaLeft', key: 'Meta' })); 0`);
+    assert(await ev('keys.size') === 0, 'keys held after Meta+S: ' + await ev('[...keys]'));
+    // a key already held when Cmd goes down is released with it
+    await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', key: 'd' }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'MetaRight', key: 'Meta', metaKey: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'MetaRight', key: 'Meta' })); 0`);
+    assert(await ev('keys.size') === 0, 'KeyD stuck after Meta');
+    await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyS', key: 's' })); 0`);
+    assert(await ev(`keys.has('KeyS')`), 'plain S no longer registers');
+    await ev('keys.clear(); goMenu(); 0');
+  });
+
+  await scenario('blur auto-pauses', async () => {
+    await ev(`selected = 'cardrona'; startRun(); 0`);
+    await ev('T.step(20)');
+    await ev(`window.dispatchEvent(new Event('blur')); 0`);
+    assert(await mode() === 'paused' && await ev(`!$('pause').hidden && !$('pauseNote').hidden`), 'blur did not pause in play');
+    await ev('togglePause(); 0');
+    assert(await ev(`$('pauseNote').hidden`), 'note stayed after resume');
+    await ev('goMenu(); 0');
+    await ev(`window.dispatchEvent(new Event('blur')); 0`);
+    assert(await mode() === 'menu', 'blur on the menu changed mode');
   });
 
   report(blocked);
