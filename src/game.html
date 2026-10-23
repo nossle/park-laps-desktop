@@ -963,6 +963,42 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 <script>
 'use strict';
 /* ============================================================
+   Error reporting: a small non-blocking toast, and a friendly full-page message when the game can't start at all
+   ============================================================ */
+function showFatal(title, detail) {
+  const d = document.createElement('div');
+  d.setAttribute('role', 'alert');
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#0d1826;color:#f2f6fa;font:16px/1.5 system-ui,sans-serif;text-align:center';
+  const box = document.createElement('div'); box.style.maxWidth = '34em';
+  const h = document.createElement('h1'); h.textContent = title; h.style.cssText = 'font-size:26px;margin:0 0 12px';
+  const p = document.createElement('p'); p.textContent = detail;
+  box.append(h, p); d.append(box); document.body.append(d);
+}
+let _toastAt = 0, _toastMsg = '';
+function reportError(err, quiet) {
+  const msg = String((err && err.message) || err || 'Unknown error').slice(0, 160);
+  console.warn('[park-laps]', err);
+  const now = Date.now();
+  if (quiet || (msg === _toastMsg && now - _toastAt < 5000) || now - _toastAt < 1500) return;
+  _toastAt = now; _toastMsg = msg;
+  try {
+    let el = document.getElementById('errToast');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'errToast'; el.setAttribute('role', 'status');
+      el.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99998;max-width:90vw;padding:8px 14px;border-radius:8px;background:rgba(120,24,24,.92);color:#fff;font:13px/1.4 system-ui,sans-serif;pointer-events:none;transition:opacity .3s';
+      document.body.append(el);
+    }
+    el.textContent = 'Something went wrong (' + msg + '). The game keeps running; press Esc to pause or restart if it misbehaves.';
+    el.style.opacity = '1'; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; }, 5000);
+  } catch (e) {}
+}
+window.addEventListener('error', e => reportError(e.error || e.message));
+window.addEventListener('unhandledrejection', e => reportError(e.reason));
+if (typeof THREE === 'undefined') {
+  showFatal('Southern Lakes Park Laps couldn’t start', 'The 3D engine failed to load. Check your internet connection and reload the page.');
+  throw new Error('three.js did not load');
+}
+/* ============================================================
    Utilities & noise
    ============================================================ */
 const TAU = Math.PI * 2;
@@ -2436,7 +2472,10 @@ for (const mk in MOUNTAINS) {
    Renderer / scene
    ============================================================ */
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const renderer = (() => {
+  try { return new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+  catch (e) { showFatal('WebGL isn’t available', 'This game needs WebGL for its 3D graphics. Try another browser, turn on hardware acceleration in your browser settings, or update your graphics drivers.'); throw e; }
+})();
 // graphics quality: trades terrain detail, shadow resolution, particles and render scale for frame rate.
 // fx turns on the graphics FX (post-processing, sky, aerial fog, snow shading, wind); Low keeps the original look.
 // maxPx caps the drawing buffer on big windows so the post-processing cost stays bounded.
@@ -2444,7 +2483,7 @@ const QUALITY = {
   low: { ratio: 1, shadow: 1024, bigStep: 14, courseStep: 2, particles: .4 },
   medium: { ratio: 1.5, shadow: 2048, bigStep: 10, courseStep: 1.5, particles: .7, fx: 1, bloomRes: .35, maxPx: 2.4e6 },
   high: { ratio: 2, shadow: 4096, bigStep: 8, courseStep: 1, particles: 1, fx: 2, bloomRes: .5, maxPx: 3.7e6 },
-  ultra: { ratio: 2, shadow: 4096, bigStep: 6, courseStep: .75, particles: 1, fx: 3, bloomRes: .8 },
+  ultra: { ratio: 2, shadow: 4096, bigStep: 6, courseStep: .75, particles: 1, fx: 3, bloomRes: .8, maxPx: 5.2e6 },
 };
 let qualityKey = QUALITY[store.get('slpl-quality')] ? store.get('slpl-quality') : 'high';
 const Q = () => QUALITY[qualityKey];
@@ -2456,7 +2495,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 // Colours in this file are authored as sRGB hex; convert them once so lighting maths happens in linear space.
 const toLin = v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
-function linearize(root) {
+function linearize(root, noEnv) {
   root.traverse(o => {
     const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
     for (const m of ms) {
@@ -2472,7 +2511,7 @@ function linearize(root) {
     if (o.isInstancedMesh && o.instanceColor && !o.userData.lin) { o.userData.lin = true; const c = o.instanceColor.array; for (let i = 0; i < c.length; i++) c[i] = toLin(c[i]); o.instanceColor.needsUpdate = true; }
     if (o.isLight && !o.userData.lin) { o.userData.lin = true; o.color.convertSRGBToLinear(); if (o.groundColor) o.groundColor.convertSRGBToLinear(); }
   });
-  if (root !== worldGroup) applyEnv(root, true); // riders, ghosts and chairs added later pick up sky reflections too
+  if (root !== worldGroup && !noEnv) applyEnv(root, true); // riders, ghosts and chairs added later pick up sky reflections too
 }
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, .1, 16000);
@@ -2481,7 +2520,8 @@ let sun, sunTarget, skyMesh, chairs = [], nightLights = [], nightPoles = [], fla
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
-  if (Q().maxPx) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q().ratio, Math.sqrt(Q().maxPx / (w * h))));
+  if (!(w > 0 && h > 0)) return; // minimised or zero-size window: keep the last good size instead of NaN aspect and empty framebuffers
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q().ratio, Q().maxPx ? Math.sqrt(Q().maxPx / (w * h)) : Infinity)); // also follows DPR changes (moving between displays)
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = baseFov(); camera.updateProjectionMatrix();
   if (post) sizePost();
@@ -2489,6 +2529,27 @@ function resize() {
 window.addEventListener('resize', resize);
 
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); return t; }
+// GPU cleanup. keepRes() flags a geometry, material or texture that outlives any one scene graph (snow, clouds, the cached ski
+// shape...), so disposeObject() leaves it alone. `shared` is an optional Set of further objects to spare (e.g. a rail kit).
+const keepRes = x => { if (x && x.userData) x.userData.keep = true; return x; };
+function disposeObject(root, shared) {
+  if (!root) return;
+  const spare = x => !x || (x.userData && x.userData.keep) || (shared && shared.has(x));
+  const tex = t => { if (t && t.isTexture && !spare(t)) t.dispose(); };
+  root.traverse(o => {
+    if (o.isLight && o.shadow) o.shadow.dispose(); // frees the shadow map; the light itself owns no other GPU state
+    if (o.isInstancedMesh) o.dispose();
+    if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); // its bone texture
+    if (o.geometry && !o.isSprite && !spare(o.geometry)) o.geometry.dispose(); // every Sprite shares one quad
+    const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+    for (const m of ms) {
+      if (spare(m)) continue;
+      for (const k in m) if (k !== 'envMap') tex(m[k]); // map, normalMap, emissiveMap, ...; envMap belongs to the sky pass
+      if (m.uniforms) for (const k in m.uniforms) tex(m.uniforms[k] && m.uniforms[k].value);
+      m.dispose();
+    }
+  });
+}
 function snowNormals() {
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'), img = g.createImageData(S, S), h = new Float32Array(S * S);
@@ -2514,7 +2575,7 @@ function snowNormals() {
 let cloudTex = null;
 function cloudTexture() {
   if (cloudTex) return cloudTex;
-  cloudTex = canvasTex(512, 256, (g, w, h) => {
+  cloudTex = keepRes(canvasTex(512, 256, (g, w, h) => {
     const r = rng(77);
     for (let i = 0; i < 22; i++) {
       const x = w * (.15 + r() * .7), y = h * (.45 + r() * .25), rad = 40 + r() * 70;
@@ -2522,7 +2583,7 @@ function cloudTexture() {
       gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }
-  });
+  }));
   return cloudTex;
 }
 function snowTexture() {
@@ -2535,7 +2596,7 @@ function snowTexture() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   return t;
 }
-const glowTex = canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,210,1)'); gr.addColorStop(.25, 'rgba(255,220,160,.55)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+const glowTex = keepRes(canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,210,1)'); gr.addColorStop(.25, 'rgba(255,220,160,.55)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); }));
 
 /* ============================================================
    Graphics FX (Medium and up): HDR post-processing (bloom, colour grade, SMAA), a sun-driven sky with
@@ -2703,9 +2764,20 @@ function makePost() {
 }
 function disposePost() {
   if (!post) return;
-  post.composer.renderTarget1.dispose(); post.composer.renderTarget2.dispose();
-  if (post.bloom.dispose) post.bloom.dispose();
-  for (const t of [post.smaa.edgesRT, post.smaa.weightsRT]) if (t) t.dispose();
+  const seen = new Set();
+  const free = v => { // render targets, textures and materials hanging off a pass (one level into arrays)
+    if (!v || typeof v !== 'object' || seen.has(v)) return; seen.add(v);
+    if (v.isWebGLRenderTarget || v.isTexture || v.isMaterial) v.dispose();
+    else if (Array.isArray(v)) v.forEach(free);
+  };
+  const c = post.composer;
+  [c.renderTarget1, c.renderTarget2, c.readBuffer, c.writeBuffer].forEach(free);
+  for (const p of [...c.passes, c.copyPass]) {
+    if (!p) continue;
+    if (p.dispose) p.dispose();
+    for (const k of Object.keys(p)) free(p[k]);
+    if (p.fsQuad && p.fsQuad.material) free(p.fsQuad.material);
+  }
   post = null;
 }
 function sizePost() { const { x, y } = renderer.getDrawingBufferSize(_fxV2); post.composer.setSize(x, y); }
@@ -2983,8 +3055,8 @@ float snowHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.54
 };
 function snowFxMaterial() {
   if (snowMatFx) return snowMatFx;
-  SNOW_U.sDetail.value = snowDetailTex(); SNOW_U.sRock.value = rockTex();
-  const m = snowMatFx = new THREE.MeshStandardMaterial({ map: snowMatLow.map, vertexColors: true, roughness: .8, metalness: 0 });
+  SNOW_U.sDetail.value = keepRes(snowDetailTex()); SNOW_U.sRock.value = keepRes(rockTex());
+  const m = snowMatFx = keepRes(new THREE.MeshStandardMaterial({ map: snowMatLow.map, vertexColors: true, roughness: .8, metalness: 0 }));
   m.extensions = { derivatives: true };
   const RE = 'RE_Direct( directLight, geometry, material, reflectedLight );';
   m.onBeforeCompile = sh => {
@@ -3074,13 +3146,7 @@ function gridMesh(xs, zs, hf, cf, uvScale, map) {
 }
 function range(a, b, step) { const out = []; if (step > 0) { for (let v = a; v < b - 1e-6; v += step) out.push(v); } else { for (let v = a; v > b + 1e-6; v += step) out.push(v); } out.push(b); return out; }
 
-function disposeGroup(g) {
-  g.traverse(o => {
-    if (o.geometry) o.geometry.dispose();
-    if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.map && m.map !== glowTex && m.map !== snowMat?.map) m.map.dispose(); m.dispose(); }); }
-  });
-  scene.remove(g);
-}
+function disposeGroup(g) { disposeObject(g); scene.remove(g); }
 
 /* ============================================================
    World build
@@ -3110,7 +3176,7 @@ function buildWorld(key) {
   if (FX()) scene.fog = aerialFog();
   else { scene.fog = new THREE.Fog(R.fog[0], R.fog[1], R.fog[2]); scene.fog.color.convertSRGBToLinear(); }
   renderer.setClearColor(R.fog[0]);
-  if (!snowMatLow) snowMatLow = new THREE.MeshStandardMaterial({ map: snowTexture(), normalMap: snowNormals(), normalScale: new THREE.Vector2(.3, .3), vertexColors: true, roughness: .82, metalness: 0 });
+  if (!snowMatLow) { snowMatLow = new THREE.MeshStandardMaterial({ map: snowTexture(), normalMap: snowNormals(), normalScale: new THREE.Vector2(.3, .3), vertexColors: true, roughness: .82, metalness: 0 }); keepRes(snowMatLow); keepRes(snowMatLow.map); keepRes(snowMatLow.normalMap); }
   snowMat = FX() ? snowFxMaterial() : snowMatLow;
   addSky(); if (!R.night && !R.noClouds) addClouds(); addLights();
   if (R.big) { addBigTerrain(); addKickers(); addRails(); addBigSurround(); addRing(); addBigLifts(); addBigProps(); addBigFeatures(); }
@@ -3534,7 +3600,7 @@ function addSnowfall(k) {
   const F = Math.round(1800 * k * (qualityKey === 'low' ? .5 : 1)), fp = new Float32Array(F * 3), fr = rng(5);
   for (let i = 0; i < F; i++) { fp[i * 3] = (fr() - .5) * 70; fp[i * 3 + 1] = (fr() - .5) * 40; fp[i * 3 + 2] = (fr() - .5) * 70; }
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
-  if (!flakeTex) flakeTex = canvasTex(64, 64, (g, w) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+  if (!flakeTex) flakeTex = keepRes(canvasTex(64, 64, (g, w) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); }));
   flakes = new THREE.Points(fg, new THREE.PointsMaterial({ map: flakeTex, color: 0xdfe6ff, size: k > 1 ? .14 : .1, transparent: true, opacity: .9, depthWrite: false }));
   flakes.frustumCulled = false; worldGroup.add(flakes);
 }
@@ -3584,7 +3650,7 @@ function skiGeo() {
   }
   idx.push(0, 1, 2, 0, 2, 3); const e = N * 4; idx.push(e, e + 2, e + 1, e, e + 3, e + 2);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  return _skiGeo = g;
+  return _skiGeo = keepRes(g);
 }
 function makeRider(gearType, kit) {
   const ski = gearType === 'ski';
@@ -3801,7 +3867,7 @@ function rebuildRider() {
   const old = rider.root;
   rider = makeRider(gear, KITS[kitKey]);
   rider.root.position.copy(old.position); rider.root.rotation.copy(old.rotation);
-  scene.remove(old); old.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  scene.remove(old); disposeObject(old);
   scene.add(rider.root); linearize(rider.root);
 }
 
@@ -5188,23 +5254,31 @@ function respawnTop() {
   cam.pos.set(0, 0, 0); cam.look.set(P.x, P.y, P.z); cam.yaw = P.th;
   showTrick(L ? L.name : 'Summit', `${fmt(Math.round(P.y))} m`, 'combo');
 }
+let _chairParts = null;
+function chairParts() { // the player's chair is built from one shared set of parts, so riding lifts never allocates GPU resources
+  if (_chairParts) return _chairParts;
+  const m = keepRes(new THREE.MeshStandardMaterial({ color: 0x30353f, roughness: .6 })), sm = keepRes(new THREE.MeshStandardMaterial({ color: 0x2f7fd6, roughness: .7 }));
+  m.color.convertSRGBToLinear(); sm.color.convertSRGBToLinear(); // colours are authored sRGB
+  const bx = (a, b, c) => keepRes(new THREE.BoxGeometry(a, b, c));
+  return _chairParts = { m, sm, rod: bx(.04, 4.6, .04), bar: bx(1, .06, .06), hang: bx(.06, 2.2, .06), seat: bx(2.2, .14, .6), back: bx(2.2, .7, .1) };
+}
 function startLift(L) {
   if (mode !== 'play' || !freeroam || !L) return;
   bankCombo();
   mode = 'lift'; $('liftBtn').hidden = true; $('air').hidden = true; $('balance').hidden = true; $('touch').hidden = true;
   $('liftCap').hidden = false; $('liftName').textContent = L.name; $('trick').innerHTML = ''; hud.trickT = 0;
   lift = { L, ti: 1, u: 0, pos: polyAt(L.up, 0, new THREE.Vector3()), ahead: new THREE.Vector3(), dur: L.surface ? clamp(L.up.total / 45, 6, 14) : clamp(L.up.total / 80, 8, 16), skip: false };
-  const ch = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x30353f, roughness: .6 }), sm = new THREE.MeshStandardMaterial({ color: 0x2f7fd6, roughness: .7 });
+  const ch = new THREE.Group(), cp = chairParts(), m = cp.m, sm = cp.sm;
   if (L.surface) {
-    const rod = new THREE.Mesh(new THREE.BoxGeometry(.04, 4.6, .04), m); rod.position.y = -2.3; ch.add(rod);
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(1, .06, .06), sm); bar.position.y = -4.6; ch.add(bar);
+    const rod = new THREE.Mesh(cp.rod, m); rod.position.y = -2.3; ch.add(rod);
+    const bar = new THREE.Mesh(cp.bar, sm); bar.position.y = -4.6; ch.add(bar);
   } else {
-    const hang = new THREE.Mesh(new THREE.BoxGeometry(.06, 2.2, .06), m); hang.position.y = -1.1; ch.add(hang);
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.2, .14, .6), sm); seat.position.y = -2.2; ch.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(2.2, .7, .1), m); back.position.set(0, -1.9, .3); ch.add(back);
+    const hang = new THREE.Mesh(cp.hang, m); hang.position.y = -1.1; ch.add(hang);
+    const seat = new THREE.Mesh(cp.seat, sm); seat.position.y = -2.2; ch.add(seat);
+    const back = new THREE.Mesh(cp.back, m); back.position.set(0, -1.9, .3); ch.add(back);
   }
   ch.rotation.y = -L.heading;
-  worldGroup.add(ch); lift.chair = ch; linearize(ch);
+  worldGroup.add(ch); lift.chair = ch;
   P.state = 'ground'; P.air = null; P.rail = null; P.butter = null; P.q.identity(); P.w.set(0, 0, 0); P.sw = false; trails.cut();
   rider.trick.quaternion.identity(); rider.lean.rotation.z = 0;
   Sfx.liftLoad();
@@ -5446,11 +5520,29 @@ const ACH_LIST = [
   ['laps5', 'Lift Rat', 'Ride 5 lift laps in one freeroam session'], ['cliff', 'Cliff Hucker', 'Stay in the air for 3 seconds in freeroam'],
   ['skier', 'Two Planks', 'Land 10 tricks on skis'], ['boarder', 'Sideways', 'Land 10 tricks on a snowboard'], ['replay', "Director's Cut", 'Watch a replay'],
 ];
-const loadJSON = (k, d) => store.json(k, d);
-let achDone = loadJSON('slpl-ach', {}), achStats = loadJSON('slpl-stats', {});
+const loadJSON = (k, d, ok) => { const v = store.json(k, d); return ok ? ok(v) : v; }; // ok(v) repairs the parsed value's shape
+const safeKey = k => typeof k === 'string' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+function cleanAchDone(v) { // id -> unlock time
+  const o = {}; if (isObj(v)) for (const k of Object.keys(v)) if (safeKey(k) && Number.isFinite(v[k]) && v[k] > 0) o[k] = v[k];
+  return o;
+}
+function cleanAchStats(v) { // 'tricks-*' counters, 'medals' {course: 0..2}, everything else lists of strings
+  const o = {}; if (!isObj(v)) return o;
+  for (const k of Object.keys(v)) {
+    if (!safeKey(k)) continue;
+    const x = v[k];
+    if (k.startsWith('tricks-')) { if (Number.isFinite(x) && x >= 0) o[k] = x; }
+    else if (k === 'medals') { if (isObj(x)) { o[k] = {}; for (const c of Object.keys(x)) if (safeKey(c) && Number.isFinite(x[c])) o[k][c] = x[c]; } }
+    else if (Array.isArray(x)) o[k] = x.filter(e => typeof e === 'string').slice(0, 200);
+  }
+  return o;
+}
+let achDone = loadJSON('slpl-ach', {}, cleanAchDone), achStats = loadJSON('slpl-stats', {}, cleanAchStats);
+function reloadAch() { achDone = loadJSON('slpl-ach', {}, cleanAchDone); achStats = loadJSON('slpl-stats', {}, cleanAchStats); }
 const achQueue = [];
 function saveAch() { store.set('slpl-ach', JSON.stringify(achDone)); store.set('slpl-stats', JSON.stringify(achStats)); }
 function unlock(id) {
+  if (!isObj(achDone)) achDone = {};
   if (achDone[id]) return;
   achDone[id] = Date.now(); saveAch();
   const a = ACH_LIST.find(x => x[0] === id); if (!a) return;
@@ -5470,7 +5562,7 @@ function showAchToast() {
   setTimeout(() => { el.classList.add('out'); }, 2900);
   setTimeout(() => { el.hidden = true; el.classList.remove('out'); achQueue.shift(); if (achQueue.length) setTimeout(showAchToast, 250); }, 3250);
 }
-function statSet(key, val) { const arr = achStats[key] = achStats[key] || []; if (!arr.includes(val)) { arr.push(val); saveAch(); } return arr; }
+function statSet(key, val) { if (!isObj(achStats)) achStats = {}; if (!Array.isArray(achStats[key])) achStats[key] = []; const arr = achStats[key]; if (!arr.includes(val)) { arr.push(val); saveAch(); } return arr; }
 function achTrick(t, q) {
   const i = t.info || {};
   unlock('first_trick');
@@ -5502,7 +5594,7 @@ function achLap(score, md) {
   if (run.outOfBounds) return;
   unlock('lap');
   if (md >= 2) unlock('gold');
-  const best = achStats.medals = achStats.medals || {}; best[R.key] = Math.max(best[R.key] ?? -1, md); saveAch();
+  if (!isObj(achStats.medals)) achStats.medals = {}; const best = achStats.medals; best[R.key] = Math.max(best[R.key] ?? -1, md); saveAch();
   if (ORDER.every(k => (best[k] ?? -1) >= 0)) unlock('podium');
   if (ORDER.every(k => (best[k] ?? -1) >= 2)) unlock('gold_all');
   if (run.bails === 0 && run.tricks.filter(t => t.q === 'clean').length >= 5) unlock('clean');
@@ -5737,15 +5829,17 @@ function careerEnd() { // called from endRun once the score is final
   $('againBtn').hidden = !!A; $('careerPanel').hidden = !A; $('careerHud').hidden = true; if (A) $('challengePanel').hidden = true;
   if (!A || A.done) return;
   A.done = true; const st = A.st, ev = A.ev; st.ended = true; st.fin = !freeroam && P.finished && !run.outOfBounds;
+  const unranked = run.outOfBounds || run.slowmo; // same rule as best scores and the leaderboard: such laps earn nothing
   const rows = ev.obj.map(o => careerObj(o, st)), d = career.data;
-  const rec = d.ev[ev.id] = d.ev[ev.id] || { o: ev.obj.map(() => 0), best: 0, plays: 0 };
+  if (unranked) rows.forEach(r => { r.done = false; });
+  const rec = unranked ? (d.ev[ev.id] || { o: ev.obj.map(() => 0), best: 0, plays: 0 }) : (d.ev[ev.id] = d.ev[ev.id] || { o: ev.obj.map(() => 0), best: 0, plays: 0 });
   const before = careerStarsOf(ev), lvBefore = careerLevel(), xpBefore = d.xp;
   const isNew = rows.map((r, i) => r.done && !rec.o[i]);
   rows.forEach((r, i) => { if (r.done) rec.o[i] = 1; });
   const gained = careerStarsOf(ev) - before, first = before === 0 && gained > 0;
   const scoreXp = clamp(Math.floor(Math.max(0, run.score - rec.best) / 250), 0, 300);
-  const xp = scoreXp + gained * 100 + (first ? 50 : 0);
-  rec.best = Math.max(rec.best, run.score); rec.plays++; d.xp += xp;
+  const xp = unranked ? 0 : scoreXp + gained * 100 + (first ? 50 : 0);
+  if (!unranked) { rec.best = Math.max(rec.best, run.score); rec.plays++; d.xp += xp; }
   const lvAfter = careerLevel(), kits = careerSyncRewards(); careerSave();
   // panel
   const tierName = CAREER_TIERS[ev.tier];
@@ -5763,6 +5857,7 @@ function careerEnd() { // called from endRun once the score is final
   bar.style.transition = 'none'; bar.style.width = (lvBefore === lvAfter ? pct(xpBefore) : 0) + '%'; void bar.offsetWidth; bar.style.transition = ''; setTimeout(() => { bar.style.width = pct(d.xp) + '%'; }, 80);
   const un = $('crUnl'); un.innerHTML = '';
   const note = t => { const x = document.createElement('div'); x.textContent = t; un.append(x); };
+  if (unranked) note(run.slowmo ? 'Slow-mo was on, so this lap earns no stars or XP.' : 'Out of bounds, so this lap earns no stars or XP.');
   kits.forEach(r => note(`New kit: ${KITS[r.kit].name}. Equip it in the Rider tab.`));
   for (let t = 1; t < CAREER_TIERS.length; t++) if (careerStars() >= tierReq(t) && careerStars() - gained < tierReq(t)) note(`Tier ${t + 1} unlocked: ${CAREER_TIERS[t]}`);
   const nx = careerNext(ev); $('crNext').hidden = !nx; if (nx) $('crNext').textContent = 'Next: ' + nx.name;
@@ -5879,10 +5974,11 @@ function mpMessage(m) {
     p.frames.push(f); if (p.frames.length > 8) p.frames.shift();
   } else if (m.t === 'leave') {
     const p = MP.peers.get(m.id); if (!p) return;
-    scene.remove(p.rd.root); MP.peers.delete(m.id);
+    dropPeer(p); MP.peers.delete(m.id);
   } else if (m.t === 'full') mpStatus('That room is full right now.');
 }
-function mpClearPeers() { for (const p of MP.peers.values()) scene.remove(p.rd.root); MP.peers.clear(); }
+function dropPeer(p) { scene.remove(p.rd.root); disposeObject(p.rd.root); } // rider meshes plus the name-tag sprite and its canvas texture
+function mpClearPeers() { for (const p of MP.peers.values()) dropPeer(p); MP.peers.clear(); }
 function updatePeers(dt) {
   if (!MP.peers.size) return;
   const t = performance.now() / 1000 - .12; // render slightly in the past so movement stays smooth between packets
@@ -5952,7 +6048,7 @@ function loadGhost() {
 }
 function dropGhost() {
   if (!ghost) return;
-  scene.remove(ghost.rd.root); ghost.rd.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  scene.remove(ghost.rd.root); disposeObject(ghost.rd.root);
   ghost = null;
 }
 function updateGhost(dt) {
@@ -6010,7 +6106,19 @@ function seekReplay(t) { if (!replay) return; replay.t = clamp(t, 0, replay.end)
    ============================================================ */
 let lastT = performance.now();
 let fpsOn = S.fps, fpsAcc = 0, fpsN = 0, fpsWorst = 0;
+let frameFails = 0;
 function frame(now) {
+  try { frameStep(now); frameFails = 0; }
+  catch (e) {
+    reportError(e);
+    if (++frameFails >= 10) { // the same failure every frame: stop riding and go back to a known-good screen
+      frameFails = 0;
+      try { freeroam = false; lift = null; goMenu(); } catch (e2) { reportError(e2, true); }
+    }
+  }
+  finally { requestAnimationFrame(frame); }
+}
+function frameStep(now) {
   const rawDt = (now - lastT) / 1000;
   const dt = clamp(rawDt, 0, .05) * (slowmo && mode === 'play' ? .35 : 1); lastT = now; // never negative, even if the clock steps back
   if (slowmo && mode === 'play') run.slowmo = true;
@@ -6049,7 +6157,6 @@ function frame(now) {
   sun.position.copy(fp).addScaledVector(sd, 120); sunTarget.position.copy(fp); sunTarget.updateMatrixWorld();
   skyMesh.position.copy(camera.position);
   renderScene(now, dt);
-  requestAnimationFrame(frame);
 }
 
 /* ----- VIP slow-mo: the world runs at about a third of normal speed; laps ridden with it aren't ranked ----- */
@@ -6144,12 +6251,13 @@ function addBuilt(t, x, z, a) {
   const n0 = worldGroup.children.length, f = buildFeature(t, x, z, a);
   for (const k of f.kicks) addKickerMesh(k);
   for (const r of f.rails) addRailMesh(r);
-  const objs = worldGroup.children.slice(n0); linearize(worldGroup);
+  const objs = worldGroup.children.slice(n0); for (const o of objs) linearize(o, true); // only the new pieces; the rest of the world is already converted
   if (FX()) for (const o of objs) applyEnv(o, false);
   builder.items.push({ t, x, z, a, objs, ...f });
 }
 function removeBuiltItem(it) {
-  for (const o of it.objs) { worldGroup.remove(o); if (o.geometry && o.geometry !== railKit.cyl && o.geometry !== railKit.legG) o.geometry.dispose(); }
+  const shared = new Set(Object.values(railKit || {})); // the rail kit's materials and geometries serve every rail in the world
+  for (const o of it.objs) { worldGroup.remove(o); disposeObject(o, shared); }
   kicks = kicks.filter(k => !it.kicks.includes(k)); pipes = pipes.filter(k => !it.kicks.includes(k)); rails = rails.filter(r => !it.rails.includes(r));
 }
 function placeBuilt(i) {
@@ -6173,7 +6281,11 @@ function freeSpot(t) { // the first spot from 22 m ahead whose footprint doesn't
 function undoBuilt() { const it = builder.items.pop(); if (!it) return; removeBuiltItem(it); saveBuilt(); $('bMsg').textContent = 'Removed the last piece.'; }
 function clearBuilt(quiet) { while (builder.items.length) removeBuiltItem(builder.items.pop()); if (!quiet) { saveBuilt(); $('bMsg').textContent = 'Cleared your park.'; } }
 function saveBuilt() { store.set('slpl-park-' + freeMtn, JSON.stringify(builder.items.map(it => [it.t, +it.x.toFixed(1), +it.z.toFixed(1), +it.a.toFixed(3)]))); }
-function loadBuiltList(list) { clearBuilt(true); for (const [t, x, z, a] of list.slice(0, BUILD_MAX)) if (BUILD_ITEMS.some(b => b.id === t) && inBig(x, z, 40)) addBuilt(t, x, z, a); }
+const validBuildRow = r => Array.isArray(r) && r.length === 4 && typeof r[0] === 'string' && BUILD_ITEMS.some(b => b.id === r[0]) && r.slice(1).every(v => typeof v === 'number' && isFinite(v));
+function loadBuiltList(list) { // stored saves and imported codes are untrusted: skip anything malformed
+  clearBuilt(true); if (!Array.isArray(list)) return;
+  for (const r of list.slice(0, BUILD_MAX)) if (validBuildRow(r) && inBig(r[1], r[2], 40)) addBuilt(r[0], r[1], r[2], r[3]);
+}
 function parkCode() {
   const json = JSON.stringify({ m: freeMtn, i: builder.items.map(it => [it.t, +it.x.toFixed(1), +it.z.toFixed(1), +it.a.toFixed(3)]) });
   return 'PB1-' + btoa(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -6183,8 +6295,8 @@ function readParkCode(code) {
   try {
     let b = c.slice(4).replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
     const d = JSON.parse(atob(b));
-    if (!MOUNTAINS[d.m] || !Array.isArray(d.i) || d.i.length > BUILD_MAX) return null;
-    const ok = d.i.every(r => Array.isArray(r) && r.length === 4 && BUILD_ITEMS.some(it => it.id === r[0]) && r.slice(1).every(v => typeof v === 'number' && isFinite(v)));
+    if (!isObj(d) || typeof d.m !== 'string' || !Object.prototype.hasOwnProperty.call(MOUNTAINS, d.m) || !Array.isArray(d.i) || d.i.length > BUILD_MAX) return null;
+    const ok = d.i.every(validBuildRow);
     return ok ? d : null;
   } catch (e) { return null; }
 }
@@ -6693,6 +6805,15 @@ $('setBtn').addEventListener('click', () => openSettings('menu'));
 $('pauseSetBtn').addEventListener('click', () => openSettings('pause'));
 $('rebindBtn').addEventListener('click', () => openSettings('menu', 'controls'));
 $('stClose').addEventListener('click', closeSettings);
+
+// Achievement, career and tutorial hooks run inside the game loop and the run flow; a bug or odd save data in them must never take the game down.
+const guardHook = (fn, name) => function () { try { return fn.apply(this, arguments); } catch (e) { reportError(new Error(name + ': ' + (e && e.message || e))); } };
+achTrick = guardHook(achTrick, 'achTrick'); onCombo = guardHook(onCombo, 'onCombo'); achPipeAir = guardHook(achPipeAir, 'achPipeAir');
+achLap = guardHook(achLap, 'achLap'); achFreeStart = guardHook(achFreeStart, 'achFreeStart'); achLift = guardHook(achLift, 'achLift');
+achArea = guardHook(achArea, 'achArea'); achFree = guardHook(achFree, 'achFree'); unlock = guardHook(unlock, 'unlock');
+careerBegin = guardHook(careerBegin, 'careerBegin'); careerTick = guardHook(careerTick, 'careerTick'); careerTrick = guardHook(careerTrick, 'careerTrick');
+careerCombo = guardHook(careerCombo, 'careerCombo'); careerLift = guardHook(careerLift, 'careerLift'); careerArea = guardHook(careerArea, 'careerArea');
+careerSpeed = guardHook(careerSpeed, 'careerSpeed'); careerEnd = guardHook(careerEnd, 'careerEnd'); tutTick = guardHook(tutTick, 'tutTick');
 
 function boot() {
   $('mpUrl').value = MP.url;

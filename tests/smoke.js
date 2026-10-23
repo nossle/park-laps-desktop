@@ -92,6 +92,7 @@ async function main() {
     0`);
 
   async function scenario(name, fn) {
+    if (process.env.SMOKE_ONLY && !process.env.SMOKE_ONLY.split(',').some(o => name.includes(o))) return; // e.g. SMOKE_ONLY=memory npm test
     current = name;
     const before = problems.length, t = Date.now();
     let status = 'PASS', detail = '';
@@ -221,6 +222,99 @@ async function main() {
     const r = await ev('T.step(10)'); assert(!r.nan, 'NaN after tabs');
   });
 
+  // ---- robustness ----
+  await scenario('frame survives an injected throw', async () => {
+    await ev(`selected = 'cardrona'; startRun(); 0`);
+    await ev('T.step(10)');
+    const r = await ev(`(() => {
+      const orig = updateSpray; let n = 0;
+      updateSpray = () => { n++; throw new Error('injected'); };
+      const before = window.__raf.length;
+      let threw = false;
+      try { frame(T.now += 16); } catch (e) { threw = true; }
+      const rearmed = window.__raf.length > before;
+      window.__raf.length = 0;
+      // ten failing frames in a row send the player back to the menu
+      for (let i = 0; i < 12; i++) { frame(T.now += 16); window.__raf.length = 0; }
+      const menuAfter = mode === 'menu';
+      updateSpray = orig;
+      return { threw, rearmed, menuAfter, toast: !!document.getElementById('errToast') };
+    })()`);
+    assert(!r.threw, 'frame() let the exception escape');
+    assert(r.rearmed, 'requestAnimationFrame was not re-armed after a throw');
+    assert(r.menuAfter, 'repeated failures did not return to the menu');
+    assert(r.toast, 'no error toast shown');
+    const ok = await ev('T.step(30)'); assert(!ok.nan, 'NaN after recovery');
+    // problems logged by the page via console.warn are fine; the scenario only fails on console.error
+  });
+
+  await scenario('corrupt-shape storage does not crash', async () => {
+    await ev(`localStorage.setItem('slpl-ach', '5'); localStorage.setItem('slpl-stats', '"x"'); reloadAch(); 0`);
+    await ev(`localStorage.setItem('slpl-ach', '{"first_trick":"yes","__proto__":1}'); localStorage.setItem('slpl-stats', '{"grabs-board":5,"medals":[1],"tricks-board":"a"}'); reloadAch(); 0`);
+    const r = await ev(`(() => {
+      try { unlock('lap'); statSet('grabs-board', 'Indy'); achLap(1000, 1); achTrick({ info: { spinDeg: 720, grabs: ['Indy'] }, counts: true }, 'clean'); return 'ok ' + Object.keys(achDone).length; }
+      catch (e) { return 'threw ' + e.message; }
+    })()`);
+    assert(String(r).startsWith('ok'), 'achievement code threw: ' + r);
+    await ev(`localStorage.removeItem('slpl-ach'); localStorage.removeItem('slpl-stats'); reloadAch(); 0`);
+    // a malformed park code or stored list is rejected, never built
+    const pc = await ev(`[readParkCode('PB1-' + btoa('{"m":"__proto__","i":[]}')), readParkCode('PB1-' + btoa('{"m":"cardrona","i":[["kS",NaN,1,2]]}'))].map(v => v === null)`);
+    assert(pc.every(Boolean), 'bad park codes were accepted: ' + pc);
+  });
+
+  await scenario('career gives nothing for unranked laps', async () => {
+    const r = await ev(`(() => {
+      const ev0 = CAREER_EVENTS[0], before = JSON.stringify(career.data);
+      career.active = { ev: ev0, st: careerFresh() };
+      newRun(); run.slowmo = true;
+      const st = career.active.st; st.tricks = 99; st.spin = 9999; st.air = 99; st.mult = 99; st.bank = 1e9; st.speed = 999; run.score = 1e9;
+      careerEnd();
+      const after = JSON.stringify(career.data);
+      career.active = null; run.slowmo = false;
+      return before === after;
+    })()`).catch(e => 'err ' + e.message);
+    assert(r === true, 'unranked lap changed career data: ' + r);
+    await ev('goMenu(); 0');
+  });
+
+  await scenario('GPU memory returns to baseline', async () => {
+    const mem = () => ev(`({ g: renderer.info.memory.geometries, t: renderer.info.memory.textures })`);
+    const draw = () => ev('T.step(1)');
+    // 10 world rebuilds
+    await ev(`selected = 'cardrona'; goMenu(); 0`); await draw();
+    await ev(`buildWorld(selected); 0`); await draw();
+    const base = await mem();
+    for (let i = 0; i < 10; i++) { await ev(`buildWorld(selected); 0`); await draw(); }
+    const w = await mem();
+    assert(w.g <= base.g + 2 && w.t <= base.t + 2, `world rebuilds leaked: geometries ${base.g}->${w.g}, textures ${base.t}->${w.t}`);
+    // 10 fake multiplayer peers joining and leaving
+    const pb = await mem();
+    for (let i = 0; i < 10; i++) {
+      await ev(`mpMessage({ t: 'hello', id: 'peer' + ${i}, name: 'Tester', gear: ${i % 2 ? "'ski'" : "'board'"}, kit: 'tussock', vip: false }); MP.peers.get('peer' + ${i}).rd.root.visible = true; 0`);
+      await draw();
+      await ev(`MP.peers.get('peer' + ${i}).rd.root.visible = true; mpMessage({ t: 'leave', id: 'peer' + ${i} }); 0`);
+      await draw();
+    }
+    const pa = await mem();
+    assert(pa.g <= pb.g + 2 && pa.t <= pb.t + 2, `peers leaked: geometries ${pb.g}->${pa.g}, textures ${pb.t}->${pa.t}`);
+    // 10 lift rides
+    await ev(`startFreeroam('cardrona'); 0`);
+    await waitFor(() => ev(`mode === 'play'`), 60000, 'freeroam load');
+    await ev(`respawnTop(); 0`); await draw();
+    await ev(`keys.clear(); startLift(bigLifts[0]); lift.skip = true; 0`);
+    await ev(`T.step(${Math.round(30000 / STEP_MS)}, null, () => mode !== 'lift')`);
+    const lb = await mem();
+    for (let i = 0; i < 10; i++) {
+      await ev(`keys.clear(); startLift(bigLifts[0]); lift.skip = true; 0`);
+      await ev(`T.step(${Math.round(30000 / STEP_MS)}, null, () => mode !== 'lift')`);
+      assert(await mode() === 'play', 'lift ride ' + i + ' did not finish');
+    }
+    const la = await mem();
+    assert(la.g <= lb.g + 2 && la.t <= lb.t + 2, `lift rides leaked: geometries ${lb.g}->${la.g}, textures ${lb.t}->${la.t}`);
+    await ev('endRun(); 0'); await ev('goMenu(); 0');
+    return `world ${base.g}/${base.t}->${w.g}/${w.t}, peers ${pb.g}/${pb.t}->${pa.g}/${pa.t}, lifts ${lb.g}/${lb.t}->${la.g}/${la.t} (geometries/textures)`;
+  });
+
   report(blocked);
 }
 
@@ -254,10 +348,10 @@ function report(blocked) {
 process.on('uncaughtException', e => { console.error('harness error:', e); app.exit(1); });
 process.on('unhandledRejection', e => { console.error('harness error:', e); app.exit(1); });
 setTimeout(() => {
-  console.error(`FAILED: whole run exceeded 6 minutes (stuck in "${current}")`);
+  console.error(`FAILED: whole run exceeded 12 minutes (stuck in "${current}")`);
   for (const r of results) console.error(` ${r.status}  ${r.name}  ${r.detail}`);
   for (const p of problems) console.error(` ERROR [${p.scenario}] ${p.kind}: ${p.msg}`);
   app.exit(1);
-}, 360000).unref();
+}, 720000).unref();
 
 app.whenReady().then(main).catch(e => { console.error('harness error:', e); app.exit(1); });
