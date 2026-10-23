@@ -3,8 +3,12 @@
 // and steps frame() by hand, then drives the game through its globals. Exit code 0 = all passed.
 const { app, BrowserWindow, session } = require('electron');
 const path = require('path');
+const fs = require('fs');
 
 const STEP_MS = 16;            // simulated time per frame()
+const MAX_INDEX_BYTES = 4e6;     // app/index.html embeds four terrain grids; packed they are ~1 MB each at most
+const LOAD_BUDGET_MS = 15000;   // freeroam entry, first time (terrain bake); software GL machines are slower than real ones
+const RELOAD_BUDGET_MS = 5000;  // re-entering the same mountain reuses the baked terrain
 const SCENARIO_TIMEOUT = 90000; // wall-clock budget for one scenario
 const T0 = Date.now();
 
@@ -108,6 +112,13 @@ async function main() {
   const assert = (c, m) => { if (!c) throw new Error(m); };
   const mode = () => ev('mode');
 
+  await scenario('build size', async () => {
+    const size = fs.statSync(path.join(__dirname, '..', 'app', 'index.html')).size;
+    assert(size < MAX_INDEX_BYTES, `app/index.html is ${(size / 1e6).toFixed(1)} MB (limit ${MAX_INDEX_BYTES / 1e6} MB)`);
+    for (const f of ['fonts/big-shoulders-display-900-latin.woff2', 'fonts/OFL-BigShoulders.txt']) assert(fs.existsSync(path.join(__dirname, '..', 'app', f)), 'missing app/' + f);
+    return `index.html ${(size / 1e6).toFixed(2)} MB`;
+  });
+
   await scenario('boot to menu', async () => {
     assert(await mode() === 'menu', 'mode is not menu');
     const info = await ev(`({ kits: Object.keys(KITS).length, resorts: Object.keys(RESORTS).length, mtns: Object.keys(MOUNTAINS).length, menuShown: !$('menu').hidden })`);
@@ -146,10 +157,15 @@ async function main() {
 
   // Freeroam on each mountain: ride, lift, respawn.
   const mtns = await ev(`Object.keys(MOUNTAINS)`);
+  let loadNote = '';
   for (const mk of mtns) {
     await scenario('freeroam: ' + mk, async () => {
+      const t0 = Date.now();
       await ev(`startFreeroam(${JSON.stringify(mk)}); 0`);
       await waitFor(() => ev(`mode === 'play'`), 30000, 'freeroam load');
+      const loadMs = Date.now() - t0;
+      assert(loadMs < LOAD_BUDGET_MS, `freeroam load took ${loadMs} ms (budget ${LOAD_BUDGET_MS})`);
+      loadNote = `load ${loadMs} ms`;
       const lifts = await ev('bigLifts.length'); assert(lifts > 0, 'no lifts on ' + mk);
       await ev(`freeLift = bigLifts[0].name; respawnTop(); 0`); // first lift
       let r = await ev(`T.step(${Math.round(10000 / STEP_MS)}, (i, s, k) => { k.clear(); k.add(Math.sin(s) > 0 ? 'KeyD' : 'KeyA'); if (s > 4 && s < 4.4) k.add('Space'); })`);
@@ -167,6 +183,14 @@ async function main() {
       assert(fin, 'non-finite state after respawn');
       await ev('endRun(); 0'); // leaves results
       await ev('goMenu(); 0');
+      // second entry reuses the cached bake
+      const t1 = Date.now();
+      await ev(`startFreeroam(${JSON.stringify(mk)}); 0`);
+      await waitFor(() => ev(`mode === 'play'`), 30000, 'freeroam reload');
+      const again = Date.now() - t1;
+      assert(again < RELOAD_BUDGET_MS, `freeroam re-entry took ${again} ms (budget ${RELOAD_BUDGET_MS})`);
+      await ev('endRun(); goMenu(); 0');
+      return `${loadNote}, re-entry ${again} ms`;
     });
   }
 
