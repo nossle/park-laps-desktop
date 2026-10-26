@@ -10,6 +10,11 @@ const out = path.join(root, 'app');
 const cdn = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 
 let page = fs.readFileSync(src, 'utf8');
+// src/game.html links src/css/*.css and src/js/*.js as separate files for development; inline each one back, in order,
+// so the built page is a single self-contained document with the same evaluation order as before.
+const inline = (re, wrap) => { let n = 0; page = page.replace(re, (m, f) => { n++; return wrap(fs.readFileSync(path.join(root, 'src', f), 'utf8')); }); if (!n) throw new Error('No ' + re + ' tags found in src/game.html; update scripts/build-web.js'); };
+inline(/<link rel="stylesheet" href="(css\/[\w.-]+\.css)">/g, css => '<style>\n' + css + '</style>');
+inline(/<script src="(js\/[\w.-]+\.js)"><\/script>/g, js => '<script>\n' + js + '</script>');
 if (!page.includes(cdn)) throw new Error('three.js CDN tag not found in src/game.html; update scripts/build-web.js');
 page = page.replace(cdn, 'three.min.js');
 
