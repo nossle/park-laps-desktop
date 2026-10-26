@@ -250,7 +250,7 @@ function pipeStep(dt, released, pp) {
   let av = -G * sinT;
   if (Math.abs(l) < k.flatW / 2 + k.r * .5 && steer) av += steer * 4.8; // pump through the flat and lower transition
   av -= Math.sign(P.pv) * (.22 + .002 * P.pv * P.pv);
-  P.pv = clamp(P.pv + av * dt, -10, 10); // caps airs at about 5 m out of the pipe
+  const vmax = k.vmax || 10; P.pv = clamp(P.pv + av * dt, -vmax, vmax); // caps airs at about 5 m out of the pipe (k.vmax lifts it for contest pipes)
   P.pu = Math.max(2, P.pu + (G * k.fall - .12 - .018 * P.pu * P.pu) * dt); // riders scrub speed on the walls
   l += P.pv * cosT * dt; d += P.pu * dt;
   const outer = k.flatW / 2 + k.r * .985;

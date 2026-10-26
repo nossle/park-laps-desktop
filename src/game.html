@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/hud.css">
 <link rel="stylesheet" href="css/menus.css">
 <link rel="stylesheet" href="css/career.css">
+<link rel="stylesheet" href="css/contests.css">
 
 <canvas id="c" tabindex="-1" aria-label="Snowboard game view"></canvas>
 <div id="vignette" aria-hidden="true"></div>
@@ -54,6 +55,7 @@
     <div class="fine" id="bMsg" role="status"></div>
   </div>
   <div class="chud" id="careerHud" hidden aria-live="polite"><h4 id="chTitleHud">Event</h4><ul id="chList"></ul></div>
+  <div class="chud ct-hud" id="contestHud" hidden aria-live="off"><h4 id="ctHudTitle">Contest</h4><div class="ct-l1 num" id="ctHudL1"></div><div class="ct-l2 num" id="ctHudL2"></div></div>
   <div class="hud-btns">
     <button type="button" id="muteBtn">Sound: on</button>
     <button type="button" id="musicBtn">Music: on</button>
@@ -86,6 +88,7 @@
       <button type="button" role="tab" data-tab="park" aria-selected="true">Park laps</button>
       <button type="button" role="tab" data-tab="free" aria-selected="false">Freeroam</button>
       <button type="button" role="tab" data-tab="career" aria-selected="false">Career</button>
+      <button type="button" role="tab" data-tab="contests" aria-selected="false">Contests</button>
       <button type="button" role="tab" data-tab="rider" aria-selected="false">Rider</button>
       <button type="button" role="tab" data-tab="mp" aria-selected="false">Online</button>
       <button type="button" role="tab" data-tab="keys" aria-selected="false">Controls</button>
@@ -120,6 +123,14 @@
           <div class="lvl-badge" id="careerBadge"></div>
         </div>
         <div id="careerList"></div>
+      </section>
+    </div>
+    <div class="pane" data-pane="contests" role="tabpanel" hidden>
+      <section aria-labelledby="contestTitle">
+        <h2 id="contestTitle" class="pane-h">Contests</h2>
+        <p class="pane-p">Compete against a field of seven rivals. Big Air is three jumps scored by a judging panel, best two different tricks count. Halfpipe is two runs of six hits, judged on amplitude, difficulty, variety and execution. Podiums pay career XP.</p>
+        <div class="pick-row ct-level"><span class="pick-lbl">Field</span><div class="seg" id="ctLevels" role="group" aria-label="Field strength"></div></div>
+        <div class="evs" id="ctList"></div>
       </section>
     </div>
     <div class="pane" data-pane="rider" role="tabpanel" hidden>
@@ -402,6 +413,25 @@
   </div>
 </div>
 
+<div id="contestCard" class="ct-card" hidden role="dialog" aria-labelledby="ctCardT">
+  <div class="eyebrow" id="ctCardEye"></div>
+  <h2 id="ctCardT"></h2>
+  <div class="ct-big"><b class="num" id="ctCardScore">0</b><span id="ctCardOf">/ 100</span></div>
+  <div class="ct-judges" id="ctJudges" role="list" aria-label="Judges"></div>
+  <ul class="ct-parts" id="ctParts"></ul>
+  <p class="ct-note" id="ctCardNote"></p>
+  <div class="row"><button type="button" class="btn small" id="ctAgain">Watch again</button><button type="button" class="btn small primary" id="ctNext">Next</button></div>
+</div>
+<div id="contestRes" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ctResT">
+  <div class="menu-inner ct-res">
+    <div><div class="eyebrow" id="ctResEye"></div><h2 class="maph" id="ctResT">Results</h2></div>
+    <div class="ct-medal" id="ctResMedal"></div>
+    <table class="ct-table" id="ctTable"><thead><tr><th>#</th><th>Rider</th><th id="ctColDetail">Scores</th><th>Total</th></tr></thead><tbody id="ctRows"></tbody></table>
+    <ul class="ct-notes" id="ctResNotes"></ul>
+    <div class="row"><button type="button" class="btn primary" id="ctResAgain">Compete again</button><button type="button" class="btn" id="ctResMenu">Back to menu</button></div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/util.js"></script>
 <script src="js/store.js"></script>
@@ -426,6 +456,7 @@
 <script src="js/freeroam.js"></script>
 <script src="js/achievements.js"></script>
 <script src="js/career.js"></script>
+<script src="js/contests.js"></script>
 <script src="js/net.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/frame.js"></script>

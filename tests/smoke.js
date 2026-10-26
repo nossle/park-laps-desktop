@@ -392,6 +392,108 @@ async function main() {
     await ev('goMenu(); 0');
   });
 
+  // ---- contests: Big Air and Halfpipe ----
+  // Scripted rider: tuck on the ground, spin and grab on the way up, let go before touching down.
+  const contestRide = (spinKey, spinFor, flipKey) => `(i, s, k) => {
+    k.clear();
+    if (P.state === 'ground') { k.add('KeyW'); return; }
+    if (P.state !== 'air' || !P.air) return;
+    const t = P.air.t, low = P.vy < 0 && P.y - H(P.x, P.z) < 5;
+    if (low) return;
+    if (${spinKey ? 'true' : 'false'} && t < ${spinFor}) k.add(${JSON.stringify(spinKey || 'KeyD')});
+    if (${flipKey ? 'true' : 'false'} && t > .2 && t < .9) k.add(${JSON.stringify(flipKey || 'KeyS')});
+    if (t > .3) k.add('KeyJ');
+  }`;
+  await scenario('contest: big air', async () => {
+    await ev(`ctData = ctLoad(); ctData.bigair.plays[1] = 0; ctBegin('bigair', 1); 0`);
+    assert(await mode() === 'play', 'Big Air did not start, mode=' + await mode());
+    const spins = [['KeyD', 1.1, null], ['KeyA', 1.5, 'KeyS'], [null, 0, null]];
+    const out = [];
+    for (let j = 0; j < 3; j++) {
+      const [sk, sf, fk] = spins[j];
+      const r = await ev(`T.step(${Math.round(40000 / STEP_MS)}, ${contestRide(sk, sf, fk)}, () => contest.phase === 'card')`);
+      const st = await ev(`({ phase: contest.phase, mode, att: contest.att, res: contest.results[contest.att] && { name: contest.results[contest.att].name, q: contest.results[contest.att].q, score: contest.results[contest.att].score, air: contest.results[contest.att].airT, peak: contest.results[contest.att].peak, judges: contest.results[contest.att].judges }, card: !$('contestCard').hidden, shown: $('ctCardScore').textContent, chips: $('ctJudges').children.length, parts: $('ctParts').children.length, spd: P.s })`);
+      out.push(JSON.stringify(st.res));
+      assert(st.phase === 'card', `jump ${j + 1} never reached the judges (frames ${r.frames}, state ${JSON.stringify(st)})`);
+      assert(st.card && st.chips === 5 && st.parts === 4, 'judges card did not render: ' + JSON.stringify(st));
+      assert(Number.isFinite(st.res.score) && st.res.score >= 0 && st.res.score <= 100, 'bad judges score ' + st.res.score);
+      await ev('T.step(40)'); // the replay plays behind the card
+      await ev(`$('ctNext').click(); 0`);
+    }
+    const fin = await ev(`({ res: !$('contestRes').hidden, rows: $('ctRows').children.length, you: document.querySelectorAll('#ctRows tr.you').length, medal: $('ctResMedal').textContent, phase: contest.phase, total: ctPlayerTotal() })`);
+    assert(fin.res && fin.rows === 8 && fin.you === 1, 'standings did not render: ' + JSON.stringify(fin));
+    await ev('goMenu(); 0');
+    return out.map(o => { const j = JSON.parse(o); return `${j.q} ${j.score}`; }).join(', ') + ' => ' + fin.medal;
+  });
+
+  await scenario('contest: halfpipe', async () => {
+    await ev(`ctData = ctLoad(); ctData.halfpipe.plays[0] = 0; ctBegin('halfpipe', 0); 0`);
+    assert(await mode() === 'play', 'Halfpipe did not start, mode=' + await mode());
+    // pump along the walls to build speed, air out over the coping, spin and grab, let go low
+    const ride = `(i, s, k) => {
+      k.clear();
+      const pk = pipes[0], l = (P.x - pk.sx) * pk.rx + (P.z - pk.sz) * pk.rz, top = pk.flatW / 2 + pk.r * .985;
+      if (P.state === 'ground') {
+        if (!P.pipe) { k.add('KeyW'); return; }
+        k.add(P.pv > 0 ? 'KeyD' : 'KeyA');
+        return;
+      }
+      if (P.state !== 'air' || !P.air) return;
+      const t = P.air.t, low = P.vy < 0 && ctLipHeight() < 1.2;
+      if (low) return;
+      if (t < .9) k.add(P.x > 0 ? 'KeyA' : 'KeyD');
+      if (t > .3) k.add('KeyJ');
+    }`;
+    const out = [];
+    for (let r = 0; r < 2; r++) {
+      const fr = await ev(`T.step(${Math.round(90000 / STEP_MS)}, ${ride}, () => contest.phase === 'card')`);
+      const st = await ev(`({ phase: contest.phase, att: contest.att, hits: contest.results[contest.att] && contest.results[contest.att].hits.map(h => h.name + ' ' + h.amp.toFixed(1) + ' ' + h.q), score: contest.results[contest.att] && contest.results[contest.att].score, card: !$('contestCard').hidden, chips: $('ctJudges').children.length, parts: $('ctParts').children.length, hud: $('contestHud').hidden })`);
+      assert(st.phase === 'card', `run ${r + 1} never reached the judges (frames ${fr.frames}): ` + JSON.stringify(st));
+      assert(st.hits.length >= 3, `run ${r + 1} landed only ${st.hits.length} hits: ` + JSON.stringify(st));
+      assert(st.card && st.parts === 4 && Number.isFinite(st.score) && st.score >= 0 && st.score <= 100, 'run card did not render: ' + JSON.stringify(st));
+      out.push(`${st.score} (${st.hits.length} hits)`);
+      await ev('T.step(40)');
+      await ev(`$('ctNext').click(); 0`);
+    }
+    const fin = await ev(`({ res: !$('contestRes').hidden, rows: $('ctRows').children.length, you: document.querySelectorAll('#ctRows tr.you').length, medal: $('ctResMedal').textContent })`);
+    assert(fin.res && fin.rows === 8 && fin.you === 1, 'standings did not render: ' + JSON.stringify(fin));
+    await ev('goMenu(); 0');
+    return out.join(', ') + ' => ' + fin.medal;
+  });
+
+  await scenario('contest: results, bests, XP and achievements', async () => {
+    const r = await ev(`(() => {
+      ctData = ctLoad(); ctData.bigair.plays[2] = 0; ctData.bigair.best[2] = 0; ctData.bigair.place[2] = 0; delete achDone.ct_podium; delete achDone.ct_wc_gold; delete achDone.ct_1440; delete achDone.ct_judges;
+      const xp0 = career.data.xp, rows = document.querySelectorAll('#ctList .btn').length, tabBtn = !!document.querySelector('[data-tab="contests"]');
+      const f1 = JSON.stringify(ctField('bigair', 2, 5)), f2 = JSON.stringify(ctField('bigair', 2, 5)), f3 = JSON.stringify(ctField('bigair', 2, 6));
+      const mean = lv => { const a = []; for (let s = 0; s < 40; s++) ctField('halfpipe', lv, s).forEach(x => a.push(x.total)); return a.reduce((p, q) => p + q, 0) / a.length; };
+      const means = [0, 1, 2].map(mean);
+      // a perfect World Cup Big Air: 1440 clean at 95, three different tricks
+      Object.assign(contest, { on: true, id: 'bigair', level: 2, att: 2, phase: 'card', prevSel: 'cardrona', results: [] });
+      for (const [i, sd] of [[0, 1440], [1, 1080], [2, 900]]) { const rec = { name: 'Test ' + sd, q: 'clean', info: { spinDeg: sd, inv: 0, grabs: ['Indy'], tweak: true, air: 3.6 }, airT: 3.6, peak: 15, pts: 5000, sig: sd + '.0.0..0.R' }; Object.assign(rec, ctJudgeJump(rec, i + 1)); contest.results[i] = rec; unlock('ct_1440'); }
+      contest.results[0].score = 96; contest.results[1].score = 95; contest.results[2].score = 94;
+      ctFinish();
+      const out = { rows, tabBtn, det: f1 === f2, seeded: f1 !== f3, means, place: contest.place, medal: $('ctResMedal').textContent, table: $('ctRows').children.length, total: ctPlayerTotal(),
+        saved: JSON.parse(store.get(CONTEST_KEY) || '{}'), xp: career.data.xp - xp0, podium: !!achDone.ct_podium, gold: !!achDone.ct_wc_gold, k1440: !!achDone.ct_1440, judges: !!achDone.ct_judges };
+      contestStop(); mode = 'menu'; $('contestRes').hidden = true;
+      // best 2 different tricks: the same trick twice only counts once
+      const mk = (sig, score, q = 'clean') => ({ sig, score, q });
+      out.dup = ctBigTotal([mk('a', 80), mk('a', 70), mk('b', 60)]).total;
+      out.fell = ctBigTotal([mk('a', 80), mk('b', 90, 'bail'), mk('c', 50)]).total;
+      return out;
+    })()`);
+    assert(r.tabBtn && r.rows === 2, 'Contests tab is missing its two cards: ' + JSON.stringify(r));
+    assert(r.det && r.seeded, 'rival field is not deterministic per seed');
+    assert(r.means[0] < r.means[1] && r.means[1] < r.means[2], 'rivals do not scale with the field: ' + r.means);
+    assert(r.dup === 140 && r.fell === 130, `best-two-different rule wrong: ${r.dup} / ${r.fell}`);
+    assert(r.place === 1 && r.table === 8 && r.total === 191, 'standings wrong: ' + JSON.stringify(r));
+    assert(r.saved.v === 1 && r.saved.bigair.place[2] === 1 && r.saved.bigair.best[2] === 191, 'personal best not saved under the versioned key: ' + JSON.stringify(r.saved));
+    assert(r.xp > 0, 'no career XP for a gold');
+    assert(r.podium && r.gold && r.k1440, 'achievements not unlocked: ' + JSON.stringify(r));
+    await ev('goMenu(); 0');
+    return `means ${r.means.map(m => m.toFixed(0)).join('/')}, ${r.medal}, +${r.xp} XP`;
+  });
+
   await scenario('GPU memory returns to baseline', async () => {
     const mem = () => ev(`({ g: renderer.info.memory.geometries, t: renderer.info.memory.textures })`);
     const draw = () => ev('T.step(1)');

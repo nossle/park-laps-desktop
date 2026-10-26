@@ -204,7 +204,7 @@ function stCycleTab(d, focus) {
   const i = clamp(SET_TABS.findIndex(x => x[0] === stTab) + d, 0, SET_TABS.length - 1);
   showSetTab(SET_TABS[i][0]); if (focus) document.querySelector('#stTabs [aria-selected="true"]').focus();
 }
-const UI_LAYERS = ['settings', 'tutOffer', 'tutDone', 'achList', 'pause', 'results', 'replayBar', 'photoBar', 'menu']; // topmost first
+const UI_LAYERS = ['settings', 'tutOffer', 'tutDone', 'achList', 'pause', 'contestRes', 'contestCard', 'results', 'replayBar', 'photoBar', 'menu']; // topmost first
 function uiLayer() { for (const id of UI_LAYERS) { const el = $(id); if (el && !el.hidden) return el; } return null; }
 const uiFocusables = root => [...root.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])')].filter(f => f.getClientRects().length && getComputedStyle(f).visibility !== 'hidden');
 function uiDefault(layer) {
@@ -248,6 +248,7 @@ function uiBack(layer) { // B
     case 'tutDone': click('tutDoneMenu'); break;
     case 'achList': click('achClose'); break;
     case 'replayBar': click('rpExit'); break;
+    case 'contestRes': click('ctResMenu'); break;
     case 'photoBar': click('phExit'); break;
     case 'results': if (!$('careerPanel').hidden) click('crMenu'); else click('menuBtn'); break;
     case 'menu': { const lp = $('liftPick'), a = document.activeElement;
