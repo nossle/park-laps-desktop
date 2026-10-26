@@ -673,6 +673,27 @@ async function main() {
     return `world ${base.g}/${base.t}->${w.g}/${w.t}, peers ${pb.g}/${pb.t}->${pa.g}/${pa.t}, lifts ${lb.g}/${lb.t}->${la.g}/${la.t} (geometries/textures)`;
   });
 
+  // Last, because it reloads the page: a returning player's save (data from every feature) must boot cleanly.
+  // Load-order bugs (a file's top-level code reading a const declared further down) only show with stored data.
+  await scenario('boot with a full save from every feature', async () => {
+    await ev(`(() => {
+      const day = (d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'))(new Date());
+      localStorage.setItem('slpl-fr-v1', JSON.stringify({ v: 1, m: { cardrona: { sessions: 2, vert: 900, dist: 4000, top: 30, air: 2, combo: 3, lifts: 2, time: 300, dailies: 1, daily: { day, type: 'runs', tgt: 3, prog: 1, seen: ['Main Street'], done: false } } } }));
+      localStorage.setItem('slpl-feathers-v1', JSON.stringify({ v: 1, m: { cardrona: [0, 3] } }));
+      localStorage.setItem('slpl-tutorial-v1', JSON.stringify({ v: 1, done: true, skipped: false, at: Date.now() }));
+      if (typeof profEnd === 'function') { newRun(); run.score = 4000; run.time = 60; } // profile, career, contests keys are left from earlier scenarios
+      return 0;
+    })()`);
+    const before = await ev(`Object.keys(localStorage).filter(k => k.startsWith('slpl-')).length`);
+    await wc.reload();
+    await waitFor(() => ev('window.__raf && window.__raf.length > 0 && typeof frame === "function" && mode === "menu"'), 20000, 'boot after reload');
+    await ev(`window.T = { bad: [] }; 0`); // the reloaded page has no test helpers; the scenario wrapper reads T.bad
+    const r = await ev(`(() => { const t = document.getElementById('errToast'); return { toast: !!(t && !t.hidden && t.textContent), fr: !!(frData && frData.m.cardrona && frData.m.cardrona.daily), feathers: frFeatherCount('cardrona') }; })()`);
+    assert(!r.toast, 'error toast after booting with a saved game');
+    assert(r.fr && r.feathers === 2, 'saved freeroam data not loaded: ' + JSON.stringify(r));
+    return before + ' saved keys';
+  });
+
   report(blocked);
 }
 

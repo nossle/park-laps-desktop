@@ -33,7 +33,7 @@ function frDataLoad() {
   }
   return { v: 1, m };
 }
-let frData = frDataLoad();
+let frData = null; // loaded below, once FR_DAILY exists (frDataLoad validates saved dailies against it)
 const frDataSave = () => store.set(FR_KEY, JSON.stringify(frData));
 let frSaveT = 0;
 const frSaveSoon = () => { clearTimeout(frSaveT); frSaveT = setTimeout(frDataSave, 1200); };
@@ -47,6 +47,7 @@ const FR_DAILY = [
   { id: 'spin', tgts: [540, 720], text: t => `Land a ${t}` },
   { id: 'vert', tgts: [600, 900], text: t => `Ride ${fmt(t)} m of vertical` },
 ];
+frData = frDataLoad();
 function frToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 const frHash = s => vipHash('slpl-fr' + s) % 4294967296;
 function frDailyFor(mk) { // today's challenge for a mountain; the first look of the day picks and stores it
