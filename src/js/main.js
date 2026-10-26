@@ -10,6 +10,7 @@ careerCombo = guardHook(careerCombo, 'careerCombo'); careerLift = guardHook(care
 frGoalsStart = guardHook(frGoalsStart, 'frGoalsStart'); frTick = guardHook(frTick, 'frTick'); frTrick = guardHook(frTrick, 'frTrick'); frEnd = guardHook(frEnd, 'frEnd');
 frPauseRender = guardHook(frPauseRender, 'frPauseRender'); frCards = guardHook(frCards, 'frCards'); frHudGoal = guardHook(frHudGoal, 'frHudGoal');
 careerSpeed = guardHook(careerSpeed, 'careerSpeed'); careerEnd = guardHook(careerEnd, 'careerEnd'); tutTick = guardHook(tutTick, 'tutTick');
+contestTick = guardHook(contestTick, 'contestTick'); contestTrick = guardHook(contestTrick, 'contestTrick'); contestEndRun = guardHook(contestEndRun, 'contestEndRun');
 
 function boot() {
   $('mpUrl').value = MP.url;

@@ -28,6 +28,7 @@ function frameStep(now) {
   if (mode === 'play') { readInput(); step(dt); updateGhost(dt); if (tut.on) tutTick(dt); }
   else if (mode === 'lift') readInput();
   else if (mode === 'replay') replayStep(dt);
+  if (contest.on) contestTick(dt);
   updatePeers(dt);
   if (R.big && liftSets.length) updateBigChairs(dt);
   if (mode === 'lift') liftStep(dt); // your own chair, on top of the animated ones

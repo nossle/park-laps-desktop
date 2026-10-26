@@ -37,6 +37,7 @@ function selectResort(k) {
 let freeroam = false;
 function startRun() {
   if (tut.on && !tut.booting) return tutRestart();
+  if (contest.on && !contest.booting) return contestRestart();
   freeroam = false; keys.clear(); prevJump = false; jumpReleased = false;
   Sfx.init(); if (Sfx.ctx && Sfx.ctx.state === 'suspended') Sfx.ctx.resume();
   Music.start();
@@ -69,7 +70,7 @@ function setSound(on) { Sfx.on = on; $('muteBtn').textContent = 'Sound: ' + (on 
 function toggleMute() { setSound(!Sfx.on); }
 function setFps(on) { fpsOn = on; $('fps').hidden = !on; S.fps = on; saveSettings(); syncSettingsUI(); }
 function goMenu() {
-  tutStop();
+  tutStop(); contestStop();
   mode = 'menu'; challenge = null; freeroam = false; lift = null; pausedFrom = 'play'; $('liftCap').hidden = true; dropGhost(); mpLeave(); $('replayBar').hidden = true; replay = null;
   $('loading').hidden = true;
   if (R.big || R.key !== selected) buildWorld(selected);
@@ -81,6 +82,7 @@ async function endRun() {
   builder.open = false; $('buildPanel').hidden = true;
   if (lift) { worldGroup.remove(lift.chair); lift = null; } $('liftCap').hidden = true; pausedFrom = 'play';
   if (run.done) return; run.done = true; if (!run.outOfBounds) bankCombo();
+  if (contest.on && contestEndRun()) return; // a contest attempt ends on its own terms
   setTimeout(() => { $('fade').style.opacity = '0'; }, 350);
   mode = 'results';
   Sfx.update(0, false, 0, false);

@@ -74,7 +74,7 @@ function startReplay() {
   $('rpPlay').focus();
 }
 function endReplay() {
-  if (!replay) return;
+  if (!replay || contest.on) return; // a contest's replays end on its own buttons
   const restore = replay.restore; replay = null;
   if (restore) rebuildRider();
   $('replayBar').hidden = true; $('results').hidden = false; mode = 'results'; $('replayBtn').focus();

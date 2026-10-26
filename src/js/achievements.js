@@ -86,7 +86,7 @@ function achTrick(t, q) {
   if (i.butter >= 360) unlock('butter');
   if (t.counts) { achStats['tricks-' + gear] = (achStats['tricks-' + gear] || 0) + 1; saveAch(); if (achStats['tricks-' + gear] >= 10) unlock(gear === 'ski' ? 'skier' : 'boarder'); }
   if (freeroam && freeMtn === 'cardrona' && i.spinDeg >= 720 && bigAreaName(P.x, P.z) === 'Big Air') unlock('bigair');
-  careerTrick(t, q); // career hook
+  careerTrick(t, q); contestTrick(t, q); // career and contest hooks
   profTrick(t); // profile hook
 }
 function onCombo(total, c) { careerCombo(total, c); /* career hook */ if (c.mult >= 4) unlock('line4'); if (c.kinds && c.kinds.size >= 8) unlock('variety'); if (total >= 50000) unlock('bank50'); }
