@@ -46,7 +46,7 @@ async function startFreeroam(mk = freeMtn, liftName = store.get('slpl-lift-' + m
   $('trick').innerHTML = ''; hudReset(); hud.areaT = 0;
   buildMinimap();
   showTrick(M.name, startL ? `Top of ${startL.name} · ${fmt(Math.round(P.y))} m` : `${R.summitName} · ${fmt(Math.round(P.y))} m`, 'combo');
-  achFreeStart(mk);
+  achFreeStart(mk); frGoalsStart(mk);
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   canvas.focus({ preventScroll: true });
 }

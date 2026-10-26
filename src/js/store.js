@@ -122,7 +122,7 @@ const speedOut = ms => Math.round(ms * (S.units === 'mph' ? 2.23694 : 3.6));
 
 // Export / import / reset. A save code is a checksummed base64 string of every slpl-* key except the big ghost recordings.
 const Save = {
-  PROGRESS: [/^slpl-best-/, /^slpl-ach$/, /^slpl-stats$/, /^slpl-ghostrun-/, /^slpl-park-/, /^slpl-lift-/, /^slpl-kit$/, /^slpl-career-/, /^slpl-tutorial-/, /^slpl-profile-/], // what "Reset progress" wipes; add new progress keys here
+  PROGRESS: [/^slpl-best-/, /^slpl-ach$/, /^slpl-stats$/, /^slpl-ghostrun-/, /^slpl-park-/, /^slpl-lift-/, /^slpl-kit$/, /^slpl-career-/, /^slpl-tutorial-/, /^slpl-profile-/, /^slpl-feathers-/, /^slpl-fr-/], // what "Reset progress" wipes; add new progress keys here
   sum: s => vipHash('slpl-save' + s).toString(36).slice(0, 7),
   exportCode() {
     const d = {}; for (const k of store.keys()) if (k !== 'slpl-schema' && !k.startsWith('slpl-ghostrun-')) { const v = store.get(k); if (typeof v === 'string') d[k] = v; }

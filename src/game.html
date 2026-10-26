@@ -25,6 +25,7 @@
     <div class="speed"><b id="lapT" class="num">0:00</b></div>
     <div class="speed"><b id="spd" class="num">0</b><span id="spdUnit">km/h</span></div>
   </div>
+  <div class="hud-goal" id="frGoal" hidden></div>
   <div class="scorebox">
     <div class="score-card">
       <div class="lbl">Score</div>
@@ -343,6 +344,7 @@
     <div class="eyebrow">Take a breather</div>
     <h2>Paused</h2>
     <p class="fine" id="pauseNote" role="status" hidden></p>
+    <div class="fr-sess" id="frSess" hidden></div>
     <div class="stack">
       <button type="button" class="btn primary" id="resumeBtn">Resume <kbd>Esc</kbd></button>
       <button type="button" class="btn" id="restartBtn">Restart</button>
@@ -382,7 +384,14 @@
       <div class="cr-unl" id="crUnl"></div>
       <div class="row"><button type="button" class="btn small primary" id="crNext">Next event</button><button type="button" class="btn small" id="crRetry">Retry</button><button type="button" class="btn small" id="crMenu">Career menu</button></div>
     </section>
-    <div class="stats">
+    <section class="panel fr-sum" id="frSummary" hidden>
+      <div><div class="eyebrow">Freeroam session</div><h2 id="frTitle2">Session</h2></div>
+      <div class="stats" id="frStats"></div>
+      <p class="fr-daily" id="frDailyRes"></p>
+      <p class="fine" id="frFeathRes"></p>
+      <p class="fine" id="frLife"></p>
+    </section>
+    <div class="stats" id="lapStats">
       <div class="stat"><span>Tricks landed</span><b id="stTricks" class="num">0</b></div>
       <div class="stat"><span>Biggest air</span><b id="stAir" class="num">0.0s</b></div>
       <div class="stat"><span>Bails</span><b id="stBails" class="num">0</b></div>
@@ -433,6 +442,7 @@
 <script src="js/flow.js"></script>
 <script src="js/freeroam.js"></script>
 <script src="js/achievements.js"></script>
+<script src="js/freeroam-goals.js"></script>
 <script src="js/career.js"></script>
 <script src="js/profile.js"></script>
 <script src="js/net.js"></script>

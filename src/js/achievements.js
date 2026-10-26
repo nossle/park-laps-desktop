@@ -22,6 +22,8 @@ const ACH_LIST = [
   ['black', 'Black Diamond', 'Ride an advanced run in freeroam'], ['expert', 'Double Black', 'Ride an expert or extreme run'], ['freeride', 'Off the Groomers', 'Ride a freeride line'],
   ['speed100', 'Ton Up', 'Hit 100 km/h in freeroam'], ['vert1k', 'Vert Collector', 'Ride 1,000 m of vertical in one freeroam session'], ['nonstop', 'Top to Bottom', 'Ride 500 m of vertical without bailing'],
   ['laps5', 'Lift Rat', 'Ride 5 lift laps in one freeroam session'], ['cliff', 'Cliff Hucker', 'Stay in the air for 3 seconds in freeroam'],
+  ['feathers_cardrona', 'Cardrona Kea', 'Find all 15 kea feathers at Cardrona'], ['feathers_treble', 'Treble Cone Kea', 'Find all 15 kea feathers at Treble Cone'], ['feathers_remarks', 'Remarks Kea', 'Find all 15 kea feathers at The Remarkables'],
+  ['feathers_coronet', 'Coronet Kea', 'Find all 15 kea feathers at Coronet Peak (VIP)'], ['feathers_all', 'Kea Whisperer', 'Find all 60 kea feathers'],
   ['skier', 'Two Planks', 'Land 10 tricks on skis'], ['boarder', 'Sideways', 'Land 10 tricks on a snowboard'], ['replay', "Director's Cut", 'Watch a replay'],
 ];
 const loadJSON = (k, d, ok) => { const v = store.json(k, d); return ok ? ok(v) : v; }; // ok(v) repairs the parsed value's shape
@@ -69,7 +71,7 @@ function showAchToast() {
 function statSet(key, val) { if (!isObj(achStats)) achStats = {}; if (!Array.isArray(achStats[key])) achStats[key] = []; const arr = achStats[key]; if (!arr.includes(val)) { arr.push(val); saveAch(); } return arr; }
 function achTrick(t, q) {
   const i = t.info || {};
-  unlock('first_trick');
+  unlock('first_trick'); frTrick(t); // freeroam daily challenge
   if (i.spinDeg >= 360) unlock('spin360');
   if (i.spinDeg >= 720) unlock('spin720');
   if (i.spinDeg >= 1080) unlock('spin1080');
