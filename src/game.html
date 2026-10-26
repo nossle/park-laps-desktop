@@ -6902,6 +6902,7 @@ function uiMove(dir) {
   for (const c of uiFocusables(layer)) {
     if (c === a) continue;
     const q = c.getBoundingClientRect(), qx = q.left + q.width / 2, qy = q.top + q.height / 2;
+    if (qx >= 0 && qy >= 0 && qx < innerWidth && qy < innerHeight) { const top = document.elementFromPoint(qx, qy); if (top && top !== c && !c.contains(top) && !top.contains(c)) continue; } // covered (e.g. a card scrolled under the sticky action bar)
     let along, across;
     if (dir === 'left' || dir === 'right') { const s = dir === 'left' ? -1 : 1; if ((qx - cx) * s < 2) continue; along = Math.max(0, s > 0 ? q.left - r.right : r.left - q.right); across = Math.abs(qy - cy); }
     else { const s = dir === 'up' ? -1 : 1; if ((qy - cy) * s < 2) continue; along = Math.max(0, s > 0 ? q.top - r.bottom : r.top - q.bottom); across = Math.abs(qx - cx); }

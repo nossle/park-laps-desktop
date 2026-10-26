@@ -267,7 +267,13 @@ async function main() {
     await ev(`press(${BTN.down})`); // first press focuses the selected tab
     assert(await ev(`document.activeElement && document.activeElement.dataset.tab === 'park'`), 'first D-pad press did not focus the Park tab');
     let reached = false;
-    for (let i = 0; i < 25 && !reached; i++) { await ev(`press(${BTN.down})`); reached = await ev(`document.activeElement && document.activeElement.id === 'dropIn'`); }
+    // down into the action bar, then (when a narrow window wraps the bar onto two rows) up/left to Drop in, as a player would
+    for (let i = 0; i < 30 && !reached; i++) {
+      const inBar = await ev(`!!(document.activeElement && document.activeElement.closest('.actionbar'))`);
+      const btn = inBar ? (i % 2 ? BTN.up : 14) : BTN.down; // 14 = D-pad left
+      await ev(`press(${btn})`);
+      reached = await ev(`document.activeElement && document.activeElement.id === 'dropIn'`);
+    }
     assert(reached, 'D-pad down never reached Drop in, focus on ' + await ev(`document.activeElement && (document.activeElement.id || document.activeElement.className)`));
     assert(await ev(`document.documentElement.classList.contains('nav-on')`), 'focus ring class missing');
     await ev(`T.now += 600; padPoll(T.now); press(${BTN.a})`);
@@ -396,7 +402,11 @@ async function main() {
     for (let i = 0; i < 10; i++) { await ev(`buildWorld(selected); 0`); await draw(); }
     const w = await mem();
     assert(w.g <= base.g + 2 && w.t <= base.t + 2, `world rebuilds leaked: geometries ${base.g}->${w.g}, textures ${base.t}->${w.t}`);
-    // 10 fake multiplayer peers joining and leaving
+    // 10 fake multiplayer peers joining and leaving; one warm-up cycle first, because the menu camera keeps
+    // orbiting and uploads world geometry it hadn't drawn yet, which would otherwise read as a leak
+    await ev(`mpMessage({ t: 'hello', id: 'warm', name: 'Warm', gear: 'board', kit: 'tussock', vip: false }); MP.peers.get('warm').rd.root.visible = true; 0`);
+    for (let k = 0; k < 40; k++) await draw();
+    await ev(`mpMessage({ t: 'leave', id: 'warm' }); 0`); await draw();
     const pb = await mem();
     for (let i = 0; i < 10; i++) {
       await ev(`mpMessage({ t: 'hello', id: 'peer' + ${i}, name: 'Tester', gear: ${i % 2 ? "'ski'" : "'board'"}, kit: 'tussock', vip: false }); MP.peers.get('peer' + ${i}).rd.root.visible = true; 0`);
