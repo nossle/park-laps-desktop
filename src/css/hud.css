@@ -110,3 +110,5 @@
 @keyframes resIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .verdict.stamp{display:inline-block;animation:stamp .6s .3s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes stamp{0%{opacity:0;transform:scale(2.2) rotate(-8deg)}100%{opacity:1;transform:rotate(-2deg)}}
+.hud-goal{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));max-width:60vw;padding:4px 12px;border-radius:999px;background:rgba(10,20,34,.55);border:1px solid var(--line);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);font-size:13px;font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-goal.done{color:var(--good)}

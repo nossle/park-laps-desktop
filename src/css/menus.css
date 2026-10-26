@@ -188,3 +188,13 @@ html #achToast.out{animation:toastOut .35s ease-in forwards}
 .custom-cols{display:flex;flex-wrap:wrap;gap:6px 12px}
 .custom-cols label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mist)}
 .custom-cols input[type=color]{width:32px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+/* freeroam goals: cards, pause panel, results summary */
+.mtn .m-goal{display:grid;gap:2px;margin-top:4px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--snow)}
+.mtn .m-feath{color:#b9f07a}.mtn .m-feath.full{color:#ffcf3d}.mtn .m-daily{color:var(--mist);font-weight:600}.mtn .m-daily.done{color:var(--good)}
+.fr-sess{display:grid;gap:6px;margin:4px 0 8px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.fr-grid b{display:block;font-family:var(--display);font-size:18px;line-height:1.1}
+.fr-grid span{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mist)}
+.fr-daily{margin:0;font-weight:700}.fr-daily.done{color:var(--good)}
+.fr-sum .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:520px){.fr-sum .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

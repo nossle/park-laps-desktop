@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const hud = { trickT: 0, last: {} };
 function setText(id, v) { if (hud.last[id] !== v) { hud.last[id] = v; $(id).textContent = v; } }
 const bumpClass = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
-function hudReset() { hud.last = {}; hud.scoreV = 0; hud.scoreT = 0; hud.multL = 0; hud.airHalf = 0; $('comboCard').hidden = true; $('feed').innerHTML = ''; $('feed').classList.remove('out'); bumpClass($('hud'), 'enter'); }
+function hudReset() { hud.last = {}; hud.scoreV = 0; hud.scoreT = 0; hud.multL = 0; hud.airHalf = 0; $('comboCard').hidden = true; $('feed').innerHTML = ''; $('feed').classList.remove('out'); bumpClass($('hud'), 'enter'); frHudGoal(); }
 function showTrick(name, sub, q) {
   // a glass card with a coloured accent and quality chip that springs in, then lifts away
   const el = $('trick');
@@ -46,8 +46,8 @@ function updateHUD(dt) {
   const ms = P.state === 'air' ? Math.hypot(P.vx, P.vz) : P.state === 'rail' ? P.rail.sp : P.s, kmh = Math.round(ms * 3.6);
   setText('spd', String(speedOut(ms))); setText('spdUnit', S.units === 'mph' ? 'mph' : 'km/h'); $('spd').parentElement.classList.toggle('fast', kmh >= 70);
   if (freeroam) {
-    hud.areaT = (hud.areaT || 0) - dt;
-    if (hud.areaT <= 0) { hud.areaT = .4; const an = bigAreaName(P.x, P.z); achArea(freeMtn, an); achFree(); setText('hudResort', `${an} · Lap ${run.laps + 1}`); }
+    frTick(dt); hud.areaT = (hud.areaT || 0) - dt;
+    if (hud.areaT <= 0) { hud.areaT = .4; const an = bigAreaName(P.x, P.z); achArea(freeMtn, an); achFree(); setText('hudResort', `${an} · Lap ${run.laps + 1}${frAreaTag()}`); frHudGoal(); }
     drawMinimap();
   } else $('prog').style.width = clamp(-P.z / -finishZ, 0, 1) * 100 + '%';
   const c = run.combo, cc = $('comboCard');

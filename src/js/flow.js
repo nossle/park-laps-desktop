@@ -28,7 +28,7 @@ function renderCards() {
     el.append(b);
   }
   $('dropIn').textContent = 'Drop in at ' + RESORTS[selected].name;
-  $('achPill').textContent = `${ACH_LIST.filter(a => achDone[a[0]]).length}/${ACH_LIST.length}`;
+  frCards(); $('achPill').textContent = `${ACH_LIST.filter(a => achDone[a[0]]).length}/${ACH_LIST.length}`;
 }
 function selectResort(k) {
   if (k !== R.key || !worldGroup.children.length) { buildWorld(k); resetPlayer(); updateRiderVisual(1); }
@@ -57,7 +57,7 @@ function startRun() {
 let pausedFrom = 'play';
 function togglePause() {
   disarmQuit();
-  if (mode === 'play' || mode === 'lift') { pausedFrom = mode; mode = 'paused'; $('pause').hidden = false; $('resumeBtn').focus(); }
+  if (mode === 'play' || mode === 'lift') { pausedFrom = mode; mode = 'paused'; frPauseRender(); $('pause').hidden = false; $('resumeBtn').focus(); }
   else if (mode === 'paused') { mode = pausedFrom || 'play'; $('pause').hidden = true; $('pauseNote').hidden = true; document.activeElement && document.activeElement.blur(); }
 }
 function autoPause(why) { // window blur or a pad unplugged mid-ride: stop the clock and say why
@@ -104,6 +104,7 @@ async function endRun() {
   const list = $('resTricks'); list.innerHTML = '';
   run.tricks.slice().sort((a, b) => b.pts - a.pts).slice(0, 5).forEach(t => { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = t.name; const b = document.createElement('span'); b.textContent = fmt(t.pts); li.append(a, b); list.append(li); });
   if (!run.tricks.length) { const li = document.createElement('li'); li.textContent = 'No tricks landed this lap.'; list.append(li); }
+  frEnd(); // freeroam: lifetime totals and the session summary replace the lap stats
   const v = $('resVerdict');
   const tag = cleanTag($('tagInput').value);
   if (challenge) {

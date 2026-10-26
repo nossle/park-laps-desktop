@@ -7,6 +7,8 @@ achLap = guardHook(achLap, 'achLap'); achFreeStart = guardHook(achFreeStart, 'ac
 achArea = guardHook(achArea, 'achArea'); achFree = guardHook(achFree, 'achFree'); unlock = guardHook(unlock, 'unlock');
 careerBegin = guardHook(careerBegin, 'careerBegin'); careerTick = guardHook(careerTick, 'careerTick'); careerTrick = guardHook(careerTrick, 'careerTrick');
 careerCombo = guardHook(careerCombo, 'careerCombo'); careerLift = guardHook(careerLift, 'careerLift'); careerArea = guardHook(careerArea, 'careerArea');
+frGoalsStart = guardHook(frGoalsStart, 'frGoalsStart'); frTick = guardHook(frTick, 'frTick'); frTrick = guardHook(frTrick, 'frTrick'); frEnd = guardHook(frEnd, 'frEnd');
+frPauseRender = guardHook(frPauseRender, 'frPauseRender'); frCards = guardHook(frCards, 'frCards'); frHudGoal = guardHook(frHudGoal, 'frHudGoal');
 careerSpeed = guardHook(careerSpeed, 'careerSpeed'); careerEnd = guardHook(careerEnd, 'careerEnd'); tutTick = guardHook(tutTick, 'tutTick');
 
 function boot() {

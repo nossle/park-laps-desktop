@@ -196,6 +196,78 @@ async function main() {
     });
   }
 
+  // Freeroam goals: kea feathers, the session summary and the daily challenge.
+  await scenario('freeroam goals: feathers spawn inside the boundary on all 4 mountains', async () => {
+    const notes = [];
+    for (const mk of mtns) {
+      await ev(`startFreeroam(${JSON.stringify(mk)}); 0`);
+      await waitFor(() => ev(`mode === 'play'`), 30000, 'freeroam load ' + mk);
+      const r = await ev(`(() => {
+        const L = frList, again = frPlan(${JSON.stringify(mk)});
+        return { n: L.length, bad: L.filter(f => !(R.boundary ? inPoly(f.x, f.z, R.boundary) : true) || !inBig(f.x, f.z, 0) || !Number.isFinite(f.y)).length,
+          dup: new Set(L.map(f => Math.round(f.x) + ',' + Math.round(f.z))).size, same: again.length === L.length && again.every((f, i) => Math.abs(f.x - L[i].x) < 1e-6 && Math.abs(f.z - L[i].z) < 1e-6),
+          kinds: [...new Set(L.map(f => f.kind))].join('/'), meshes: frGroup.children.length, hasB: !!R.boundary };
+      })()`);
+      assert(r.hasB, mk + ' has no boundary to check against');
+      assert(r.n === 15, `${mk}: ${r.n} feathers, want 15`);
+      assert(r.bad === 0, `${mk}: ${r.bad} feathers outside the boundary or terrain`);
+      assert(r.dup === 15, `${mk}: feathers overlap`);
+      assert(r.same, `${mk}: the plan is not deterministic`);
+      notes.push(`${mk} ${r.kinds}`);
+      await ev('endRun(); goMenu(); 0');
+    }
+    return notes.join('; ');
+  });
+  await scenario('freeroam goals: collecting a feather updates storage', async () => {
+    await ev(`store.remove('slpl-feathers-v1'); frFeathers = frFeatherLoad(); 0`);
+    await ev(`startFreeroam('cardrona'); 0`); await waitFor(() => ev(`mode === 'play'`), 30000, 'freeroam load');
+    const before = await ev(`store.json('slpl-feathers-v1', {})`);
+    assert(!before.m, 'storage should start empty');
+    await ev(`{ const f = frList[0]; P.x = f.x; P.z = f.z; P.y = f.mesh.position.y - .9; P.state = 'ground'; frS.px = null; } 0`);
+    await ev('T.step(3)');
+    const after = await ev(`store.json('slpl-feathers-v1', {})`);
+    assert(after.v === 1 && Array.isArray(after.m.cardrona) && after.m.cardrona.length === 1 && after.m.cardrona[0] === 0, 'feather 0 not saved: ' + JSON.stringify(after));
+    assert(await ev('frFeatherCount("cardrona") === 1 && frList[0].got && !frList[0].mesh'), 'feather not marked collected');
+    assert(await ev(`frAreaTag().includes('1/15')`), 'HUD tag missing');
+    // a restart keeps it collected
+    await ev('endRun(); goMenu(); 0'); await ev(`startFreeroam('cardrona'); 0`); await waitFor(() => ev(`mode === 'play'`), 30000, 'freeroam reload');
+    assert(await ev('frList[0].got && frGroup.children.length === 14'), 'collected feather came back after a restart');
+    // all fifteen unlock the mountain achievement
+    await ev(`frFeathers.m.cardrona = [...Array(15).keys()]; frSyncAch('cardrona'); 0`);
+    assert(await ev(`!!achDone.feathers_cardrona`), 'mountain achievement not unlocked');
+    await ev(`delete achDone.feathers_cardrona; saveAch(); store.remove('slpl-feathers-v1'); frFeathers = frFeatherLoad(); endRun(); goMenu(); 0`);
+  });
+  await scenario('freeroam goals: summary, pause panel and daily challenge', async () => {
+    await ev(`store.remove('slpl-fr-v1'); frData = frDataLoad(); 0`);
+    await ev(`startFreeroam('treble'); 0`); await waitFor(() => ev(`mode === 'play'`), 30000, 'freeroam load');
+    await ev(`respawnTop(); 0`);
+    await ev(`T.step(${Math.round(8000 / STEP_MS)}, (i, s, k) => { k.clear(); k.add(Math.sin(s) > 0 ? 'KeyD' : 'KeyA'); })`);
+    const d = await ev(`frDailyFor('treble')`);
+    assert(d && d.type && d.tgt > 0, 'no daily challenge');
+    assert(await ev(`!$('frGoal').hidden && $('frGoal').textContent.startsWith('Daily:')`), 'HUD daily line missing');
+    assert(await ev(`frCards(); document.querySelector('.mtn[data-free="treble"] .m-goal').textContent.includes('Feathers 0/15')`), 'card progress missing');
+    await ev('togglePause(); 0');
+    assert(await ev(`!$('frSess').hidden && $('frSess').querySelectorAll('.fr-grid > div').length === 8`), 'pause session panel missing');
+    await ev('togglePause(); 0');
+    await ev('endRun(); 0');
+    assert(await mode() === 'results', 'did not reach results');
+    const r = await ev(`({ sum: !$('frSummary').hidden, lap: $('lapStats').hidden, tr: $('resTricks').hidden, n: $('frStats').children.length, life: $('frLife').textContent, stored: store.json('slpl-fr-v1', {}).m })`);
+    assert(r.sum && r.lap && r.tr, 'freeroam summary not shown in place of the lap stats');
+    assert(r.n === 8 && r.life.startsWith('Lifetime here: 1 session'), 'summary content wrong: ' + r.life);
+    assert(r.stored && r.stored.treble.sessions === 1 && r.stored.treble.dist > 20, 'lifetime totals not persisted');
+    // a park lap shows the normal stats again
+    await ev(`goMenu(); selected = 'cardrona'; startRun(); 0`); await ev('endRun(); 0');
+    assert(await ev(`$('frSummary').hidden && !$('lapStats').hidden`), 'park results lost its lap stats');
+    await ev('goMenu(); 0');
+    // completing the challenge pays career XP once
+    await ev(`startFreeroam('cardrona'); 0`); await waitFor(() => ev(`mode === 'play'`), 30000, 'freeroam load');
+    const xp0 = await ev('career.data.xp');
+    await ev(`{ const dd = frDailyFor('cardrona'); dd.done = false; dd.prog = 0; dd.type = 'speed'; dd.tgt = 50; frDaily('speed', 60); } 0`);
+    assert(await ev('career.data.xp') === xp0 + 150 && await ev(`frDailyFor('cardrona').done`), 'daily reward not paid');
+    await ev(`frDaily('speed', 90); 0`); assert(await ev('career.data.xp') === xp0 + 150, 'daily paid twice');
+    await ev(`career.data.xp = ${xp0}; careerSave(); store.remove('slpl-fr-v1'); frData = frDataLoad(); endRun(); goMenu(); 0`);
+  });
+
   await scenario('bail and recovery', async () => {
     await ev(`selected = 'cardrona'; startRun(); 0`);
     await ev(`T.step(120, (i, s, k) => { k.add('KeyW'); })`);
