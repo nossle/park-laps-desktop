@@ -190,7 +190,8 @@ function setToneMode(hdr) {
   toneHDR = hdr; renderer.toneMapping = hdr ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   const touch = m => { if (m) for (const x of Array.isArray(m) ? m : [m]) x.needsUpdate = true; };
   scene.traverse(o => touch(o.material));
-  [snowMatLow, snowMatFx, sprayMat, trailMat].forEach(touch);
+  // spray and trail materials live in particles.js, which can still be loading when the post scripts' onload fires
+  [snowMatLow, snowMatFx, typeof sprayMat !== 'undefined' && sprayMat, typeof trailMat !== 'undefined' && trailMat].forEach(touch);
 }
 function setupPost() {
   const want = FX() && postLib === 'ready' && hdrOK;

@@ -26,7 +26,7 @@ function rngRow(d) {
   const id = 'set-' + d.k, { row, ctl } = rowShell(d.label, id);
   const inp = dom('input', 'set-rng'); inp.type = 'range'; inp.id = id; inp.min = d.min; inp.max = d.max; inp.step = d.step;
   const val = dom('span', 'set-val num');
-  const upd = () => { val.textContent = d.fmt(+inp.value); inp.style.setProperty('--p', ((+inp.value - d.min) / (d.max - d.min) * 100) + '%'); };
+  const upd = () => { val.textContent = d.fmt(+inp.value); inp.setAttribute('aria-valuetext', val.textContent); inp.style.setProperty('--p', ((+inp.value - d.min) / (d.max - d.min) * 100) + '%'); };
   inp.addEventListener('input', () => { S[d.k] = +inp.value; upd(); if (d.after) d.after(); saveSettings(); });
   ctl.append(inp, val); hintOf(d, ctl);
   stRows.push(() => { if (document.activeElement !== inp) inp.value = S[d.k]; upd(); });
@@ -145,7 +145,7 @@ function initSettingsUI() {
   if (stBuilt) return; stBuilt = true;
   const tabs = $('stTabs'), body = $('stBody'), panes = {};
   for (const [id, name] of SET_TABS) {
-    const b = dom('button', null, name); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.stab = id; b.addEventListener('click', () => showSetTab(id)); tabs.append(b);
+    const b = dom('button', null, name); b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'stTab-' + id; b.setAttribute('aria-controls', 'stPane-' + id); b.dataset.stab = id; b.addEventListener('click', () => showSetTab(id)); tabs.append(b);
   }
   panes.audio = dom('div', 'set-pane');
   panes.audio.append(group('Volume',
@@ -169,14 +169,16 @@ function initSettingsUI() {
     ...(document.fullscreenEnabled ? [segRow({ label: 'Fullscreen', hint: () => fsErr || 'F11 also works on Windows', opts: [['1', 'On'], ['0', 'Off']], get: () => document.fullscreenElement ? '1' : '0',
       set: v => { fsErr = ''; const p = v === '1' ? document.documentElement.requestFullscreen() : (document.fullscreenElement ? document.exitFullscreen() : null); if (p && p.catch) p.catch(() => { fsErr = 'Fullscreen was refused. Use the window controls instead.'; syncSettingsUI(); }); } })] : []),
     segRow({ label: 'Frame rate', hint: () => `${keyLabel(BIND.fps[0])} toggles the readout`, opts: [['1', 'Show'], ['0', 'Hide']], get: () => fpsOn ? '1' : '0', set: v => setFps(v === '1') }),
-    segRow({ label: 'Reduce motion', hint: 'Auto follows your system. Reduced stops camera effects, the score roll-up and menu animation. Full ignores your system for camera effects.', opts: [['auto', 'Auto'], ['on', 'Reduced'], ['off', 'Full']], get: () => S.reduceMotion, set: v => { S.reduceMotion = v; applyDisplay(); flushSettings(); } }),
-    rngRow({ k: 'uiScale', label: 'UI scale', min: .8, max: 1.5, step: .05, fmt: pct, after: applyDisplay, hint: 'Scales the menus and the HUD' })));
+    segRow({ label: 'Reduce motion', hint: 'Auto follows your system. Reduced stops camera shake and FOV kick, the score roll-up and all menu / HUD animation. Full ignores your system.', opts: [['auto', 'Auto'], ['on', 'Reduced'], ['off', 'Full']], get: () => S.reduceMotion, set: v => { S.reduceMotion = v; applyDisplay(); flushSettings(); } }),
+    rngRow({ k: 'uiScale', label: 'UI scale', min: .8, max: 1.5, step: .05, fmt: pct, after: applyDisplay, hint: 'Scales the menus and the HUD' }),
+    rngRow({ k: 'textScale', label: 'Text size', min: 1, max: 1.4, step: .05, fmt: pct, after: applyDisplay, hint: 'Makes every label bigger without resizing the layout. Nothing is smaller than 12 px' }),
+    segRow({ label: 'Colour-blind friendly', hint: 'Swaps the green / red verdicts, medal colours and run difficulty colours for blue, orange and yellow. Shapes and labels always show too', opts: [['std', 'Standard'], ['cb', 'Colour-blind']], get: () => S.palette, set: v => { S.palette = v; applyDisplay(); flushSettings(); } })));
   panes.gameplay = dom('div', 'set-pane');
   panes.gameplay.append(group('Gameplay',
     segRow({ label: 'Speed units', opts: [['kmh', 'km/h'], ['mph', 'mph']], get: () => S.units, set: v => { S.units = v; hud.last = {}; flushSettings(); } }),
     rngRow({ k: 'hudOpacity', label: 'HUD opacity', min: .35, max: 1, step: .05, fmt: pct, after: applyDisplay, hint: 'Fade the score, speed and minimap while you ride' })));
   panes.data = buildData();
-  for (const [id] of SET_TABS) { panes[id].dataset.sp = id; body.append(panes[id]); }
+  for (const [id, name] of SET_TABS) { const p = panes[id]; p.dataset.sp = id; p.id = 'stPane-' + id; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'stTab-' + id); body.append(p); }
   syncSettingsUI();
 }
 let fsErr = '';

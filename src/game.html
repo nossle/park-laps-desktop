@@ -15,7 +15,8 @@
 <div id="vignette" aria-hidden="true"></div>
 <div id="fps" class="num" hidden></div>
 <div id="fade" aria-hidden="true"></div>
-<div id="achToast" role="status" hidden></div>
+<div id="achToast" aria-hidden="true" hidden></div>
+<div id="srLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <div id="hud" hidden>
   <div class="hud-top">
@@ -28,7 +29,7 @@
     <div class="score-card">
       <div class="lbl">Score</div>
       <div id="score" class="num">0</div>
-      <div class="pace" id="vsline" hidden><i class="pdot"></i><span id="paceTxt"></span><b class="pbar"><i id="paceBar"></i></b></div>
+      <div class="pace" id="vsline" hidden><i class="pdot" aria-hidden="true"></i><span id="paceTxt"></span><b class="pbar"><i id="paceBar"></i></b></div>
     </div>
     <div class="combo-card" id="comboCard" hidden>
       <div class="mult num" id="comboMult">×1</div>
@@ -38,7 +39,8 @@
     </div>
     <ol class="feed" id="feed" aria-hidden="true"></ol>
   </div>
-  <div class="trick" id="trick" aria-live="polite"></div>
+  <div class="trick" id="trick" aria-live="polite" aria-atomic="true"></div>
+  <div class="hud-note" id="hudNote" role="status" aria-live="polite" hidden></div>
   <div class="charge" id="charge" hidden aria-hidden="true"><span class="c-lbl">Pop</span><b class="c-track"><i id="chargeFill"></i></b><span class="chip" id="chargeMax">Max</span><span class="chip wind" id="chargeWind" hidden></span></div>
   <div class="airmeter num" id="air" hidden><span class="deg" id="airDeg">0°</span><span class="chip" id="airFlips" hidden></span><span class="chip grab" id="airGrab" hidden></span></div>
   <canvas id="minimap" width="200" height="196" hidden aria-label="Mountain map"></canvas>
@@ -84,19 +86,19 @@
       <button type="button" class="lvl-badge" id="lvlBadge" aria-label="Open Career"></button>
     </header>
     <nav class="tabs" role="tablist" aria-label="Menu sections">
-      <button type="button" role="tab" data-tab="park" aria-selected="true">Park laps</button>
-      <button type="button" role="tab" data-tab="free" aria-selected="false">Freeroam</button>
-      <button type="button" role="tab" data-tab="career" aria-selected="false">Career</button>
-      <button type="button" role="tab" data-tab="rider" aria-selected="false">Rider</button>
-      <button type="button" role="tab" data-tab="profile" aria-selected="false">Profile</button>
-      <button type="button" role="tab" data-tab="mp" aria-selected="false">Online</button>
-      <button type="button" role="tab" data-tab="keys" aria-selected="false">Controls</button>
-      <button type="button" role="tab" data-tab="vip" aria-selected="false" class="vip-tab">VIP &#9733;</button>
+      <button type="button" role="tab" id="mtab-park" aria-controls="mpane-park" data-tab="park" aria-selected="true">Park laps</button>
+      <button type="button" role="tab" id="mtab-free" aria-controls="mpane-free" data-tab="free" aria-selected="false">Freeroam</button>
+      <button type="button" role="tab" id="mtab-career" aria-controls="mpane-career" data-tab="career" aria-selected="false">Career</button>
+      <button type="button" role="tab" id="mtab-rider" aria-controls="mpane-rider" data-tab="rider" aria-selected="false">Rider</button>
+      <button type="button" role="tab" id="mtab-profile" aria-controls="mpane-profile" data-tab="profile" aria-selected="false">Profile</button>
+      <button type="button" role="tab" id="mtab-mp" aria-controls="mpane-mp" data-tab="mp" aria-selected="false">Online</button>
+      <button type="button" role="tab" id="mtab-keys" aria-controls="mpane-keys" data-tab="keys" aria-selected="false">Controls</button>
+      <button type="button" role="tab" id="mtab-vip" aria-controls="mpane-vip" data-tab="vip" aria-selected="false" class="vip-tab">VIP &#9733;</button>
     </nav>
-    <div class="pane" data-pane="park" role="tabpanel">
+    <div class="pane" id="mpane-park" aria-labelledby="mtab-park" data-pane="park" role="tabpanel">
       <div class="cards" id="cards" role="group" aria-label="Choose a ski field"></div>
     </div>
-    <div class="pane" data-pane="free" role="tabpanel" hidden>
+    <div class="pane" id="mpane-free" aria-labelledby="mtab-free" data-pane="free" role="tabpanel" hidden>
       <section class="fr" aria-labelledby="frTitle">
         <div>
           <h2 id="frTitle" class="pane-h">Freeroam the real mountains</h2>
@@ -115,7 +117,7 @@
         </div>
       </section>
     </div>
-    <div class="pane" data-pane="career" role="tabpanel" hidden>
+    <div class="pane" id="mpane-career" aria-labelledby="mtab-career" data-pane="career" role="tabpanel" hidden>
       <section aria-labelledby="careerTitle">
         <div class="career-head">
           <div><h2 id="careerTitle" class="pane-h">Career</h2><p class="pane-p">Take on events across the parks and the real mountains. Each objective you tick earns a star; stars open harder tiers, and rider levels unlock new kits.</p></div>
@@ -124,7 +126,7 @@
         <div id="careerList"></div>
       </section>
     </div>
-    <div class="pane" data-pane="rider" role="tabpanel" hidden>
+    <div class="pane" id="mpane-rider" aria-labelledby="mtab-rider" data-pane="rider" role="tabpanel" hidden>
       <section class="panel picker" aria-labelledby="riderTitle">
       <h2 id="riderTitle">Your rider</h2>
       <div class="pick-row"><span class="pick-lbl">Ride on</span>
@@ -183,10 +185,10 @@
       </div>
     </section>
     </div>
-    <div class="pane" data-pane="profile" role="tabpanel" hidden>
+    <div class="pane" id="mpane-profile" aria-labelledby="mtab-profile" data-pane="profile" role="tabpanel" hidden>
       <div id="profileBody" class="prof"></div>
     </div>
-    <div class="pane" data-pane="mp" role="tabpanel" hidden>
+    <div class="pane" id="mpane-mp" aria-labelledby="mtab-mp" data-pane="mp" role="tabpanel" hidden>
       <section class="panel" aria-labelledby="vsTitle">
       <h2 id="vsTitle">1v1 challenges and live multiplayer</h2>
       <div class="field">
@@ -214,7 +216,7 @@
       </div>
     </section>
     </div>
-    <div class="pane" data-pane="keys" role="tabpanel" hidden>
+    <div class="pane" id="mpane-keys" aria-labelledby="mtab-keys" data-pane="keys" role="tabpanel" hidden>
       <section class="keys" aria-label="Controls">
       <div><kbd data-key="left">A</kbd><kbd data-key="right">D</kbd> carve · spin</div>
       <div><kbd data-key="tuck">W</kbd><kbd data-key="brake">S</kbd> tuck · brake · front/back flip</div>
@@ -228,7 +230,7 @@
       <div class="wide"><button type="button" class="btn small" id="rebindBtn">Rebind keys…</button><span class="fine">Change any key, the controller deadzone and more in Settings</span></div>
     </section>
     </div>
-    <div class="pane" data-pane="vip" role="tabpanel" hidden>
+    <div class="pane" id="mpane-vip" aria-labelledby="mtab-vip" data-pane="vip" role="tabpanel" hidden>
       <section class="vip-card" id="vipCard" aria-labelledby="vipTitle">
         <div class="vip-head">
           <div><div class="eyebrow" id="vipState">Locked</div><h2 class="pane-h" id="vipTitle">VIP</h2>

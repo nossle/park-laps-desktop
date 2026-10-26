@@ -5,7 +5,7 @@
    ============================================================ */
 let selected = 'cardrona';
 function bestKey(k) { return 'slpl-best-' + k; }
-const MEDAL = [['Bronze', '#c98a4b'], ['Silver', '#c9d1db'], ['Gold', '#ffcf3d']];
+const MEDAL = [['Bronze', 'var(--medal-0)'], ['Silver', 'var(--medal-1)'], ['Gold', 'var(--medal-2)']]; // colours come from CSS so the colour-blind palette can swap them
 const fmtTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function medalFor(r, score) { let m = -1; (r.medals || []).forEach((v, i) => { if (score >= v) m = i; }); return m; }
 function renderCards() {
@@ -119,10 +119,11 @@ async function endRun() {
     const md = freeroam ? -1 : medalFor(R, score);
     if (!freeroam) achLap(score, md);
     v.hidden = md < 0; v.className = 'verdict stamp';
-    if (md >= 0) { v.textContent = `${MEDAL[md][0]} medal`; v.style.color = MEDAL[md][1]; Sfx.medal(md); }
+    if (md >= 0) { v.textContent = `${'●◆★'[md]} ${MEDAL[md][0]} medal`; v.style.color = MEDAL[md][1]; Sfx.medal(md); }
     $('chTitle').textContent = 'Challenge a mate';
     $('chText').textContent = 'Send this code to a mate. They enter it on the menu, ride the same course and try to beat your score.';
   }
+  announce(`Lap complete. Score ${fmt(score)}.${v.hidden ? '' : ' ' + v.textContent.replace(/[●◆★]\s*/, '') + '.'}${run.outOfBounds ? ' Out of bounds, so this lap is not ranked.' : run.slowmo ? ' Slow-mo was on, so this lap is not ranked.' : ''}`);
   careerEnd(); // career hook: stars, XP and the results panel
   if (freeroam || !ranked) { $('againBtn').focus(); return; }
   const code = makeCode(R.key, score, tag);

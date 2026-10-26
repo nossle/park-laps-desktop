@@ -62,7 +62,7 @@ function showAchToast() {
   const n = document.createElement('b'); n.textContent = a[1];
   const d = document.createElement('span'); d.textContent = a[3] || a[2];
   const pr = document.createElement('div'); pr.className = 'a-prog'; pr.textContent = `${ACH_LIST.filter(x => achDone[x[0]]).length} of ${ACH_LIST.length} unlocked`;
-  el.append(ic, t, n, d, pr); el.hidden = false; bumpClass(el, 'in');
+  el.append(ic, t, n, d, pr); el.hidden = false; announce(`Achievement unlocked: ${a[1]}. ${a[3] || a[2]}`); bumpClass(el, 'in');
   setTimeout(() => { el.classList.add('out'); }, 2900);
   setTimeout(() => { el.hidden = true; el.classList.remove('out'); achQueue.shift(); if (achQueue.length) setTimeout(showAchToast, 250); }, 3250);
 }

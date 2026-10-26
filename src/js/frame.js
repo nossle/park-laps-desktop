@@ -23,7 +23,7 @@ function frameStep(now) {
   const rawDt = (now - lastT) / 1000;
   const dt = clamp(rawDt, 0, .05) * (slowmo && mode === 'play' ? .35 : 1); lastT = now; // never negative, even if the clock steps back
   if (mode === 'loading') return; // (frame() re-arms rAF) the world is being built in pieces; nothing to simulate or draw yet
-  if (slowmo && mode === 'play') run.slowmo = true;
+  if (slowmo && mode === 'play') { run.slowmo = true; hudNote('Slow-mo is on. This lap won’t be ranked.', 'slowmo', 1e9); }
   if (fpsOn) { fpsAcc += rawDt; fpsN++; fpsWorst = Math.max(fpsWorst, rawDt); if (fpsAcc > .5) { $('fps').textContent = `${Math.round(fpsN / fpsAcc)} fps · worst ${Math.round(fpsWorst * 1000)} ms · ${renderer.info.render.triangles.toLocaleString()} tris · ${qualityKey}${FX() && !post ? ' (no post-fx)' : ''}`; fpsAcc = 0; fpsN = 0; fpsWorst = 0; } }
   if (mode === 'play') { readInput(); step(dt); updateGhost(dt); if (tut.on) tutTick(dt); }
   else if (mode === 'lift') readInput();
