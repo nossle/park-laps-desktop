@@ -392,6 +392,42 @@ async function main() {
     await ev('goMenu(); 0');
   });
 
+  await scenario('accessibility settings apply and persist', async () => {
+    const r = await ev(`(() => {
+      const out = {}, d = document.documentElement;
+      openSettings('menu', 'display');
+      const rng = document.getElementById('set-textScale'); rng.value = '1.3'; rng.dispatchEvent(new Event('input', { bubbles: true }));
+      const seg = label => [...document.querySelectorAll('#stBody .set-row')].find(r => r.querySelector('.set-lbl').textContent === label);
+      seg('Colour-blind friendly').querySelector('[data-v="cb"]').click();
+      seg('Reduce motion').querySelector('[data-v="on"]').click();
+      out.txt = d.style.getPropertyValue('--txt'); out.cb = d.classList.contains('cb'); out.rm = d.classList.contains('rm'); out.rmFn = reduceMotion();
+      out.medal = getComputedStyle(d).getPropertyValue('--medal-0').trim();
+      out.valuetext = rng.getAttribute('aria-valuetext');
+      out.tabpanel = !!document.querySelector('#stPane-display[role="tabpanel"][aria-labelledby="stTab-display"]');
+      flushSettings();
+      const saved = JSON.parse(localStorage.getItem('slpl-settings'));
+      out.saved = [saved.textScale, saved.palette, saved.reduceMotion];
+      const back = sanitizeSettings(saved); out.back = [back.textScale, back.palette, back.reduceMotion];
+      out.bad = sanitizeSettings({ textScale: 9, palette: 'x' }); out.bad = [out.bad.textScale, out.bad.palette];
+      // reduced motion stops the score roll-up and the FOV kick input
+      newRun(); run.score = 5000; hud.scoreV = 0; updateHUD(.016); out.rolled = hud.scoreV === 5000;
+      hudNote('test note', 'k'); out.note = document.getElementById('hudNote').textContent;
+      // restore defaults
+      seg('Colour-blind friendly').querySelector('[data-v="std"]').click(); seg('Reduce motion').querySelector('[data-v="auto"]').click(); rng.value = '1'; rng.dispatchEvent(new Event('input', { bubbles: true })); flushSettings();
+      out.reset = !d.classList.contains('cb') && d.style.getPropertyValue('--txt') === '1';
+      closeSettings(); return out;
+    })()`);
+    assert(r.txt === '1.3', 'text size not applied: ' + r.txt);
+    assert(r.cb && r.medal === '#d55e00', 'colour-blind palette not applied: ' + r.cb + ' ' + r.medal);
+    assert(r.rm && r.rmFn, 'reduce motion not applied');
+    assert(r.valuetext === '130%' && r.tabpanel, 'aria roles missing: ' + r.valuetext + ' ' + r.tabpanel);
+    assert(r.saved.join() === '1.3,cb,on' && r.back.join() === '1.3,cb,on', 'settings did not persist: ' + r.saved + ' / ' + r.back);
+    assert(r.bad.join() === '1.4,std', 'bad values not sanitised: ' + r.bad);
+    assert(r.rolled, 'score still rolls up under reduced motion');
+    assert(r.note === 'test note' && r.reset, 'hud note or reset failed');
+    await ev('goMenu(); 0');
+  });
+
   await scenario('GPU memory returns to baseline', async () => {
     const mem = () => ev(`({ g: renderer.info.memory.geometries, t: renderer.info.memory.textures })`);
     const draw = () => ev('T.step(1)');

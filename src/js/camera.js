@@ -102,6 +102,6 @@ function updateCamera(dt) {
   }
   camera.lookAt(cam.look);
   if (!reduce && P.state === 'ground') camera.rotateZ(-P.lean * .07);
-  camera.fov = lerp(camera.fov, baseFov() + clamp(sp - 12, 0, 14) * .55 + (air ? 3 : 0), damp(2, dt)); camera.updateProjectionMatrix();
+  camera.fov = lerp(camera.fov, baseFov() + (reduce ? 0 : clamp(sp - 12, 0, 14) * .55 + (air ? 3 : 0)), damp(2, dt)); camera.updateProjectionMatrix();
 }
 

@@ -71,14 +71,15 @@ const KEY_RESERVED = /^(Escape|Tab|Meta.*|Control.*|Alt.*|CapsLock|ContextMenu|F
 const validCode = c => typeof c === 'string' && /^[A-Za-z0-9]{1,20}$/.test(c) && !KEY_RESERVED.test(c);
 
 const SET_DEF = { volMaster: 1, volSfx: 1, volMusic: 1, padDead: .2, padInvertX: false, padInvertY: false, camDist: 7, camHeight: 2.6, camFov: 62, camShake: true,
-  reduceMotion: 'auto', uiScale: 1, fps: false, units: 'kmh', hudOpacity: 1 };
-const SET_RANGE = { volMaster: [0, 1], volSfx: [0, 1], volMusic: [0, 1], padDead: [0, .5], camDist: [4, 12], camHeight: [1.2, 5], camFov: [50, 90], uiScale: [.8, 1.5], hudOpacity: [.35, 1] };
+  reduceMotion: 'auto', uiScale: 1, textScale: 1, palette: 'std', fps: false, units: 'kmh', hudOpacity: 1 };
+const SET_RANGE = { volMaster: [0, 1], volSfx: [0, 1], volMusic: [0, 1], padDead: [0, .5], camDist: [4, 12], camHeight: [1.2, 5], camFov: [50, 90], uiScale: [.8, 1.5], textScale: [1, 1.4], hudOpacity: [.35, 1] };
 function sanitizeSettings(raw) { // anything missing or out of range falls back to the default, field by field
   const o = Object.assign({}, SET_DEF, { binds: {} });
   if (!isObj(raw)) return o;
   for (const k in SET_RANGE) if (typeof raw[k] === 'number' && isFinite(raw[k])) o[k] = clamp(raw[k], SET_RANGE[k][0], SET_RANGE[k][1]);
   for (const k of ['padInvertX', 'padInvertY', 'camShake', 'fps']) if (typeof raw[k] === 'boolean') o[k] = raw[k];
   if (['auto', 'on', 'off'].includes(raw.reduceMotion)) o.reduceMotion = raw.reduceMotion;
+  if (raw.palette === 'std' || raw.palette === 'cb') o.palette = raw.palette;
   if (raw.units === 'mph' || raw.units === 'kmh') o.units = raw.units;
   if (isObj(raw.binds)) for (const a of BIND_ACTIONS) { const b = raw.binds[a.id]; if (Array.isArray(b)) o.binds[a.id] = [...new Set(b.filter(validCode).map(normCode))].slice(0, 2); }
   return o;
@@ -107,13 +108,15 @@ function applyAudio() { // volumes apply live: the Sfx master gain and the music
   if (Sfx.master) rampGain(Sfx.master, SFX_BASE * S.volMaster * S.volSfx);
   if (Music.nodes && Music.on) rampGain(Music.nodes.out, Music.vol);
 }
-function applyDisplay() { // UI scale, HUD opacity and the forced reduced-motion class are all CSS variables / a class on <html>
+const reduceMotion = () => S.reduceMotion === 'on' || (S.reduceMotion === 'auto' && !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+function applyDisplay() { // UI scale, text size, HUD opacity, palette and reduced motion are CSS variables / classes on <html>
   const d = document.documentElement;
-  d.style.setProperty('--ui', S.uiScale); d.style.setProperty('--hud-o', S.hudOpacity);
-  d.classList.toggle('rm', S.reduceMotion === 'on');
+  d.style.setProperty('--ui', S.uiScale); d.style.setProperty('--txt', S.textScale); d.style.setProperty('--hud-o', S.hudOpacity);
+  d.classList.toggle('rm', reduceMotion());
+  d.classList.toggle('cb', S.palette === 'cb');
 }
 applyDisplay();
-const reduceMotion = () => S.reduceMotion === 'on' || (S.reduceMotion === 'auto' && !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+if (window.matchMedia) { const mq = window.matchMedia('(prefers-reduced-motion: reduce)'); (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(applyDisplay); }
 const baseFov = () => S.camFov + (camera.aspect < 1 ? 14 : 0); // narrow portrait windows get a wider lens
 const speedOut = ms => Math.round(ms * (S.units === 'mph' ? 2.23694 : 3.6));
 

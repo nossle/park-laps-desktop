@@ -209,6 +209,7 @@ function keepInBounds() {
   const T = TOPO, m = 40;
   const cx = clamp(P.x, T.xMin + m, T.xMax - m), cz = clamp(P.z, T.zMin + m, T.zMax - m);
   if (cx === P.x && cz === P.z) return;
+  hudNote('Edge of the map. Turn back toward the mountain.', 'edge');
   if (P.state === 'air') { if (cx !== P.x) P.vx *= -.3; if (cz !== P.z) P.vz *= -.3; }
   else { const home = Math.atan2(-P.x, P.z); let d = home - P.th; d = Math.atan2(Math.sin(d), Math.cos(d)); P.th += d * .2; P.s *= .995; }
   P.x = cx; P.z = cz;

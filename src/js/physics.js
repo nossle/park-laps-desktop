@@ -434,7 +434,7 @@ function step(dt) {
     return;
   }
   if (P.oob == null && !P.finished && Math.abs(P.x) > W / 2 + 2.5) {
-    P.oob = 0; run.combo = { pts: 0, mult: 0, timer: 0, list: [] }; run.outOfBounds = true;
+    P.oob = 0; run.combo = { pts: 0, mult: 0, timer: 0, list: [] }; run.outOfBounds = true; hudNote('Out of bounds. This lap won’t be ranked.', 'oob', 0);
     showTrick(R.key === 'coronet' || R.key === 'treble' ? 'Into the trees' : 'Into the tussock', 'Run over', 'bad'); Sfx.oob();
   }
   if (P.oob != null) {
