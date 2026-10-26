@@ -392,6 +392,35 @@ async function main() {
     await ev('goMenu(); 0');
   });
 
+  await scenario('profile: a run updates lifetime stats and the local board', async () => {
+    await ev(`localStorage.removeItem('slpl-profile-v1'); $('tagInput').value = 'TESTER'; 0`);
+    await ev(`selected = 'cardrona'; startRun(); 0`);
+    await ev(`T.step(30)`);
+    await ev(`scoreTrick({ name: 'Backflip', key: 'Backflip', pts: 500, counts: true, cats: [], info: { spinDeg: 720, inv: 1, air: 2.1, grabs: [] } }, 'clean'); doBail(); run.score = 12345; run.time = 42; run.maxAir = 2.4; endRun(); 0`);
+    const r = await ev(`(() => { const d = profGet(); return { laps: d.st.laps, tricks: d.st.tricks, spin: d.st.spin, bails: d.st.bails, score: d.st.score, fav: profSummary().favTrick, lb: (d.lb.cardrona || []).map(e => e.tag + ':' + e.score), place: $('resPlace').textContent, raw: !!store.get('slpl-profile-v1') }; })()`);
+    assert(r.laps === 1 && r.tricks === 1 && r.spin === 720 && r.bails === 1 && r.score === 12345, 'lifetime stats wrong: ' + JSON.stringify(r));
+    assert(r.fav === 'Backflip' && r.raw, 'favourite trick or persistence wrong: ' + JSON.stringify(r));
+    assert(r.lb.length === 1 && r.lb[0] === 'TESTER:12345', 'local board wrong: ' + JSON.stringify(r.lb));
+    assert(/#1 on your Cardrona board/.test(r.place), 'results line: ' + r.place);
+    await ev('goMenu(); 0');
+  });
+
+  await scenario('profile screen renders and the rider card draws', async () => {
+    await ev(`showTab('profile'); 0`);
+    const r = await ev(`(() => { const b = $('profileBody'), c = $('riderCard'); return { vis: !document.querySelector('[data-pane="profile"]').hidden, stats: b.querySelectorAll('.stat').length, boards: b.querySelectorAll('.prof-board').length, rows: b.querySelectorAll('.prof-board li').length, url: c.toDataURL('image/png').length, save: !!$('cardSave') }; })()`);
+    assert(r.vis && r.stats === 11 && r.boards === 4 && r.rows >= 1 && r.save, 'profile screen incomplete: ' + JSON.stringify(r));
+    assert(r.url > 2000, 'rider card canvas looks empty');
+    await ev(`showTab('park'); 0`);
+  });
+
+  await scenario('reset progress clears the profile', async () => {
+    assert(await ev(`!!store.get('slpl-profile-v1')`), 'no profile saved to reset');
+    await ev(`Save.resetProgress(); 0`);
+    const r = await ev(`(() => { const d = profGet(); return { raw: store.get('slpl-profile-v1'), laps: d.st.laps, lb: Object.keys(d.lb).length }; })()`);
+    assert(r.raw === null && r.laps === 0 && r.lb === 0, 'profile survived reset: ' + JSON.stringify(r));
+    await ev(`localStorage.setItem('slpl-profile-v1', '{"v":1,"st":5,"lb":{"cardrona":[1,{"score":"x"}]}}'); renderProfile(); localStorage.removeItem('slpl-profile-v1'); 0`); // corrupt shape must not crash
+  });
+
   await scenario('GPU memory returns to baseline', async () => {
     const mem = () => ev(`({ g: renderer.info.memory.geometries, t: renderer.info.memory.textures })`);
     const draw = () => ev('T.step(1)');

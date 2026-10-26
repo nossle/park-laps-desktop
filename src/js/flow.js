@@ -88,6 +88,7 @@ async function endRun() {
   const score = run.score, prev = store.int(bestKey(bk)), ranked = !run.slowmo;
   if (ranked && score > prev && !run.outOfBounds) store.set(bestKey(bk), String(score));
   saveRun(score, ranked && score > prev);
+  const place = profEnd(score, bk, ranked); // profile hook: lifetime stats + local board
   $('lbPanel').hidden = true; if (ranked && !freeroam && !run.outOfBounds && MP.url && mpOpen()) postLeaderboard(score, run.time);
   dropGhost(); $('replayBtn').hidden = !lastReplay;
   $('pause').hidden = true; $('challengePanel').hidden = freeroam;
@@ -96,6 +97,7 @@ async function endRun() {
   countUp($('resScore'), score);
   { const rs = $('results'); rs.classList.remove('reveal'); void rs.offsetWidth; rs.classList.add('reveal'); }
   $('resBest').textContent = !ranked ? "Slow-mo was on, so this lap isn't ranked or saved as a best." : score > prev ? (prev ? `New personal best. Previous ${fmt(prev)}.` : 'First lap logged here.') : `Personal best ${fmt(prev)}`;
+  $('resPlace').textContent = place ? profPlaceText(place) : ''; $('resPlace').hidden = !place;
   if (!ranked) { $('challengePanel').hidden = true; }
   $('stTricks').textContent = run.tricks.filter(t => t.q === 'clean').length;
   $('stAir').textContent = run.maxAir.toFixed(1) + 's';

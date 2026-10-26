@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/hud.css">
 <link rel="stylesheet" href="css/menus.css">
 <link rel="stylesheet" href="css/career.css">
+<link rel="stylesheet" href="css/profile.css">
 
 <canvas id="c" tabindex="-1" aria-label="Snowboard game view"></canvas>
 <div id="vignette" aria-hidden="true"></div>
@@ -87,6 +88,7 @@
       <button type="button" role="tab" data-tab="free" aria-selected="false">Freeroam</button>
       <button type="button" role="tab" data-tab="career" aria-selected="false">Career</button>
       <button type="button" role="tab" data-tab="rider" aria-selected="false">Rider</button>
+      <button type="button" role="tab" data-tab="profile" aria-selected="false">Profile</button>
       <button type="button" role="tab" data-tab="mp" aria-selected="false">Online</button>
       <button type="button" role="tab" data-tab="keys" aria-selected="false">Controls</button>
       <button type="button" role="tab" data-tab="vip" aria-selected="false" class="vip-tab">VIP &#9733;</button>
@@ -180,6 +182,9 @@
         </div>
       </div>
     </section>
+    </div>
+    <div class="pane" data-pane="profile" role="tabpanel" hidden>
+      <div id="profileBody" class="prof"></div>
     </div>
     <div class="pane" data-pane="mp" role="tabpanel" hidden>
       <section class="panel" aria-labelledby="vsTitle">
@@ -364,6 +369,7 @@
       <div class="verdict" id="resVerdict" hidden></div>
       <div class="big num" id="resScore">0</div>
       <div class="fine" id="resBest"></div>
+      <div class="fine prof-place" id="resPlace" hidden></div>
     </div>
     <section class="panel career-res" id="careerPanel" hidden>
       <div class="eyebrow" id="crEvent">Career</div>
@@ -426,6 +432,7 @@
 <script src="js/freeroam.js"></script>
 <script src="js/achievements.js"></script>
 <script src="js/career.js"></script>
+<script src="js/profile.js"></script>
 <script src="js/net.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/frame.js"></script>

@@ -1,0 +1,10 @@
+/* Profile tab: lifetime stats, local boards and the rider card */
+.prof{display:grid;gap:14px}
+.prof-head{gap:8px}
+.prof-tag{font-size:56px}
+.prof-stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.prof-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.prof-board h3{font-family:var(--display);font-weight:900;font-size:20px;text-transform:uppercase;margin:0 0 6px}
+.prof-m{color:var(--mist);font-size:12px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.prof-card{width:100%;max-width:480px;height:auto;aspect-ratio:16/9;border-radius:10px;border:1px solid var(--line)}
+.prof-place{color:var(--ticket);font-weight:700}
