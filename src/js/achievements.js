@@ -85,6 +85,7 @@ function achTrick(t, q) {
   if (t.counts) { achStats['tricks-' + gear] = (achStats['tricks-' + gear] || 0) + 1; saveAch(); if (achStats['tricks-' + gear] >= 10) unlock(gear === 'ski' ? 'skier' : 'boarder'); }
   if (freeroam && freeMtn === 'cardrona' && i.spinDeg >= 720 && bigAreaName(P.x, P.z) === 'Big Air') unlock('bigair');
   careerTrick(t, q); // career hook
+  profTrick(t); // profile hook
 }
 function onCombo(total, c) { careerCombo(total, c); /* career hook */ if (c.mult >= 4) unlock('line4'); if (c.kinds && c.kinds.size >= 8) unlock('variety'); if (total >= 50000) unlock('bank50'); }
 let pipeRun = null;
@@ -106,7 +107,7 @@ function achLap(score, md) {
   if (timeOfDay === 'sunset') unlock('sunset');
 }
 function achFreeStart(mk) { if (statSet('mtns', mk).length >= 3) unlock('summits'); }
-function achLift(mk, name) { careerLift(name); /* career hook */ if (run.laps >= 5) unlock('laps5'); if (bigLifts.every(l => statSet('lifts-' + mk, name) && (achStats['lifts-' + mk] || []).includes(l.name))) unlock('lifts_' + mk); }
+function achLift(mk, name) { careerLift(name); profLift(); /* career + profile hooks */ if (run.laps >= 5) unlock('laps5'); if (bigLifts.every(l => statSet('lifts-' + mk, name) && (achStats['lifts-' + mk] || []).includes(l.name))) unlock('lifts_' + mk); }
 function achArea(mk, name) {
   careerArea(name); // career hook
   if (!R.parks || !R.parks.some(p => p.name === name)) return;
@@ -117,6 +118,7 @@ function achFree() {
   const sp = Math.hypot(P.vx, P.vz) * 3.6;
   if (sp >= 100) unlock('speed100');
   careerSpeed(sp); // career hook
+  profFree(); // profile hook
   if (P.state === 'ground') {
     if (run.lastY != null && P.y < run.lastY) { const d = run.lastY - P.y; run.vert = (run.vert || 0) + d; run.vertClean = (run.vertClean || 0) + d; }
     run.lastY = P.y;

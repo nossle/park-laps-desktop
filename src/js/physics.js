@@ -259,7 +259,7 @@ function doBail() {
   P.s = Math.min(Math.hypot(P.vx, P.vz) || P.s, 11);
   // tumble mostly head over heels in the direction of travel, with some twist
   P.w.set(5 + Math.random() * 5, (Math.random() - .5) * 6, (Math.random() - .5) * 6);
-  run.bails++; P.shake = .5;
+  run.bails++; P.shake = .5; profBail(); // profile hook
   emit(P.x, P.y, P.z, 0, 3, -P.s * .4, 50, 5, .5);
   Sfx.bail();
   trails.cut();
