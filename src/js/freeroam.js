@@ -108,7 +108,7 @@ function liftStep(dt) {
   } else {
     rider.root.position.set(lift.pos.x, lift.pos.y - 2.85, lift.pos.z);
     rider.root.rotation.set(0, -hd, 0);
-    rider.pose(.6, null, dt, { lift: true });
+    rider.pose(.6, null, dt, { lift: true, look: lift.look });
   }
   if (lift.u >= L0) unloadLift();
 }
