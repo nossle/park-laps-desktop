@@ -121,11 +121,11 @@ wss.on('connection', ws => {
       if (ws.room) broadcast(ws.room, { t: 'leave', id: ws.id }, ws);
       ws.room = m.room; ws.name = cleanName(m.name);
       ws.gear = m.gear === 'ski' ? 'ski' : 'board'; ws.kit = String(m.kit || '').slice(0, 16);
-      ws.vip = m.vip === true; // VIP riders show a gold star by their name
+      ws.style = ['park', 'racer', 'suit', 'pack'].includes(m.style) ? m.style : 'park'; ws.vip = m.vip === true; // VIP riders show a gold star by their name
       ws.col = ws.kit === 'custom' && Array.isArray(m.col) && m.col.length === 5 && m.col.every(v => Number.isInteger(v) && v >= 0 && v <= 0xffffff) ? m.col : undefined;
       safeSend(ws, JSON.stringify({ t: 'welcome', id: ws.id }));
-      for (const c of wss.clients) if (c !== ws && c.room === ws.room) safeSend(ws, JSON.stringify({ t: 'hello', id: c.id, name: c.name, gear: c.gear, kit: c.kit, vip: c.vip, col: c.col }));
-      broadcast(ws.room, { t: 'hello', id: ws.id, name: ws.name, gear: ws.gear, kit: ws.kit, vip: ws.vip, col: ws.col }, ws);
+      for (const c of wss.clients) if (c !== ws && c.room === ws.room) safeSend(ws, JSON.stringify({ t: 'hello', id: c.id, name: c.name, gear: c.gear, kit: c.kit, style: c.style, vip: c.vip, col: c.col }));
+      broadcast(ws.room, { t: 'hello', id: ws.id, name: ws.name, gear: ws.gear, kit: ws.kit, style: ws.style, vip: ws.vip, col: ws.col }, ws);
     } else if (m.t === 's' && ws.room && Array.isArray(m.f) && m.f.length === 16 && m.f.every(v => typeof v === 'number' && isFinite(v))) {
       const now = Date.now(); if (now - ws.lastState < 60) return; ws.lastState = now; // ~15 Hz cap
       broadcast(ws.room, { t: 's', id: ws.id, f: m.f }, ws);

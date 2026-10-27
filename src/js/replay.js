@@ -8,7 +8,7 @@ const REC_HZ = 30, REC_MAX = REC_HZ * 240;
 let rec = null, lastReplay = null, ghost = null, replay = null;
 let ghostOn = store.get('slpl-ghost') !== '0';
 const _ra = new THREE.Quaternion(), _rb = new THREE.Quaternion();
-function recStart() { rec = { frames: [], next: 0, resort: R.key, gear, kit: kitKey }; }
+function recStart() { rec = { frames: [], next: 0, resort: R.key, gear, kit: kitKey, style: riderStyle }; }
 function recCapture(c, grab, ctx) {
   if (!rec || mode !== 'play') return;
   const t = run.time; if (t < rec.next) return; rec.next = t + 1 / REC_HZ;
@@ -38,7 +38,7 @@ function loadGhost() {
   if (!ghostOn || freeroam) return;
   const g = store.json(ghostKey(R.key), null);
   if (!g || !Array.isArray(g.frames) || g.frames.length < 10) return;
-  const rd = makeRider(g.gear === 'ski' ? 'ski' : 'board', (typeof g.kit === 'string' && Object.hasOwn(KITS, g.kit) && KITS[g.kit]) || KITS.tussock);
+  const rd = makeRider(g.gear === 'ski' ? 'ski' : 'board', (typeof g.kit === 'string' && Object.hasOwn(KITS, g.kit) && KITS[g.kit]) || KITS.tussock, g.style);
   rd.root.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .38; o.material.depthWrite = false; o.castShadow = false; } });
   linearize(rd.root); scene.add(rd.root);
   ghost = { rd, frames: g.frames, gear: g.gear === 'ski' ? 'ski' : 'board', score: g.score };
@@ -57,7 +57,7 @@ function updateGhost(dt) {
 }
 function saveRun(score, isBest) {
   if (!rec || rec.frames.length < 10) return;
-  lastReplay = { frames: rec.frames, gear: rec.gear, kit: rec.kit, resort: rec.resort, score };
+  lastReplay = { frames: rec.frames, gear: rec.gear, kit: rec.kit, style: rec.style, resort: rec.resort, score };
   if (isBest && !freeroam && !run.outOfBounds) { try { store.set(ghostKey(R.key), JSON.stringify(lastReplay)); } catch (e) {} }
   rec = null;
 }
@@ -66,7 +66,7 @@ function startReplay() {
   if (!lastReplay) return;
   unlock('replay');
   dropGhost();
-  if (lastReplay.gear !== gear || lastReplay.kit !== kitKey) { const g0 = gear, k0 = kitKey; gear = lastReplay.gear; kitKey = lastReplay.kit; rebuildRider(); gear = g0; kitKey = k0; replay = { restore: true }; } else replay = {};
+  if (lastReplay.gear !== gear || lastReplay.kit !== kitKey || (lastReplay.style || 'park') !== riderStyle) { const g0 = gear, k0 = kitKey, s0 = riderStyle; gear = lastReplay.gear; kitKey = lastReplay.kit; riderStyle = riderStyleKey(lastReplay.style); rebuildRider(); gear = g0; kitKey = k0; riderStyle = s0; replay = { restore: true }; } else replay = {};
   Object.assign(replay, { t: 0, playing: true, cam: 0, fixed: null, end: lastReplay.frames[lastReplay.frames.length - 1][0] });
   mode = 'replay'; trails.reset();
   $('results').hidden = true; $('hud').hidden = true; $('replayBar').hidden = false;

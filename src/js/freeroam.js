@@ -157,6 +157,12 @@ function renderPicker() {
     b.addEventListener('click', () => { if (locked) return; if (vipLocked) { needVip(); return; } kitKey = k; store.set('slpl-kit', k); rebuildRider(); renderPicker(); });
     el.append(b);
   }
+  const rs = $('rstyles'); rs.innerHTML = '';
+  for (const k in RIDER_STYLES) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kit'; b.style.paddingLeft = '10px'; b.setAttribute('aria-pressed', k === riderStyle ? 'true' : 'false'); b.textContent = RIDER_STYLES[k].name;
+    b.addEventListener('click', () => { riderStyle = k; store.set('slpl-rstyle', k); rebuildRider(); renderPicker(); });
+    rs.append(b);
+  }
   document.querySelectorAll('[data-mstyle]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mstyle === Music.style ? 'true' : 'false'));
   const hx6 = c => '#' + c.toString(16).padStart(6, '0');
   document.querySelectorAll('#customCols [data-col]').forEach(inp => { inp.value = hx6(KITS.custom[inp.dataset.col]); });
