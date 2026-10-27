@@ -264,7 +264,7 @@ function makeRider(gearType, kit) {
       let rollTorso = 0, pitchF = 0, twist = 0;
       if (ground) {
         rollTorso = -carve * (ski ? .1 : .3) * (.4 + ac);                                  // upper body stays counter-balanced against the board's lean
-        pitchF = pr * .42;
+        pitchF = pr * .6;
         twist = ski ? -carve * .1 : 0;
       }
       if (ski && pr) { hinge += pr * .38; pitchF = 0; }
