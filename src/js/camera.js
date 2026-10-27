@@ -4,7 +4,7 @@
    Rider visuals & camera
    ============================================================ */
 const cam = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), look: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, -1), yaw: 0, t: 0 };
-const riderAnim = { edgeSide: 0, plant: null };
+const riderAnim = { edgeSide: 0, plant: null, wasPipe: false }, poseCtx = {};
 const AX_Y = UP;
 function updateRiderVisual(dt) {
   const air = P.state === 'air', ground = P.state === 'ground';
@@ -34,9 +34,15 @@ function updateRiderVisual(dt) {
   if (P.sketchT > 0) P.sketchT -= dt;
   if (gear === 'ski' && ground && P.s > 5 && Math.abs(P.edge) > .22) { const sg = Math.sign(P.edge); if (sg !== RA.edgeSide) { RA.edgeSide = sg; RA.plant = { side: sg, t: 0 }; } }
   if (RA.plant) { RA.plant.t += dt; if (RA.plant.t > .45) RA.plant = null; }
-  const poseGrab = air && P.air.grab && input.grab ? input.grab : null, poseCtx = { air, bail: P.state === 'bail', carve: ground ? P.lean / .95 : 0, spin: air ? P.w.y : P.state === 'bail' ? BAIL_T - P.bailT : 0, windup: ground ? P.windup : 0, tuck, open, press: P.butter ? P.butter.press : null,
-    absorb: ground ? clamp(P.sq * 2.2, 0, 1) : 0, load: ground && P.charge > 0 ? P.charge : 0, popT: air && P.air.popped ? P.air.t : null, rail: P.state === 'rail', bal: P.state === 'rail' ? P.rail.bal : 0,
-    gtuck: ground && input.tuck && P.s > 4, plant: RA.plant, sketch: ground && P.sketchT > 0 ? P.sketchT : 0, idle: ground && P.s < 1 && !P.charge };
+  if (ground) RA.wasPipe = !!P.pipe; else if (!air) RA.wasPipe = false; // pipe airs keep reaching over the coping
+  const poseGrab = air && P.air.grab && input.grab ? input.grab : null, pc = poseCtx;
+  pc.air = air; pc.bail = P.state === 'bail'; pc.carve = ground ? P.lean / .95 : 0; pc.spin = air ? P.w.y : P.state === 'bail' ? BAIL_T - P.bailT : 0; pc.windup = ground ? P.windup : 0; pc.tuck = tuck; pc.open = open; pc.press = P.butter ? P.butter.press : null;
+  pc.absorb = ground ? clamp(P.sq * 2.2, 0, 1) : 0; pc.load = ground && P.charge > 0 ? P.charge : 0; pc.popT = air && P.air.popped ? P.air.t : null; pc.rail = P.state === 'rail'; pc.bal = P.state === 'rail' ? P.rail.bal : 0;
+  pc.gtuck = ground && input.tuck && P.s > 4; pc.plant = RA.plant; pc.sketch = ground && P.sketchT > 0 ? P.sketchT : 0; pc.idle = ground && P.s < 1 && !P.charge;
+  // richer cues: speed, vertical speed and time to touchdown, flip rate, switch, slide, pipe pump
+  pc.speed = ground ? P.s : air ? Math.hypot(P.vx, P.vz) : P.state === 'bail' ? P.s : 0; pc.vy = air ? P.vy : 0; pc.flip = air ? Math.hypot(P.w.x, P.w.z) : P.state === 'bail' ? P.w.length() : 0;
+  pc.ttl = air && P.vy < 0 ? clamp((P.y - H(P.x, P.z)) / -P.vy, 0, 9) : 9; pc.sw = ground && !!P.sw; pc.perp = P.state === 'rail' && !!P.rail.perp;
+  pc.pipe = ground && !!P.pipe || air && RA.wasPipe; pc.pw = ground && P.pipe ? clamp(P.pv / 8, -1, 1) : 0;
   rider.pose(c, poseGrab, dt, poseCtx);
   recCapture(c, poseGrab, poseCtx);
   // snow FX from the gear
