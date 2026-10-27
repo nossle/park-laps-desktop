@@ -106,7 +106,7 @@ function updateHUD(dt) {
     setText('airGrab', a.grab || ''); $('airGrab').hidden = !a.grab;
   } else { air.hidden = true; hud.airHalf = 0; }
   const bal = $('balance');
-  if (P.state === 'rail') { bal.hidden = false; $('balNeedle').style.left = (50 + clamp(P.rail.bal, -1, 1) * 50) + '%'; } else bal.hidden = true;
+  if (P.state === 'rail') { bal.hidden = false; $('balNeedle').style.left = (50 + clamp(P.rail.bal / 1.15, -1, 1) * 50) + '%'; /* the meter's edge is the fall point */ } else bal.hidden = true;
   careerTick(dt); // career hook
 }
 

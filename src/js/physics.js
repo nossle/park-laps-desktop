@@ -324,14 +324,18 @@ function railStep(dt, released) {
   const ra = railAt(r, g.s);
   g.sp += (-G * ra.slope / Math.sqrt(1 + ra.slope * ra.slope) - .9) * dt; g.sp = Math.max(g.sp, 3);
   g.s += g.sp * dt; g.t += dt;
-  g.driftT -= dt; if (g.driftT <= 0) { g.drift = (runRng() - .5) * (1.2 + g.t * .5); g.driftT = .5 + runRng() * .5; }
-  const bIn = clamp(input.steer + input.arrows, -1, 1);
-  g.bal += (g.bal * 1.5 + g.drift) * dt - bIn * 2.6 * dt;
+  // balance: the lean slowly grows on its own and a random drift nudges it; steering pushes it back. Boxes are wider and
+  // more forgiving than rails, and steering fades in over the first moment so a turn held from the approach can't
+  // throw you straight off
+  const easy = r.box ? .65 : 1;
+  g.driftT -= dt; if (g.driftT <= 0) { g.drift = (runRng() - .5) * (.7 + g.t * .3) * easy; g.driftT = .5 + runRng() * .5; }
+  const bIn = clamp(input.steer + input.arrows, -1, 1) * clamp(g.t / .3, 0, 1);
+  g.bal += (g.bal * .9 * easy + g.drift) * dt - bIn * 2.2 * dt;
   const lat = lerp(g.lat0, 0, clamp(g.t * 8, 0, 1)) + g.bal * .06;
   P.x = r.sx + r.fx * g.s + r.rx * lat; P.z = r.sz + r.fz * g.s + r.rz * lat; P.y = railAt(r, g.s).y;
   P.pitch = lerp(P.pitch, Math.atan(ra.slope), damp(14, dt));
   P.crouch = lerp(P.crouch, .4, damp(6, dt));
-  if (Math.abs(g.bal) > 1) return exitRail('fall');
+  if (Math.abs(g.bal) > 1.15) return exitRail('fall');
   if (released) return exitRail('pop');
   if (g.s >= r.len) return exitRail('end');
 }
