@@ -202,7 +202,7 @@ function ctCard() {
   const frames = rec && rec.frames.length >= 10 ? rec.frames : null;
   if (frames) { // watch the whole attempt back from the chase camera
     const t0 = frames[0][0];
-    lastReplay = { frames: frames.map(f => { const g = f.slice(); g[0] = Math.round((f[0] - t0) * 1000) / 1000; return g; }), gear: rec.gear, kit: rec.kit, resort: rec.resort, score: 0 };
+    lastReplay = { frames: frames.map(f => { const g = f.slice(); g[0] = Math.round((f[0] - t0) * 1000) / 1000; return g; }), gear: rec.gear, kit: rec.kit, style: rec.style, resort: rec.resort, score: 0 };
     startReplay(); $('replayBar').hidden = true;
   } else mode = 'contest';
   $('hud').hidden = true; $('touch').hidden = true;

@@ -34,7 +34,7 @@ function mpJoin() {
   if (MP.room !== R.key) mpClearPeers();
   MP.room = R.key;
   const col = kitKey === 'custom' ? ['hoodie', 'pants', 'hat', 'gear', 'mitt'].map(k => KITS.custom[k]) : undefined;
-  MP.ws.send(JSON.stringify({ t: 'join', room: R.key, name: cleanTag($('tagInput').value), gear, kit: kitKey, vip, col }));
+  MP.ws.send(JSON.stringify({ t: 'join', room: R.key, name: cleanTag($('tagInput').value), gear, kit: kitKey, vip, col, style: riderStyle }));
 }
 function mpLeave() { if (mpOpen() && MP.room) MP.ws.send(JSON.stringify({ t: 'leave' })); MP.room = null; mpClearPeers(); }
 function mpSendFrame(f) { if (!mpOpen() || !MP.room || run.time < MP.sendNext) return; MP.sendNext = run.time + 1 / 12; MP.ws.send(JSON.stringify({ t: 's', f })); }
@@ -51,7 +51,7 @@ function mpMessage(m) {
   else if (m.t === 'hello' && m.id !== MP.id && !MP.peers.has(m.id)) {
     const okCol = Array.isArray(m.col) && m.col.length === 5 && m.col.every(v => Number.isInteger(v) && v >= 0 && v <= 0xffffff);
     const kit = m.kit === 'custom' && okCol ? { name: 'Custom', hoodie: m.col[0], pants: m.col[1], hat: m.col[2], gear: m.col[3], mitt: m.col[4] } : (m.kit !== 'custom' && typeof m.kit === 'string' && Object.hasOwn(KITS, m.kit) && KITS[m.kit]) || KITS.tussock;
-    const rd = makeRider(m.gear === 'ski' ? 'ski' : 'board', kit); linearize(rd.root);
+    const rd = makeRider(m.gear === 'ski' ? 'ski' : 'board', kit, m.style); linearize(rd.root);
     rd.root.add(nameTag(m.name, m.vip === true)); rd.root.visible = false; scene.add(rd.root);
     MP.peers.set(m.id, { rd, gear: m.gear === 'ski' ? 'ski' : 'board', frames: [], name: m.name });
   } else if (m.t === 's') {
