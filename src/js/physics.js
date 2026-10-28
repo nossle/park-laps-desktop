@@ -7,7 +7,7 @@
    being faked from separate spin and flip angles.
    ============================================================ */
 const G = 9.8;
-const POP_V = 3.15, POP_CHARGE_V = 2.9; // pop launch speed (m/s) and the extra a full charge adds
+const POP_V = 2.65, POP_CHARGE_V = 2.4; // pop launch speed (m/s) and the extra a full charge adds: about 0.36 m tapped, 1.3 m fully charged
 const COMBO_WINDOW = 5; // seconds on the ground before a combo banks
 const LIP_WINDOW = .22; // the rotation axis is set in this window after takeoff; later input only tilts it
 let mode = 'menu';
