@@ -1,7 +1,7 @@
 {
   "name": "southern-lakes-park-laps",
   "productName": "Southern Lakes Park Laps",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Snowboard park laps at Cardrona, Treble Cone, The Remarkables and Coronet Peak.",
   "main": "main.js",
   "private": true,
